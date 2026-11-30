@@ -130,10 +130,10 @@ a.chip{display:inline-block}
 #map.dragging{cursor:grabbing}
 .c{stroke:#fff;stroke-width:1px;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
 .E{fill:#B8A9F2}.A{fill:#FFD97D}.F{fill:#FFB48A}.M{fill:#93D8A0}.O{fill:#F7A8C8}
-/*ORGANES*/.o-gros{fill:#E8AD76}.o-intestins{fill:#F9B3C4}.o-reins{fill:#A55AA0}.o-foie{fill:#BE7248}.o-estomac{fill:#F7AA5E}.o-rate{fill:#8F5AB8}.o-pancreas{fill:#F4D663}.o-vessie{fill:#FFE27A}.o-poumons{fill:#9ED9F2}.o-coeur{fill:#EE4A57}.o-cerveau{fill:#F7A6BF}.c.organ,html[data-theme="halloween"] .c.organ{stroke:#4B1E1E;stroke-width:3px}/*/ORGANES*/
+/*ORGANES*/.o-gros{fill:#E8AD76}.o-intestins{fill:#F9B3C4}.o-reins{fill:#A55AA0}.o-foie{fill:#BE7248}.o-estomac{fill:#F7AA5E}.o-rate{fill:#8F5AB8}.o-pancreas{fill:#F4D663}.o-vessie{fill:#FFE27A}.o-poumons{fill:#9ED9F2}.o-coeur{fill:#EE4A57}.o-cerveau{fill:#F7A6BF}.c.organ,html:is([data-theme="halloween"],[data-theme="noel"]) .c.organ{stroke:#4B1E1E;stroke-width:3px}/*/ORGANES*/
 .deco,.deco *{pointer-events:none}
 .deco.dim{opacity:.1}
-.c.bone,html[data-theme="halloween"] .c.bone{fill:#F8E1C3;stroke:#4B1E1E;stroke-width:3px}
+.c.bone,html:is([data-theme="halloween"],[data-theme="noel"]) .c.bone{fill:#F8E1C3;stroke:#4B1E1E;stroke-width:3px}
 .c:hover{filter:brightness(1.08) saturate(1.25)}
 .c.ok{fill:#16c55a!important;stroke:#0b6b30;stroke-width:2.4px}
 .c.ko{fill:#ff5a5f!important;stroke:#a30f16;stroke-width:2.4px}
@@ -241,36 +241,36 @@ html[data-theme="halloween"] #decor{display:block}
 .pk2 .glow{animation-delay:-1.1s}
 @keyframes candle{0%,100%{opacity:.9}20%{opacity:.55}35%{opacity:1}55%{opacity:.65}75%{opacity:.95}}
 @media(prefers-reduced-motion:reduce){#decor *{animation:none!important}}
-html[data-theme="halloween"]{--ink:#F6E9FF;--ink-soft:#C9A9E6;--violet:#FF8A1F;--leaf:#4ade80;--coral:#ff6b6b;--shadow:0 8px 24px rgba(0,0,0,.5)}
+html[data-theme="halloween"]{--ink:#F6E9FF;--ink-soft:#C9A9E6;--violet:#FF8A1F;--leaf:#4ade80;--coral:#ff6b6b;--shadow:0 8px 24px rgba(0,0,0,.5);--c1:#2a1840;--c2:#3a2356;--c3:#4a2d6c;--c4:#33204d;--c5:#7a5aa0;--c6:#5b3f80;--csh:#120a1f;--gbg:#5a3a12;--gbg2:#4a3410;--gtx:#ffd27a;--mapbg:linear-gradient(#1a2552,#0b1230);--cstroke:#1a0f2e;--onacc:#1b0d2a}
 html[data-theme="halloween"] body{background:radial-gradient(circle at 15% 90%,rgba(255,120,20,.16),transparent 42%),linear-gradient(180deg,#0d0820 0%,#241239 58%,#3a1a2c 100%)}
-html[data-theme="halloween"] .btn{box-shadow:0 6px 0 #a34e00}
-html[data-theme="halloween"] .btn:active{box-shadow:0 3px 0 #a34e00}
-html[data-theme="halloween"] .btn.alt,html[data-theme="halloween"] .chip,html[data-theme="halloween"] .bigcard,html[data-theme="halloween"] .zone,html[data-theme="halloween"] .opcard,
-html[data-theme="halloween"] .target,html[data-theme="halloween"] .pill,html[data-theme="halloween"] .tools button,html[data-theme="halloween"] .qcard,html[data-theme="halloween"] .card,
-html[data-theme="halloween"] .pad button,html[data-theme="halloween"] .namefield input{background:#2a1840;color:var(--ink)}
-html[data-theme="halloween"] .btn.alt{box-shadow:0 6px 0 #120a1f}
-html[data-theme="halloween"] .btn.alt:active{box-shadow:0 3px 0 #120a1f}
-html[data-theme="halloween"] .pad button{box-shadow:0 5px 0 #120a1f}
-html[data-theme="halloween"] .pad button:active{box-shadow:0 2px 0 #120a1f}
-html[data-theme="halloween"] .pad .del{background:#4a1d2c;box-shadow:0 5px 0 #1f0a12}
-html[data-theme="halloween"] .pad .go{background:#17432c;box-shadow:0 5px 0 #0a1f14;color:#7ee7a8}
-html[data-theme="halloween"] .lvl,html[data-theme="halloween"] .tab,html[data-theme="halloween"] .board li{background:#3a2356}
-html[data-theme="halloween"] .lvl:hover{background:#4a2d6c}
-html[data-theme="halloween"] .tabs.sub .tab{background:#33204d}
-html[data-theme="halloween"] .tab.on{background:var(--violet);color:#1b0d2a}
-html[data-theme="halloween"] .board li.me{background:#5a3a12;outline-color:#FFB020}
-html[data-theme="halloween"] .target.ok,html[data-theme="halloween"] .qcard.ok{background:#12331f}
-html[data-theme="halloween"] .target.ko,html[data-theme="halloween"] .qcard.ko{background:#3d1620}
-html[data-theme="halloween"] .badge{background:#5a3a12;color:#ffd27a}
-html[data-theme="halloween"] .namefield input{border-color:#4a2d6c}
-html[data-theme="halloween"] .slot{border-bottom-color:#7a5aa0}
-html[data-theme="halloween"] .dot.x{background:#3a2356;box-shadow:inset 0 0 0 2px #5b3f80}
-html[data-theme="halloween"] .bar{background:rgba(255,255,255,.14)}
-html[data-theme="halloween"] .count{background:rgba(5,2,12,.5)}
-html[data-theme="halloween"] .pop{text-shadow:0 2px 0 #000,0 0 12px #000}
-html[data-theme="halloween"] .mapwrap{background:linear-gradient(#1a2552,#0b1230);box-shadow:inset 0 0 0 4px #3a2356,var(--shadow)}
-html[data-theme="halloween"] .c{stroke:#1a0f2e}
-html[data-theme="halloween"] .E{fill:#8a78d6}html[data-theme="halloween"] .A{fill:#d9b04a}html[data-theme="halloween"] .F{fill:#d98a54}html[data-theme="halloween"] .M{fill:#5fae75}html[data-theme="halloween"] .O{fill:#d27fa6}
+html:is([data-theme="halloween"],[data-theme="noel"]) .btn{box-shadow:0 6px 0 #a34e00}
+html:is([data-theme="halloween"],[data-theme="noel"]) .btn:active{box-shadow:0 3px 0 #a34e00}
+html:is([data-theme="halloween"],[data-theme="noel"]) .btn.alt,html:is([data-theme="halloween"],[data-theme="noel"]) .chip,html:is([data-theme="halloween"],[data-theme="noel"]) .bigcard,html:is([data-theme="halloween"],[data-theme="noel"]) .zone,html:is([data-theme="halloween"],[data-theme="noel"]) .opcard,
+html:is([data-theme="halloween"],[data-theme="noel"]) .target,html:is([data-theme="halloween"],[data-theme="noel"]) .pill,html:is([data-theme="halloween"],[data-theme="noel"]) .tools button,html:is([data-theme="halloween"],[data-theme="noel"]) .qcard,html:is([data-theme="halloween"],[data-theme="noel"]) .card,
+html:is([data-theme="halloween"],[data-theme="noel"]) .pad button,html:is([data-theme="halloween"],[data-theme="noel"]) .namefield input{background:var(--c1);color:var(--ink)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .btn.alt{box-shadow:0 6px 0 var(--csh)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .btn.alt:active{box-shadow:0 3px 0 var(--csh)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .pad button{box-shadow:0 5px 0 var(--csh)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .pad button:active{box-shadow:0 2px 0 var(--csh)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .pad .del{background:#4a1d2c;box-shadow:0 5px 0 #1f0a12}
+html:is([data-theme="halloween"],[data-theme="noel"]) .pad .go{background:#17432c;box-shadow:0 5px 0 #0a1f14;color:#7ee7a8}
+html:is([data-theme="halloween"],[data-theme="noel"]) .lvl,html:is([data-theme="halloween"],[data-theme="noel"]) .tab,html:is([data-theme="halloween"],[data-theme="noel"]) .board li{background:var(--c2)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .lvl:hover{background:var(--c3)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .tabs.sub .tab{background:var(--c4)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .tab.on{background:var(--violet);color:var(--onacc)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .board li.me{background:var(--gbg);outline-color:#FFB020}
+html:is([data-theme="halloween"],[data-theme="noel"]) .target.ok,html:is([data-theme="halloween"],[data-theme="noel"]) .qcard.ok{background:#12331f}
+html:is([data-theme="halloween"],[data-theme="noel"]) .target.ko,html:is([data-theme="halloween"],[data-theme="noel"]) .qcard.ko{background:#3d1620}
+html:is([data-theme="halloween"],[data-theme="noel"]) .badge{background:var(--gbg);color:var(--gtx)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .namefield input{border-color:var(--c3)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .slot{border-bottom-color:var(--c5)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .dot.x{background:var(--c2);box-shadow:inset 0 0 0 2px var(--c6)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .bar{background:rgba(255,255,255,.14)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .count{background:rgba(5,2,12,.5)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .pop{text-shadow:0 2px 0 #000,0 0 12px #000}
+html:is([data-theme="halloween"],[data-theme="noel"]) .mapwrap{background:var(--mapbg);box-shadow:inset 0 0 0 4px var(--c2),var(--shadow)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .c{stroke:var(--cstroke)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .E{fill:#8a78d6}html:is([data-theme="halloween"],[data-theme="noel"]) .A{fill:#d9b04a}html:is([data-theme="halloween"],[data-theme="noel"]) .F{fill:#d98a54}html:is([data-theme="halloween"],[data-theme="noel"]) .M{fill:#5fae75}html:is([data-theme="halloween"],[data-theme="noel"]) .O{fill:#d27fa6}
 html[data-theme="halloween"] .logo .g,html[data-theme="halloween"] .big{background:linear-gradient(90deg,#FF8A1F,#FFC857 50%,#B58CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* Décor Halloween : toiles, araignées, yeux, tombes, brouillard, éclair */
@@ -306,9 +306,9 @@ html[data-theme="halloween"] .logo .g,html[data-theme="halloween"] .big{backgrou
 .tip img[hidden]{display:none}
 .tip.photo{flex-direction:column;align-items:stretch;gap:6px;padding:6px 6px 8px;text-align:center}
 .tip.photo img{height:auto;width:min(200px,50vw);border-radius:12px;box-shadow:none}
-html[data-theme="halloween"] .tip{background:#2a1840;color:var(--ink)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .tip{background:var(--c1);color:var(--ink)}
 .c.gray{fill:#d3d9e6}
-html[data-theme="halloween"] .c.gray{fill:#2c2745}
+html:is([data-theme="halloween"],[data-theme="noel"]) .c.gray{fill:#2c2745}
 
 /* Mode exploration */
 .modes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
@@ -333,8 +333,8 @@ html[data-theme="halloween"] .c.gray{fill:#2c2745}
   .info{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:46%}
   #game.explore .tools{bottom:auto;top:12px}
 }
-html[data-theme="halloween"] .info{background:#2a1840;color:var(--ink)}
-html[data-theme="halloween"] .info .fact{background:#5a3a12;color:#ffd27a}
+html:is([data-theme="halloween"],[data-theme="noel"]) .info{background:var(--c1);color:var(--ink)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .info .fact{background:var(--gbg);color:var(--gtx)}
 
 /* Nouveau record : feu d'artifice + texte qui jaillit */
 #recordfx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(30,16,80,.74),rgba(6,3,28,.92));transition:opacity .6s;cursor:pointer}
@@ -371,7 +371,7 @@ html[data-theme="halloween"] .info .fact{background:#5a3a12;color:#ffd27a}
 .c.river{stroke:var(--rc,#2F7FD1);stroke-width:4px}
 .c.river.ok,.c.river.ko,.c.river.show{fill:none!important;stroke-width:6px}
 .c.river.ok{stroke:#16c55a}.c.river.ko{stroke:#ff5a5f}.c.river.show{stroke:#0b6b30}
-/*RELIEF*/.land{fill:#BEDF86;stroke:#BEDF86}.land.nb{fill:#E6E2D6;stroke:#D3CDBC}.c.mtn{fill:rgba(255,255,255,.003);stroke:none}.c.sea{fill:#D6EEFA;stroke:none}.c.river{stroke:#3FA6F2;stroke-width:2px;pointer-events:none}.c.lake{fill:#3FA6F2;stroke:#1E6FC0}.c.rhit,.c.rhit.ok,.c.rhit.ko,.c.rhit.show{stroke:rgba(255,255,255,.001)}.c.river.show{stroke:#16c55a;stroke-width:6px;animation:pulseS .5s steps(1,end) infinite alternate}.c.rhit.show{stroke:#fff;stroke-width:13px}.c.mtn.show,.c.lake.show,.c.sea.show{stroke:#fff;stroke-width:5px}.c.rhit:hover{stroke:rgba(255,214,10,.8)!important}.c.mtn:hover{fill:rgba(255,255,255,.4);stroke:#fff;stroke-width:3px}.c.lake:hover{stroke:#FFD60A;stroke-width:4px}.c.sea:hover{fill:#B6DDF3}html[data-theme="halloween"] .c.mtn{fill:rgba(255,255,255,.003);stroke:none}html[data-theme="halloween"] .c.sea{fill:#D6EEFA;stroke:none}html[data-theme="halloween"] .c.river{stroke:#3FA6F2;stroke-width:2px;pointer-events:none}html[data-theme="halloween"] .c.lake{fill:#3FA6F2;stroke:#1E6FC0}html[data-theme="halloween"] .c.rhit,html[data-theme="halloween"] .c.rhit.ok,html[data-theme="halloween"] .c.rhit.ko,html[data-theme="halloween"] .c.rhit.show{stroke:rgba(255,255,255,.001)}html[data-theme="halloween"] .c.river.show{stroke:#16c55a;stroke-width:6px;animation:pulseS .5s steps(1,end) infinite alternate}html[data-theme="halloween"] .c.rhit.show{stroke:#fff;stroke-width:13px}html[data-theme="halloween"] .c.mtn.show,html[data-theme="halloween"] .c.lake.show,html[data-theme="halloween"] .c.sea.show{stroke:#fff;stroke-width:5px}html[data-theme="halloween"] .c.rhit:hover{stroke:rgba(255,214,10,.8)!important}html[data-theme="halloween"] .c.mtn:hover{fill:rgba(255,255,255,.4);stroke:#fff;stroke-width:3px}html[data-theme="halloween"] .c.lake:hover{stroke:#FFD60A;stroke-width:4px}html[data-theme="halloween"] .c.sea:hover{fill:#B6DDF3}@keyframes pulseS{from{stroke:#16c55a}to{stroke:#9af2b8}}/*/RELIEF*/
+/*RELIEF*/.land{fill:#BEDF86;stroke:#BEDF86}.land.nb{fill:#E6E2D6;stroke:#D3CDBC}.c.mtn{fill:rgba(255,255,255,.003);stroke:none}.c.sea{fill:#D6EEFA;stroke:none}.c.river{stroke:#3FA6F2;stroke-width:2px;pointer-events:none}.c.lake{fill:#3FA6F2;stroke:#1E6FC0}.c.rhit,.c.rhit.ok,.c.rhit.ko,.c.rhit.show{stroke:rgba(255,255,255,.001)}.c.river.show{stroke:#16c55a;stroke-width:6px;animation:pulseS .5s steps(1,end) infinite alternate}.c.rhit.show{stroke:#fff;stroke-width:13px}.c.mtn.show,.c.lake.show,.c.sea.show{stroke:#fff;stroke-width:5px}.c.rhit:hover{stroke:rgba(255,214,10,.8)!important}.c.mtn:hover{fill:rgba(255,255,255,.4);stroke:#fff;stroke-width:3px}.c.lake:hover{stroke:#FFD60A;stroke-width:4px}.c.sea:hover{fill:#B6DDF3}html:is([data-theme="halloween"],[data-theme="noel"]) .c.mtn{fill:rgba(255,255,255,.003);stroke:none}html:is([data-theme="halloween"],[data-theme="noel"]) .c.sea{fill:#D6EEFA;stroke:none}html:is([data-theme="halloween"],[data-theme="noel"]) .c.river{stroke:#3FA6F2;stroke-width:2px;pointer-events:none}html:is([data-theme="halloween"],[data-theme="noel"]) .c.lake{fill:#3FA6F2;stroke:#1E6FC0}html:is([data-theme="halloween"],[data-theme="noel"]) .c.rhit,html:is([data-theme="halloween"],[data-theme="noel"]) .c.rhit.ok,html:is([data-theme="halloween"],[data-theme="noel"]) .c.rhit.ko,html:is([data-theme="halloween"],[data-theme="noel"]) .c.rhit.show{stroke:rgba(255,255,255,.001)}html:is([data-theme="halloween"],[data-theme="noel"]) .c.river.show{stroke:#16c55a;stroke-width:6px;animation:pulseS .5s steps(1,end) infinite alternate}html:is([data-theme="halloween"],[data-theme="noel"]) .c.rhit.show{stroke:#fff;stroke-width:13px}html:is([data-theme="halloween"],[data-theme="noel"]) .c.mtn.show,html:is([data-theme="halloween"],[data-theme="noel"]) .c.lake.show,html:is([data-theme="halloween"],[data-theme="noel"]) .c.sea.show{stroke:#fff;stroke-width:5px}html:is([data-theme="halloween"],[data-theme="noel"]) .c.rhit:hover{stroke:rgba(255,214,10,.8)!important}html:is([data-theme="halloween"],[data-theme="noel"]) .c.mtn:hover{fill:rgba(255,255,255,.4);stroke:#fff;stroke-width:3px}html:is([data-theme="halloween"],[data-theme="noel"]) .c.lake:hover{stroke:#FFD60A;stroke-width:4px}html:is([data-theme="halloween"],[data-theme="noel"]) .c.sea:hover{fill:#B6DDF3}@keyframes pulseS{from{stroke:#16c55a}to{stroke:#9af2b8}}/*/RELIEF*/
 .c.hl{fill:#FF4D6D!important;stroke:#fff;stroke-width:2px}
 .pinring{fill:none;stroke:#3b0a1c;stroke-width:3px;vector-effect:non-scaling-stroke;animation:pinblink 1.2s steps(1,end) infinite}
 .pindot{fill:#3b0a1c;stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}
@@ -383,28 +383,25 @@ html[data-theme="halloween"] .info .fact{background:#5a3a12;color:#ffd27a}
 .choice:active{transform:scale(.97)}
 .choice.ok{background:#16c55a;color:#fff;border-bottom-color:#0b6b30}
 .choice.ko{background:#ff5a5f;color:#fff;border-bottom-color:#a30f16}
-html[data-theme="halloween"] .choice{background:#2a1840;color:var(--ink)}
-html[data-theme="halloween"] .choice.ok{background:#16c55a;color:#fff}
-html[data-theme="halloween"] .choice.ko{background:#ff5a5f;color:#fff}
+html:is([data-theme="halloween"],[data-theme="noel"]) .choice{background:var(--c1);color:var(--ink)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .choice.ok{background:#16c55a;color:#fff}
+html:is([data-theme="halloween"],[data-theme="noel"]) .choice.ko{background:#ff5a5f;color:#fff}
 @media(prefers-reduced-motion:reduce){.pinring{animation:none}}
 
 /* Planche d'anatomie (jeu « Situer les organes », CM2) */
-/*ORGANES2*/.o2-reins{fill:url(#h-reins)}.o2-gros{fill:url(#h-gros)}.o2-intestins{fill:url(#h-intestins)}.o2-vessie{fill:url(#h-vessie)}.o2-foie{fill:url(#h-foie)}.o2-vesicule{fill:url(#h-vesicule)}.o2-estomac{fill:url(#h-estomac)}.o2-rate{fill:url(#h-rate)}.o2-pancreas{fill:url(#h-pancreas)}.o2-diaphragme{fill:url(#h-diaphragme)}.o2-oesophage{fill:url(#h-oesophage)}.o2-poumons{fill:url(#h-poumons)}.o2-trachee{fill:url(#h-trachee)}.o2-thyroide{fill:url(#h-thyroide)}.o2-coeur{fill:url(#h-coeur)}.o2-cerveau{fill:url(#h-cerveau)}.c.organ2,html[data-theme="halloween"] .c.organ2{stroke:rgba(20,8,8,.7);stroke-width:.8px}body[data-page="cm2"] .mapwrap{background:radial-gradient(ellipse at 50% 36%,#2E3A4A,#121921 88%);box-shadow:inset 0 0 0 2px #3C4A5C,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}html[data-theme="halloween"] body[data-page="cm2"] .mapwrap{background:radial-gradient(ellipse at 50% 36%,#2E3347,#101320 88%);box-shadow:inset 0 0 0 2px #4a3a6a,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}/*/ORGANES2*/
+/*ORGANES2*/.o2-reins{fill:url(#h-reins)}.o2-gros{fill:url(#h-gros)}.o2-intestins{fill:url(#h-intestins)}.o2-vessie{fill:url(#h-vessie)}.o2-foie{fill:url(#h-foie)}.o2-vesicule{fill:url(#h-vesicule)}.o2-estomac{fill:url(#h-estomac)}.o2-rate{fill:url(#h-rate)}.o2-pancreas{fill:url(#h-pancreas)}.o2-diaphragme{fill:url(#h-diaphragme)}.o2-oesophage{fill:url(#h-oesophage)}.o2-poumons{fill:url(#h-poumons)}.o2-trachee{fill:url(#h-trachee)}.o2-thyroide{fill:url(#h-thyroide)}.o2-coeur{fill:url(#h-coeur)}.o2-cerveau{fill:url(#h-cerveau)}.c.organ2,html:is([data-theme="halloween"],[data-theme="noel"]) .c.organ2{stroke:rgba(20,8,8,.7);stroke-width:.8px}body[data-page="cm2"] .mapwrap{background:radial-gradient(ellipse at 50% 36%,#2E3A4A,#121921 88%);box-shadow:inset 0 0 0 2px #3C4A5C,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}html:is([data-theme="halloween"],[data-theme="noel"]) body[data-page="cm2"] .mapwrap{background:radial-gradient(ellipse at 50% 36%,#2E3347,#101320 88%);box-shadow:inset 0 0 0 2px #4a3a6a,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}/*/ORGANES2*/
 
 /* Squelette réaliste (jeu « Situer les os », 5ème) */
-/*OS5*/.c.bone5,html[data-theme="halloween"] .c.bone5{fill:url(#b5);stroke:rgba(25,20,10,.8);stroke-width:.9px}body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3A4A,#121921 88%);box-shadow:inset 0 0 0 2px #3C4A5C,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}html[data-theme="halloween"] body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3347,#101320 88%);box-shadow:inset 0 0 0 2px #4a3a6a,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}/*/OS5*/
+/*OS5*/.c.bone5,html:is([data-theme="halloween"],[data-theme="noel"]) .c.bone5{fill:url(#b5);stroke:rgba(25,20,10,.8);stroke-width:.9px}body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3A4A,#121921 88%);box-shadow:inset 0 0 0 2px #3C4A5C,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}html:is([data-theme="halloween"],[data-theme="noel"]) body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3347,#101320 88%);box-shadow:inset 0 0 0 2px #4a3a6a,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}/*/OS5*/
 
 /* ---------- Thème Noël : nuit étoilée, neige, guirlande, sapin (html[data-theme="noel"]) ---------- */
 #xmas{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;display:none}
 html[data-theme="noel"] #xmas{display:block}
-html[data-theme="noel"]{--violet:#D7263D;--shadow:0 8px 24px rgba(0,10,40,.45)}
+html[data-theme="noel"]{--ink:#EAF3FF;--ink-soft:#A9C4E8;--violet:#D7263D;--leaf:#4ade80;--coral:#ff6b6b;--shadow:0 8px 24px rgba(0,10,40,.55);--c1:#1B3B7A;--c2:#2B5096;--c3:#3C65AE;--c4:#24478A;--c5:#7098D8;--c6:#5880C4;--csh:#0A1A45;--gbg:#5a4412;--gbg2:#5a4412;--gtx:#FFE08A;--mapbg:linear-gradient(#173A78,#0A1B45);--cstroke:#0d2150;--onacc:#fff}
 html[data-theme="noel"] body{background:radial-gradient(circle at 82% 8%,rgba(255,236,160,.16),transparent 40%),linear-gradient(180deg,#0A1A45 0%,#143272 55%,#1F5280 100%)}
-html[data-theme="noel"] .tagline,html[data-theme="noel"] .how,html[data-theme="noel"] .assisthelp{color:#DCEBFF}
 html[data-theme="noel"] .logo .g{background:linear-gradient(90deg,#FF6B7D,#FFD76A 50%,#7BE69A);-webkit-background-clip:text;background-clip:text;color:transparent}
 html[data-theme="noel"] .btn{box-shadow:0 6px 0 #8f1424}
 html[data-theme="noel"] .btn:active{box-shadow:0 3px 0 #8f1424}
-html[data-theme="noel"] .btn.alt{box-shadow:0 6px 0 #d6def5}
-html[data-theme="noel"] .btn.alt:active{box-shadow:0 3px 0 #d6def5}
 .stars{position:absolute;inset:0;background-repeat:no-repeat;animation:twink 4s ease-in-out infinite alternate;
   background-image:radial-gradient(1.6px 1.6px at 8% 22%,#fff,transparent),radial-gradient(2px 2px at 17% 48%,#fff,transparent),radial-gradient(1.5px 1.5px at 27% 14%,#fff,transparent),radial-gradient(2.2px 2.2px at 36% 36%,#fff,transparent),
   radial-gradient(1.6px 1.6px at 46% 10%,#fff,transparent),radial-gradient(2px 2px at 55% 52%,#fff,transparent),radial-gradient(1.5px 1.5px at 64% 26%,#fff,transparent),radial-gradient(2.2px 2.2px at 73% 12%,#fff,transparent),
@@ -458,12 +455,12 @@ html[data-theme="noel"] .btn.alt:active{box-shadow:0 3px 0 #d6def5}
 .wkeys button{flex:1;max-width:56px;height:clamp(36px,6.2vh,54px);border-radius:10px;background:#fff;box-shadow:0 3px 0 #d6def5;font-weight:800;font-size:clamp(17px,3vh,24px);user-select:none;-webkit-user-select:none}
 .wkeys button:active{transform:translateY(2px);box-shadow:0 1px 0 #d6def5}
 .wkeys .del{background:#FFE3E3;box-shadow:0 3px 0 #f4bcbc;flex:1.6;max-width:90px}
-html[data-theme="halloween"] .wcard,html[data-theme="halloween"] .wt,html[data-theme="halloween"] .wkeys button{background:#2a1840;color:var(--ink)}
-html[data-theme="halloween"] .wcard.ok{background:#12331f}
-html[data-theme="halloween"] .wcard.ko{background:#3d1620}
-html[data-theme="halloween"] .wslot{background:#3a2356;color:var(--ink)}
-html[data-theme="halloween"] .wt.ok{background:#16c55a;color:#fff}
-html[data-theme="halloween"] .wt.ko{background:#ff5a5f;color:#fff}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wcard,html:is([data-theme="halloween"],[data-theme="noel"]) .wt,html:is([data-theme="halloween"],[data-theme="noel"]) .wkeys button{background:var(--c1);color:var(--ink)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wcard.ok{background:#12331f}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wcard.ko{background:#3d1620}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wslot{background:var(--c2);color:var(--ink)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wt.ok{background:#16c55a;color:#fff}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wt.ko{background:#ff5a5f;color:#fff}
 /* Grammaire : phrase à trou, mot en couleur, phrase remise en ordre (réutilise la carte et les tuiles de l'orthographe) */
 .wsent{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px;font-weight:800;font-size:clamp(22px,5vw,38px);line-height:1.5;text-align:center;padding:0 8px}
 .wsent:empty,.wtip:empty{display:none}
@@ -479,10 +476,10 @@ html[data-theme="halloween"] .wt.ko{background:#ff5a5f;color:#fff}
 .wcard.ko .wchip{background:#FFE3E3;border-bottom-color:var(--coral);color:var(--coral)}
 .wtip{max-width:92%;text-align:center;font-weight:800;font-size:clamp(14px,2.6vw,19px);color:#8A5A00;background:#FFF4D6;border-radius:14px;padding:8px 12px}
 #wordgame[data-g="nat"] .wt{font-size:clamp(18px,3.8vh,28px)}
-html[data-theme="halloween"] .wchip{background:#3a2356;color:var(--ink)}
-html[data-theme="halloween"] .wblank{background:#4a3410;color:var(--ink)}
-html[data-theme="halloween"] .wtarget{color:#2b1a00}
-html[data-theme="halloween"] .wtip{background:#4a3410;color:#FFD97D}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wchip{background:var(--c2);color:var(--ink)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wblank{background:var(--gbg2);color:var(--ink)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wtarget{color:#2b1a00}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wtip{background:var(--gbg2);color:#FFD97D}
 #mots{overflow-y:auto}
 .wm{text-align:left}
 .wmtabs{margin:0 0 4px}
@@ -495,8 +492,8 @@ html[data-theme="halloween"] .wtip{background:#4a3410;color:#FFD97D}
 .wmword button{width:26px;height:26px;border-radius:50%;background:#FFE3E3;color:#c0262d;font-weight:900;line-height:1}
 .wmfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-weight:800;color:var(--ink-soft)}
 .wmfoot .linkbtn{margin:0}
-html[data-theme="halloween"] .wmadd textarea{background:#2a1840;color:var(--ink);border-color:#4a2d6c}
-html[data-theme="halloween"] .wmword{background:#3a2356}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wmadd textarea{background:var(--c1);color:var(--ink);border-color:var(--c3)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wmword{background:var(--c2)}
 
 /* Téléphones (portrait) et écrans bas (paysage) : menus compacts pour tout voir sans faire défiler. */
 @media(max-width:600px),(max-height:560px){

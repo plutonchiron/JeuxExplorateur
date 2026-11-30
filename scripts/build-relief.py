@@ -317,7 +317,7 @@ RULES = [                                       # (sélecteur, déclarations) ; 
   ('.c.mtn:hover', 'fill:rgba(255,255,255,.4);stroke:#fff;stroke-width:3px'),
   ('.c.lake:hover', 'stroke:#FFD60A;stroke-width:4px'),
   ('.c.sea:hover', 'fill:#B6DDF3')]
-H = 'html[data-theme="halloween"] '
+H = 'html:is([data-theme="halloween"],[data-theme="noel"]) '
 blk = '/*RELIEF*/.land{fill:%s;stroke:%s}.land.nb{fill:#E6E2D6;stroke:#D3CDBC}' % (HEX[0], HEX[0])
 for pre in ('', H): blk += ''.join('%s{%s}' % (','.join(pre + x for x in sel.split(',')), body) for sel, body in RULES)
 blk += '@keyframes pulseS{from{stroke:#16c55a}to{stroke:#9af2b8}}/*/RELIEF*/'

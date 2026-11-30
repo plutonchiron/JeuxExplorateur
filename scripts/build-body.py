@@ -153,7 +153,7 @@ for code in order:
     for d in ds: frag += '<path class="c organ o-%s" data-c="%s" d="%s" fill-rule="evenodd"/>\n' % (code, code, d)
     frag += '<g class="deco">\n' + detail + '</g>\n'
     css += '.o-%s{fill:%s}' % (code, col)
-css += '.c.organ,html[data-theme="halloween"] .c.organ{stroke:#4B1E1E;stroke-width:3px}'
+css += '.c.organ,html:is([data-theme="halloween"],[data-theme="noel"]) .c.organ{stroke:#4B1E1E;stroke-width:3px}'
 open(os.path.join(ROOT, 'data/body-paths.frag'), 'w', encoding='utf8').write(frag)
 zb = [0, 0, 400, 545]
 json.dump({'countries': {c: {'n': n, 'r': r, 'a': 1000, 't': 1} for c, n, r, _, _, _, _ in ORG},

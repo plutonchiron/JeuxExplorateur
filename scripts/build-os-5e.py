@@ -176,9 +176,9 @@ for code in ORDER:
     frag += '<g class="deco">\n' + fx + D.get(code, '') + '</g>\n'
 open(os.path.join(ROOT, 'data/os5-paths.frag'), 'w', encoding='utf8').write(frag)
 json.dump({'countries': countries, 'zones': {'tous': zb}, 'box': [0, 0, 400, 810]}, open(os.path.join(ROOT, 'data/os5.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
-css = ('.c.bone5,html[data-theme="halloween"] .c.bone5{fill:url(#b5);stroke:rgba(25,20,10,.8);stroke-width:.9px}'
+css = ('.c.bone5,html:is([data-theme="halloween"],[data-theme="noel"]) .c.bone5{fill:url(#b5);stroke:rgba(25,20,10,.8);stroke-width:.9px}'
        'body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3A4A,#121921 88%);box-shadow:inset 0 0 0 2px #3C4A5C,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}'
-       'html[data-theme="halloween"] body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3347,#101320 88%);box-shadow:inset 0 0 0 2px #4a3a6a,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}')
+       'html:is([data-theme="halloween"],[data-theme="noel"]) body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3347,#101320 88%);box-shadow:inset 0 0 0 2px #4a3a6a,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}')
 p = os.path.join(ROOT, 'src/styles.css'); s = open(p, encoding='utf8').read()
 block = '/*OS5*/' + css + '/*/OS5*/'
 s = re.sub(r'/\*OS5\*/.*?/\*/OS5\*/', lambda m: block, s) if '/*OS5*/' in s else s.rstrip('\n') + '\n\n/* Squelette réaliste (jeu « Situer les os », 5ème) */\n' + block + '\n'

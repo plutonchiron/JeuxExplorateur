@@ -239,9 +239,9 @@ for code in order:
     for d in ds: frag += '<path class="c organ2 o2-%s" data-c="%s" d="%s" fill-rule="evenodd"/>\n' % (code, code, d)
     frag += '<g class="deco">\n' + D.get(code, '') + '</g>\n'
     css += '.o2-%s{fill:url(#h-%s)}' % (code, code)
-css += '.c.organ2,html[data-theme="halloween"] .c.organ2{stroke:rgba(20,8,8,.7);stroke-width:.8px}'
+css += '.c.organ2,html:is([data-theme="halloween"],[data-theme="noel"]) .c.organ2{stroke:rgba(20,8,8,.7);stroke-width:.8px}'
 css += 'body[data-page="cm2"] .mapwrap{background:radial-gradient(ellipse at 50% 36%,#2E3A4A,#121921 88%);box-shadow:inset 0 0 0 2px #3C4A5C,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}'
-css += 'html[data-theme="halloween"] body[data-page="cm2"] .mapwrap{background:radial-gradient(ellipse at 50% 36%,#2E3347,#101320 88%);box-shadow:inset 0 0 0 2px #4a3a6a,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}'
+css += 'html:is([data-theme="halloween"],[data-theme="noel"]) body[data-page="cm2"] .mapwrap{background:radial-gradient(ellipse at 50% 36%,#2E3347,#101320 88%);box-shadow:inset 0 0 0 2px #4a3a6a,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}'
 open(os.path.join(ROOT, 'data/body2-paths.frag'), 'w', encoding='utf8').write(frag)
 zb = [60, 0, 340, 556]
 json.dump({'countries': {c: {'n': n, 'r': 'A', 'a': 1000, 't': 1} for c, n, _, _, _, _ in ORG},
