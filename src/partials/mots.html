@@ -1,0 +1,22 @@
+  <!-- MES MOTS : saisie des mots à apprendre -->
+  <section id="mots" class="screen active">
+    <div class="topbar"><a class="chip" href="orthographe.html">← Orthographe</a><button class="chip who" title="Changer de joueur"></button></div>
+    <div class="menu-in wmwrap">
+      <h1 class="logo"><span class="globe">📝</span><span class="g">Mes mots</span></h1>
+      <p class="tagline" id="wmTag">Écris les mots que tu dois apprendre !</p>
+      <div class="card wm">
+        <div class="tabs wmtabs" id="wmTabs"></div>
+        <div class="wmadd">
+          <textarea id="wmInput" rows="2" maxlength="800" placeholder="Écris un mot, ou plusieurs séparés par une virgule…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Mots à apprendre"></textarea>
+          <button class="btn" id="wmAdd">➕ Ajouter</button>
+        </div>
+        <div class="wmmsg" id="wmMsg" role="status"></div>
+        <div class="wmlist" id="wmList"></div>
+        <div class="wmfoot"><span id="wmCount"></span><button class="linkbtn" id="wmDel"></button></div>
+      </div>
+      <div class="menu-foot">
+        <a class="btn" href="orthographe.html">🎮 Jouer avec mes mots</a>
+        <button class="chip muteBtn" title="Son"></button>
+      </div>
+    </div>
+  </section>

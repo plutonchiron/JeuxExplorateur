@@ -380,9 +380,63 @@ html[data-theme="halloween"] .choice.ko{background:#ff5a5f;color:#fff}
 /* Squelette réaliste (jeu « Situer les os », 5ème) */
 /*OS5*/.c.bone5,html[data-theme="halloween"] .c.bone5{fill:url(#b5);stroke:rgba(25,20,10,.8);stroke-width:.9px}body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3A4A,#121921 88%);box-shadow:inset 0 0 0 2px #3C4A5C,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}html[data-theme="halloween"] body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3347,#101320 88%);box-shadow:inset 0 0 0 2px #4a3a6a,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}/*/OS5*/
 
+/* Orthographe : jeux de mots (dictée, lettres mélangées, lettre manquante, bon mot) et saisie des mots */
+.wordgame{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;align-items:center;width:min(720px,100%);margin:0 auto}
+.wcard{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fff;border-radius:30px;box-shadow:var(--shadow);border:6px solid transparent;padding:10px;transition:background .15s,border-color .15s}
+.wcard.ok{border-color:var(--leaf);background:#E8FBEF}
+.wcard.ko{border-color:var(--coral);background:#FFEDED}
+.whint{font-weight:800;color:var(--ink-soft);font-size:clamp(15px,2.6vw,20px);text-align:center}
+.whint.flash{font-size:clamp(34px,8vw,64px);color:var(--ink);font-weight:900;letter-spacing:.04em}
+.wslots{--sw:clamp(22px,calc((100vw - 56px)/var(--n,8) - 6px),56px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.wslot{width:var(--sw);height:calc(var(--sw)*1.3);font-size:calc(var(--sw)*.8);font-weight:900;display:flex;align-items:center;justify-content:center;border-bottom:5px solid var(--ink-soft);border-radius:8px 8px 0 0;background:#F3F6FF;line-height:1}
+.wslot.full{border-bottom-color:var(--violet);background:#EEE9FF}
+.wslot.fixed{background:none;border-bottom-color:transparent;width:calc(var(--sw)*.5)}
+.wslot.hole{border-bottom-color:#F5A623;background:#FFF4D6}
+.wslot.hole:empty::after{content:'?';color:#F5A623}
+.wcard.ok .wslot.full,.wcard.ok .wslot.hole{color:#15a34a;border-bottom-color:#15a34a;background:#D9F9E4}
+.wcard.ko .wslot.full,.wcard.ko .wslot.hole{color:var(--coral);border-bottom-color:var(--coral);background:#FFE3E3}
+.wlisten{display:none;font-size:clamp(15px,2.4vw,19px)}
+#wordgame[data-g="dic"] .wlisten{display:inline-block}
+#wordgame[data-g="bon"] .wslots{display:none}
+#wordgame[data-g="bon"] .whint{font-size:clamp(22px,4.4vw,34px);color:var(--ink)}
+.wtiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.wt{min-width:clamp(46px,9vh,70px);height:clamp(46px,9vh,70px);padding:0 10px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 5px 0 #d6def5;font-family:inherit;font-weight:900;font-size:clamp(24px,4.5vh,36px);transition:transform .06s,box-shadow .06s}
+.wt:active{transform:translateY(3px);box-shadow:0 2px 0 #d6def5}
+.wt.used{visibility:hidden}
+.wt.ok{background:#16c55a;color:#fff;box-shadow:0 5px 0 #0b6b30}
+.wt.ko{background:#ff5a5f;color:#fff;box-shadow:0 5px 0 #a30f16}
+#wordgame[data-g="bon"] .wtiles{flex-direction:column;flex-wrap:nowrap}
+#wordgame[data-g="bon"] .choice{width:100%;min-height:clamp(52px,9vh,76px)}
+#wordgame[data-g="dic"] .wtiles,#wordgame:not([data-g="dic"]) .wkeys{display:none}
+.wkeys{display:flex;flex-direction:column;gap:5px;width:100%}
+.wkeys .row{display:flex;gap:4px;justify-content:center}
+.wkeys button{flex:1;max-width:56px;height:clamp(36px,6.2vh,54px);border-radius:10px;background:#fff;box-shadow:0 3px 0 #d6def5;font-weight:800;font-size:clamp(17px,3vh,24px);user-select:none;-webkit-user-select:none}
+.wkeys button:active{transform:translateY(2px);box-shadow:0 1px 0 #d6def5}
+.wkeys .del{background:#FFE3E3;box-shadow:0 3px 0 #f4bcbc;flex:1.6;max-width:90px}
+html[data-theme="halloween"] .wcard,html[data-theme="halloween"] .wt,html[data-theme="halloween"] .wkeys button{background:#2a1840;color:var(--ink)}
+html[data-theme="halloween"] .wcard.ok{background:#12331f}
+html[data-theme="halloween"] .wcard.ko{background:#3d1620}
+html[data-theme="halloween"] .wslot{background:#3a2356;color:var(--ink)}
+html[data-theme="halloween"] .wt.ok{background:#16c55a;color:#fff}
+html[data-theme="halloween"] .wt.ko{background:#ff5a5f;color:#fff}
+#mots{overflow-y:auto}
+.wm{text-align:left}
+.wmtabs{margin:0 0 4px}
+.wmadd{display:flex;gap:10px;align-items:stretch;margin-top:12px}
+.wmadd textarea{flex:1;min-width:0;resize:none;font:inherit;font-weight:700;font-size:18px;border:3px solid #DDE4FA;border-radius:16px;padding:10px 12px;color:var(--ink);background:#fff}
+.wmadd textarea:focus{outline:none;border-color:var(--violet)}
+.wmmsg{min-height:22px;margin:8px 2px 0;font-weight:700;color:var(--ink-soft);font-size:14px}
+.wmlist{display:flex;flex-wrap:wrap;gap:8px;max-height:34vh;overflow:auto;padding:4px 2px}
+.wmword{display:inline-flex;align-items:center;gap:6px;background:#F3F6FF;border-radius:99px;padding:5px 6px 5px 14px;font-weight:800;font-size:17px}
+.wmword button{width:26px;height:26px;border-radius:50%;background:#FFE3E3;color:#c0262d;font-weight:900;line-height:1}
+.wmfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-weight:800;color:var(--ink-soft)}
+.wmfoot .linkbtn{margin:0}
+html[data-theme="halloween"] .wmadd textarea{background:#2a1840;color:var(--ink);border-color:#4a2d6c}
+html[data-theme="halloween"] .wmword{background:#3a2356}
+
 /* Téléphones (portrait) et écrans bas (paysage) : menus compacts pour tout voir sans faire défiler. */
 @media(max-width:600px),(max-height:560px){
-  #players,#home,#geoh,#calc,#menu{padding:10px 12px}
+  #players,#home,#geoh,#calc,#anah,#orth,#menu{padding:10px 12px}
   .tagline{margin:.2em 0 .7em;font-size:clamp(14px,4vw,18px)}
   .logo{font-size:clamp(28px,8vw,40px)}
   .menu-foot{margin-top:12px;gap:8px}

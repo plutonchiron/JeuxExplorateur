@@ -1,5 +1,5 @@
 // Assemble le jeu en PLUSIEURS pages HTML autonomes dans dist/ : index.html (menu principal)
-// + geographie.html, calcul.html et anatomie.html (sous-menus) + une page par jeu (geo, departements, capitales, eaux, organes, organes-cm2, os-5eme, squelette, additions, soustractions, multiplications).
+// + geographie.html, calcul.html, anatomie.html et orthographe.html (sous-menus) + une page par jeu (geo, departements, capitales, eaux, organes, organes-cm2, os-5eme, squelette, additions, soustractions, multiplications).
 // Chaque page contient son CSS, son JS (commun) et ses données : aucune requête réseau, s'ouvre par double-clic.
 import fs from 'fs';
 import path from 'path';
@@ -15,6 +15,8 @@ const PAGES = [
   {file: 'geographie.html', page: 'geoh', title: 'Géographie · Les Jeux des Explorateurs'},
   {file: 'calcul.html', page: 'calc', title: 'Calcul · Les Jeux des Explorateurs'},
   {file: 'anatomie.html', page: 'anah', title: 'Anatomie · Les Jeux des Explorateurs'},
+  {file: 'orthographe.html', page: 'orth', title: 'Orthographe · Les Jeux des Explorateurs'},
+  {file: 'mots.html', page: 'mots', parent: 'orthographe.html', parentLabel: '← Orthographe', title: 'Mes mots · Les Jeux des Explorateurs'},
   {file: 'geo.html', page: 'geo', mode: 'geo', emoji: '🌍', name: 'Géo Explorateurs',
     tagline: 'Trouve un maximum de pays en 1 minute !', how: 'Choisis une zone. Molette ou boutons +/− pour zoomer sur la carte.',
     mapLabel: 'Carte du monde', paths: 'data/paths.frag', data: 'data/data.json', media: 'data/flags.json', info: 'data/info-pays.json', photos: 'data/photos-pays.json',
@@ -41,6 +43,14 @@ const PAGES = [
   {file: 'squelette.html', page: 'ske', mode: 'geo', parent: 'anatomie.html', parentLabel: '← Anatomie', emoji: '💀', name: 'Le squelette',
     tagline: 'Trouve un maximum d’os en 1 minute !', how: 'Un os est demandé : clique dessus sur le squelette. Molette ou boutons +/− pour zoomer.',
     mapLabel: 'Le squelette humain', paths: 'data/skeleton-paths.frag', data: 'data/skeleton.json', noAssist: true},
+  {file: 'dictee.html', page: 'dic', mode: 'word', parent: 'orthographe.html', parentLabel: '← Orthographe', emoji: '🔊', name: 'La dictée',
+    tagline: 'Écris un maximum de mots en 1 minute !', how: 'Écoute le mot, puis écris-le avec le clavier.'},
+  {file: 'melange.html', page: 'mel', mode: 'word', parent: 'orthographe.html', parentLabel: '← Orthographe', emoji: '🔤', name: 'Lettres mélangées',
+    tagline: 'Remets en ordre un maximum de mots en 1 minute !', how: 'Touche les lettres dans le bon ordre.'},
+  {file: 'manquante.html', page: 'lac', mode: 'word', parent: 'orthographe.html', parentLabel: '← Orthographe', emoji: '🕳️', name: 'La lettre manquante',
+    tagline: 'Retrouve un maximum de lettres en 1 minute !', how: 'Choisis la lettre qui manque dans le mot.'},
+  {file: 'bonmot.html', page: 'bon', mode: 'word', parent: 'orthographe.html', parentLabel: '← Orthographe', emoji: '✅', name: 'Le bon mot',
+    tagline: 'Trouve un maximum de mots bien écrits en 1 minute !', how: 'Une seule écriture est juste : touche-la.'},
   {file: 'additions.html', page: 'add', mode: 'math', emoji: '➕', name: 'Additions', tagline: 'Fais un maximum d’additions en 1 minute !', how: MATH_HOW},
   {file: 'soustractions.html', page: 'sub', mode: 'math', emoji: '➖', name: 'Soustractions', tagline: 'Fais un maximum de soustractions en 1 minute !', how: MATH_HOW},
   {file: 'multiplications.html', page: 'mul', mode: 'math', emoji: '✖️', name: 'Multiplications', tagline: 'Fais un maximum de multiplications en 1 minute !', how: MATH_HOW}
@@ -66,15 +76,17 @@ fs.mkdirSync(path.join(root, 'dist'), {recursive: true});
 
 const built = {};
 for (const p of PAGES) {
-  const home = p.page === 'home', geoh = p.page === 'geoh', calc = p.page === 'calc', anah = p.page === 'anah', geo = p.mode === 'geo', qcm = p.mode === 'qcm', map = geo || qcm;
+  const home = p.page === 'home', geoh = p.page === 'geoh', calc = p.page === 'calc', anah = p.page === 'anah', orth = p.page === 'orth', mots = p.page === 'mots', word = p.mode === 'word', geo = p.mode === 'geo', qcm = p.mode === 'qcm', map = geo || qcm;
   const back = p.parent ? {backHref: p.parent, backLabel: p.parentLabel} : geo ? {backHref: 'geographie.html', backLabel: '← Géographie'} : {backHref: 'calcul.html', backLabel: '← Calcul'};
   const screens = home ? partial('players') + partial('home') + partial('end')
     : geoh ? partial('geomenu') + partial('end')
     : calc ? partial('calc') + partial('end')
     : anah ? partial('anamenu') + partial('end')
-    : fill(partial('menu'), {...p, ...back, assist: geo && !p.noAssist ? assistHtml(p) : '', levelsClass: map ? 'zones' : 'ops single', levelsId: map ? 'zones' : 'ops'})
-      + keep(keep(keep(fill(partial('game'), p), 'GEO', geo), 'MATH', !map), 'QCM', qcm) + partial('end');
-  const out = fill(layout, {title: p.title || p.name + ' · Les Jeux des Explorateurs', page: p.page, backHref: home ? 'index.html' : (calc || geoh || anah) ? 'index.html#menu' : back.backHref})
+    : orth ? partial('orthomenu') + partial('end')
+    : mots ? partial('mots')
+    : fill(partial('menu'), {...p, ...back, assist: geo && !p.noAssist ? assistHtml(p) : '', levelsClass: map || word ? 'zones' : 'ops single', levelsId: map || word ? 'zones' : 'ops'})
+      + keep(keep(keep(keep(fill(partial('game'), p), 'GEO', geo), 'MATH', p.mode === 'math'), 'QCM', qcm), 'WORD', word) + partial('end');
+  const out = fill(layout, {title: p.title || p.name + ' · Les Jeux des Explorateurs', page: p.page, backHref: home ? 'index.html' : (calc || geoh || anah || orth) ? 'index.html#menu' : back.backHref})
     .replace('<!--SCREENS-->', () => screens)
     .replace('/*CSS*/', () => css)
     .replace('/*JS*/', () => js)

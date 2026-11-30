@@ -394,9 +394,63 @@ html[data-theme="halloween"] .choice.ko{background:#ff5a5f;color:#fff}
 /* Squelette réaliste (jeu « Situer les os », 5ème) */
 /*OS5*/.c.bone5,html[data-theme="halloween"] .c.bone5{fill:url(#b5);stroke:rgba(25,20,10,.8);stroke-width:.9px}body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3A4A,#121921 88%);box-shadow:inset 0 0 0 2px #3C4A5C,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}html[data-theme="halloween"] body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3347,#101320 88%);box-shadow:inset 0 0 0 2px #4a3a6a,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}/*/OS5*/
 
+/* Orthographe : jeux de mots (dictée, lettres mélangées, lettre manquante, bon mot) et saisie des mots */
+.wordgame{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;align-items:center;width:min(720px,100%);margin:0 auto}
+.wcard{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fff;border-radius:30px;box-shadow:var(--shadow);border:6px solid transparent;padding:10px;transition:background .15s,border-color .15s}
+.wcard.ok{border-color:var(--leaf);background:#E8FBEF}
+.wcard.ko{border-color:var(--coral);background:#FFEDED}
+.whint{font-weight:800;color:var(--ink-soft);font-size:clamp(15px,2.6vw,20px);text-align:center}
+.whint.flash{font-size:clamp(34px,8vw,64px);color:var(--ink);font-weight:900;letter-spacing:.04em}
+.wslots{--sw:clamp(22px,calc((100vw - 56px)/var(--n,8) - 6px),56px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.wslot{width:var(--sw);height:calc(var(--sw)*1.3);font-size:calc(var(--sw)*.8);font-weight:900;display:flex;align-items:center;justify-content:center;border-bottom:5px solid var(--ink-soft);border-radius:8px 8px 0 0;background:#F3F6FF;line-height:1}
+.wslot.full{border-bottom-color:var(--violet);background:#EEE9FF}
+.wslot.fixed{background:none;border-bottom-color:transparent;width:calc(var(--sw)*.5)}
+.wslot.hole{border-bottom-color:#F5A623;background:#FFF4D6}
+.wslot.hole:empty::after{content:'?';color:#F5A623}
+.wcard.ok .wslot.full,.wcard.ok .wslot.hole{color:#15a34a;border-bottom-color:#15a34a;background:#D9F9E4}
+.wcard.ko .wslot.full,.wcard.ko .wslot.hole{color:var(--coral);border-bottom-color:var(--coral);background:#FFE3E3}
+.wlisten{display:none;font-size:clamp(15px,2.4vw,19px)}
+#wordgame[data-g="dic"] .wlisten{display:inline-block}
+#wordgame[data-g="bon"] .wslots{display:none}
+#wordgame[data-g="bon"] .whint{font-size:clamp(22px,4.4vw,34px);color:var(--ink)}
+.wtiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.wt{min-width:clamp(46px,9vh,70px);height:clamp(46px,9vh,70px);padding:0 10px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 5px 0 #d6def5;font-family:inherit;font-weight:900;font-size:clamp(24px,4.5vh,36px);transition:transform .06s,box-shadow .06s}
+.wt:active{transform:translateY(3px);box-shadow:0 2px 0 #d6def5}
+.wt.used{visibility:hidden}
+.wt.ok{background:#16c55a;color:#fff;box-shadow:0 5px 0 #0b6b30}
+.wt.ko{background:#ff5a5f;color:#fff;box-shadow:0 5px 0 #a30f16}
+#wordgame[data-g="bon"] .wtiles{flex-direction:column;flex-wrap:nowrap}
+#wordgame[data-g="bon"] .choice{width:100%;min-height:clamp(52px,9vh,76px)}
+#wordgame[data-g="dic"] .wtiles,#wordgame:not([data-g="dic"]) .wkeys{display:none}
+.wkeys{display:flex;flex-direction:column;gap:5px;width:100%}
+.wkeys .row{display:flex;gap:4px;justify-content:center}
+.wkeys button{flex:1;max-width:56px;height:clamp(36px,6.2vh,54px);border-radius:10px;background:#fff;box-shadow:0 3px 0 #d6def5;font-weight:800;font-size:clamp(17px,3vh,24px);user-select:none;-webkit-user-select:none}
+.wkeys button:active{transform:translateY(2px);box-shadow:0 1px 0 #d6def5}
+.wkeys .del{background:#FFE3E3;box-shadow:0 3px 0 #f4bcbc;flex:1.6;max-width:90px}
+html[data-theme="halloween"] .wcard,html[data-theme="halloween"] .wt,html[data-theme="halloween"] .wkeys button{background:#2a1840;color:var(--ink)}
+html[data-theme="halloween"] .wcard.ok{background:#12331f}
+html[data-theme="halloween"] .wcard.ko{background:#3d1620}
+html[data-theme="halloween"] .wslot{background:#3a2356;color:var(--ink)}
+html[data-theme="halloween"] .wt.ok{background:#16c55a;color:#fff}
+html[data-theme="halloween"] .wt.ko{background:#ff5a5f;color:#fff}
+#mots{overflow-y:auto}
+.wm{text-align:left}
+.wmtabs{margin:0 0 4px}
+.wmadd{display:flex;gap:10px;align-items:stretch;margin-top:12px}
+.wmadd textarea{flex:1;min-width:0;resize:none;font:inherit;font-weight:700;font-size:18px;border:3px solid #DDE4FA;border-radius:16px;padding:10px 12px;color:var(--ink);background:#fff}
+.wmadd textarea:focus{outline:none;border-color:var(--violet)}
+.wmmsg{min-height:22px;margin:8px 2px 0;font-weight:700;color:var(--ink-soft);font-size:14px}
+.wmlist{display:flex;flex-wrap:wrap;gap:8px;max-height:34vh;overflow:auto;padding:4px 2px}
+.wmword{display:inline-flex;align-items:center;gap:6px;background:#F3F6FF;border-radius:99px;padding:5px 6px 5px 14px;font-weight:800;font-size:17px}
+.wmword button{width:26px;height:26px;border-radius:50%;background:#FFE3E3;color:#c0262d;font-weight:900;line-height:1}
+.wmfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-weight:800;color:var(--ink-soft)}
+.wmfoot .linkbtn{margin:0}
+html[data-theme="halloween"] .wmadd textarea{background:#2a1840;color:var(--ink);border-color:#4a2d6c}
+html[data-theme="halloween"] .wmword{background:#3a2356}
+
 /* Téléphones (portrait) et écrans bas (paysage) : menus compacts pour tout voir sans faire défiler. */
 @media(max-width:600px),(max-height:560px){
-  #players,#home,#geoh,#calc,#menu{padding:10px 12px}
+  #players,#home,#geoh,#calc,#anah,#orth,#menu{padding:10px 12px}
   .tagline{margin:.2em 0 .7em;font-size:clamp(14px,4vw,18px)}
   .logo{font-size:clamp(28px,8vw,40px)}
   .menu-foot{margin-top:12px;gap:8px}
@@ -453,6 +507,9 @@ html[data-theme="halloween"] .choice.ko{background:#ff5a5f;color:#fff}
         </a>
         <a class="bigcard" href="anatomie.html" style="--zc:#F7A8C8">
           <div class="emo">🦴</div><div class="zn">Anatomie</div><div class="sub">Les organes du corps humain</div>
+        </a>
+        <a class="bigcard" href="orthographe.html" style="--zc:#FFD97D">
+          <div class="emo">✏️</div><div class="zn">Orthographe</div><div class="sub">Les mots à apprendre : dictée, lettres, bon mot</div>
         </a>
       </div>
       <div class="menu-foot">
@@ -514,7 +571,7 @@ const INFO = {};                             // mode exploration : fiches des pa
 const PHOTOS = {};                         // mode exploration : une photo par pays / par département (avec crédit)
 const CAPS = {};                              // quiz des capitales : { code du pays : capitale } (data/capitales.json)
 const TIME = 60, MIN_PX2 = 50, KEY = 'jeuxexplorateurs.v1';
-const PAGE = document.body.dataset.page;          // 'home' | 'geoh' | 'calc' | 'anah' | 'geo' | 'fra' | 'cap' | 'eau' | 'org' | 'cm2' | 'os5' | 'ske' | 'add' | 'sub' | 'mul' : une page HTML par écran principal
+const PAGE = document.body.dataset.page;          // 'home' | 'geoh' | 'calc' | 'anah' | 'orth' (sous-menu orthographe) | 'mots' (saisie des mots) | 'dic' | 'mel' | 'lac' | 'bon' | 'geo' | 'fra' | 'cap' | 'eau' | 'org' | 'cm2' | 'os5' | 'ske' | 'add' | 'sub' | 'mul' : une page HTML par écran principal
 const HOME = 'index.html#menu';                  // menu principal, sans repasser par le choix du joueur
 // Un élément absent de la page (ex. la carte sur une page de calcul) est remplacé par un élément détaché : le code commun n'a pas à tester sa présence.
 const $ = id => document.getElementById(id) || document.createElement('div');
@@ -559,6 +616,18 @@ const GAMES = {
   ske: {id:'ske', mode:'geo', ask:'Trouve', minpx:1, noAssist:true, keepOrder:true, direct:true, exit:'anatomie.html', name:'Le squelette', short:'Squelette', emoji:'💀',
     one:'os trouvé', many:'os trouvés', b1:'os', bn:'os',
     levels:[{k:'tous', n:'Tout le squelette', e:'💀', c:'#E8D7B4', reg:['A','B','C']}]},
+  dic: {id:'dic', mode:'word', name:'La dictée', short:'Dictée', emoji:'🔊',
+    one:'mot écrit', many:'mots écrits', b1:'mot', bn:'mots',
+    levels:[{k:'mots', n:'Mes mots', e:'📝', c:'#8FD3FF'}]},
+  mel: {id:'mel', mode:'word', name:'Lettres mélangées', short:'Lettres mélangées', emoji:'🔤',
+    one:'mot remis en ordre', many:'mots remis en ordre', b1:'mot', bn:'mots',
+    levels:[{k:'mots', n:'Mes mots', e:'📝', c:'#B8A9F2'}]},
+  lac: {id:'lac', mode:'word', name:'La lettre manquante', short:'Lettre manquante', emoji:'🕳️',
+    one:'lettre trouvée', many:'lettres trouvées', b1:'lettre', bn:'lettres',
+    levels:[{k:'mots', n:'Mes mots', e:'📝', c:'#93D8A0'}]},
+  bon: {id:'bon', mode:'word', name:'Le bon mot', short:'Le bon mot', emoji:'✅',
+    one:'mot trouvé', many:'mots trouvés', b1:'mot', bn:'mots',
+    levels:[{k:'mots', n:'Mes mots', e:'📝', c:'#F7A8C8'}]},
   add: {id:'add', mode:'math', name:'Additions', short:'Additions', emoji:'➕', sign:'+', color:'#93D8A0',
     one:'addition réussie', many:'additions réussies', b1:'addition', bn:'additions',
     levels:[
@@ -874,7 +943,7 @@ function applyTheme(first){
     boltBox = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); boltBox.id = 'boltbox';
     boltBox.setAttribute('viewBox', '0 0 100 100'); boltBox.setAttribute('preserveAspectRatio', 'none'); document.body.appendChild(boltBox);
   }
-  document.querySelectorAll('#players .logo .globe, #home .logo .globe, #geoh .logo .globe, #calc .logo .globe').forEach(gl => {
+  document.querySelectorAll('#players .logo .globe, #home .logo .globe, #geoh .logo .globe, #calc .logo .globe, #orth .logo .globe').forEach(gl => {
     if(!gl.dataset.orig) gl.dataset.orig = gl.textContent;
     gl.textContent = theme === 'halloween' ? '🎃' : gl.dataset.orig;
   });
@@ -909,9 +978,19 @@ function buildMenus(){
       b.style.setProperty('--zc', z.c);
       const best = bestOf(G.id, z.k);
       b.append(el('div', 'emo', z.e), el('div', 'zn', z.n), el('div', 'rec', best ? '🏅 Record : ' + fmt(best) : 'Pas encore joué'));
-      b.addEventListener('click', () => { audio(); startGame(G.id, z.k); });
+      b.addEventListener('click', () => {
+        audio();
+        if(G.mode === 'word' && !curWords().length){ goTo('mots.html#vide'); return; }   // pas encore de mots : on va les saisir
+        startGame(G.id, z.k);
+      });
       zb.appendChild(b);
     });
+    if(G.mode === 'word'){                            // jeux d'orthographe : nombre de mots + lien vers la saisie
+      const n = curWords().length, m = wMine();
+      document.querySelector('#menu .how').textContent = n ? '📝 ' + n + (n > 1 ? ' mots' : ' mot') + ' dans « ' + m.lists[m.cur].n + ' »' : 'Tu n’as pas encore de mots : ajoute-les dans « Mes mots ».';
+      const foot = document.querySelector('#menu .menu-foot');
+      if(!foot.querySelector('.wmlink')){ const a = el('a', 'chip wmlink', '📝 Mes mots'); a.href = 'mots.html'; foot.prepend(a); }
+    }
   } else if(GAMES[PAGE]){
     const G = GAMES[PAGE], ob = $('ops'); ob.textContent = '';
     const card = el('div', 'opcard'); card.style.setProperty('--zc', G.color);
@@ -989,7 +1068,7 @@ window.addEventListener('pointerup', () => {
   setTimeout(() => { dragMoved = false; }, 80);
 });
 window.addEventListener('resize', () => {
-  if($('game').classList.contains('active') && S.game && S.game.mode !== 'math'){ zoneView = fitView(S.zoneKey || S.level.zone || S.level.k); view = {...zoneView}; applyView(); }
+  if($('game').classList.contains('active') && S.game && (S.game.mode === 'geo' || S.game.mode === 'qcm')){ zoneView = fitView(S.zoneKey || S.level.zone || S.level.k); view = {...zoneView}; applyView(); }
 });
 
 /* ---------- État de partie ---------- */
@@ -1035,6 +1114,11 @@ function startGame(gid, lk){
     S.pool = eligible(S.level, scale); S.queue = shuffle(S.pool);
     $('btnSkip').disabled = true;
     setTarget('Prépare-toi !', S.level.e + ' ' + S.level.n);
+  } else if(S.game.mode === 'word'){
+    S.pool = curWords().slice(); S.queue = []; S.cur = null; S.w = null;
+    if(!S.pool.length){ goTo('mots.html#vide'); return; }
+    $('wordgame').dataset.g = S.game.id; $('wTiles').textContent = ''; $('wSlots').textContent = ''; $('wHint').textContent = ''; $('wcard').className = 'wcard';
+    setTarget('Prépare-toi !', S.game.emoji + ' ' + S.game.name);
   } else {
     $('qcard').className = 'qcard hide';
     $('hint').textContent = '';
@@ -1043,7 +1127,7 @@ function startGame(gid, lk){
   }
   countdown(() => {
     S.running = true; S.t0 = performance.now();
-    if(qcm) nextCapital(); else if(geo) nextTarget(); else nextQuestion();
+    if(qcm) nextCapital(); else if(geo) nextTarget(); else if(S.game.mode === 'word') nextWord(); else nextQuestion();
     S.timerId = setInterval(tick, 100);
   });
 }
@@ -1313,8 +1397,8 @@ function nextCapital(){
   });
   S.locked = false;
 }
-function popAtEl(elm, text){
-  const box = $('qcm'), r = box.getBoundingClientRect(), b = elm.getBoundingClientRect(), p = el('div', 'pop', text);
+function popAtEl(elm, text, box){
+  box = box || $('qcm'); const r = box.getBoundingClientRect(), b = elm.getBoundingClientRect(), p = el('div', 'pop', text);
   p.style.left = (b.left + b.width / 2 - r.left) + 'px'; p.style.top = (b.top - r.top) + 'px';
   box.appendChild(p); setTimeout(() => p.remove(), 950);
 }
@@ -1439,16 +1523,268 @@ document.addEventListener('keydown', e => {
   else if(e.key === 'Enter'){ e.preventDefault(); validate(); }
 });
 
+/* ===== Orthographe : les jeux utilisent les mots saisis dans « Mes mots » ===== */
+// Mots du joueur : {cur: liste active, lists: [{n: nom, w: [mots]}]} ; les clés « p: » et « w: » évitent les noms réservés (prénom ou mot « constructor »…).
+const WKEY = KEY + '.words', MKEY = KEY + '.wmiss';
+const isL = c => /\p{L}/u.test(c);
+function wMine(){
+  const m = store.get(WKEY, {})['p:' + player];
+  const r = m && Array.isArray(m.lists) && m.lists.length ? m : {cur:0, lists:[{n:'Ma liste', w:[]}]};
+  if(!(r.cur >= 0 && r.cur < r.lists.length)) r.cur = 0;
+  return r;
+}
+function wSave(m){ const a = store.get(WKEY, {}); a['p:' + player] = m; store.set(WKEY, a); }
+const curWords = () => { const m = wMine(); return m.lists[m.cur].w; };
+function parseWords(text){                         // « chat, maison\nécole » → ['chat','maison','école']
+  const out = [], seen = new Set(); let skipped = 0;
+  text.split(/[\s,;]+/).forEach(raw => {
+    if(!raw) return;
+    const w = raw.normalize('NFC').toLocaleLowerCase('fr').replace(/’/g, "'").replace(/[^\p{L}'-]/gu, '').replace(/^['-]+|['-]+$/g, '');
+    if(w.length > 24 || (w.match(/\p{L}/gu) || []).length < 2){ skipped++; return; }
+    if(!seen.has(w)){ seen.add(w); out.push(w); }
+  });
+  return {words: out, skipped};
+}
+// Mots ratés : ils reviennent plus souvent (jusqu'à 3 fois dans un tour) ; chaque réussite en retire un cran.
+const missMine = () => store.get(MKEY, {})['p:' + player] || {};
+const missOf = w => missMine()['w:' + w] || 0;
+function missAdd(w, d){ const a = store.get(MKEY, {}), k = 'p:' + player, m = a[k] || (a[k] = {}); m['w:' + w] = Math.max(0, Math.min(6, (m['w:' + w] || 0) + d)); store.set(MKEY, a); }
+
+function stopSpeech(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
+const DIC_HINT = 'Écoute, puis écris le mot';
+function flashWord(w){                             // sans voix française (ou son coupé) : le mot s'affiche un instant
+  const h = $('wHint'); h.textContent = w.word; h.classList.add('flash');
+  later(() => { if(S.w === w){ h.classList.remove('flash'); h.textContent = DIC_HINT; } }, 2200);
+}
+function sayWord(w){
+  const ss = window.speechSynthesis; let spoke = false;
+  if(ss && !muted && window.SpeechSynthesisUtterance){
+    try{
+      const vs = ss.getVoices(), fr = vs.find(v => /^fr/i.test(v.lang));
+      if(fr || !vs.length){                        // liste de voix pas encore chargée : on tente quand même en français
+        ss.cancel(); const u = new SpeechSynthesisUtterance(w.word); u.lang = 'fr-FR'; u.rate = .8; if(fr) u.voice = fr;
+        ss.speak(u); spoke = true;
+      }
+    }catch(e){}
+  }
+  if(!spoke) flashWord(w);
+}
+const isWord = () => S.game && S.game.mode === 'word';
+
+function nextWord(){
+  if(!S.queue.length) S.queue = shuffle(S.pool.flatMap(w => Array(1 + Math.min(2, missOf(w))).fill(w)));
+  let i = S.queue.length - 1;
+  if(S.queue[i] === S.cur){ const j = S.queue.findIndex(w => w !== S.cur); if(j >= 0) i = j; }   // jamais deux fois de suite le même mot
+  S.cur = S.queue.splice(i, 1)[0];
+  const id = S.game.id, word = S.cur, chars = [...word], letters = chars.filter(isL);
+  const w = S.w = {word, chars, letters, typed:[], hole:-1, fill:'', placed:[], tiles:[], right:''};
+  $('wcard').className = 'wcard'; $('wordgame').dataset.g = id;
+  const tiles = $('wTiles'); tiles.textContent = '';
+  if(id === 'dic'){
+    setTarget('La dictée', '🔊 Écoute');
+    $('wHint').textContent = DIC_HINT; renderSlots(); sayWord(w);
+  } else if(id === 'mel'){
+    setTarget('Remets en ordre', '🔤');
+    $('wHint').textContent = 'Touche les lettres dans le bon ordre';
+    let t; let tries = 0;
+    do{ t = shuffle(letters); tries++; }while(t.join('') === letters.join('') && new Set(letters).size > 1 && tries < 20);
+    w.tiles = t;
+    t.forEach((ch, k) => { const b = el('button', 'wt', ch); b.dataset.t = k; b.addEventListener('click', () => melPlace(k)); tiles.appendChild(b); });
+    renderSlots();
+  } else if(id === 'lac'){
+    setTarget('La lettre manquante', '🕳️');
+    $('wHint').textContent = 'Quelle lettre manque ?';
+    w.hole = rnd(0, letters.length - 1); w.right = letters[w.hole];
+    shuffle([w.right].concat(lookalikes(w.right))).forEach(ch => {
+      const b = el('button', 'wt', ch); b.dataset.l = ch; b.addEventListener('click', () => lacPick(b)); tiles.appendChild(b);
+    });
+    renderSlots();
+  } else {
+    setTarget('Le bon mot', '✅');
+    $('wHint').textContent = 'Quelle écriture est la bonne ?';
+    w.right = word;
+    shuffle([word].concat(shuffle(misspell(word)).slice(0, 2))).forEach(s => {
+      const b = el('button', 'choice' + (s.length > 14 ? ' long' : ''), s); b.dataset.w = s; b.addEventListener('click', () => bonPick(b)); tiles.appendChild(b);
+    });
+  }
+  S.locked = false;
+}
+function renderSlots(reveal){                      // reveal : on montre le bon mot (après une erreur)
+  const w = S.w, id = S.game.id, box = $('wSlots'); box.textContent = ''; box.style.setProperty('--n', w.chars.length);
+  let k = 0;
+  w.chars.forEach(c => {
+    if(!isL(c)){ box.appendChild(el('span', 'wslot fixed', c)); return; }
+    const i = k++, hole = id === 'lac' && i === w.hole;
+    const ch = reveal ? w.letters[i] : id === 'lac' ? (hole ? w.fill : w.letters[i]) : w.typed[i];
+    const s = el('span', 'wslot' + (ch ? ' full' : '') + (hole ? ' hole' : ''), ch || '');
+    if(id === 'mel' && !reveal && ch) s.addEventListener('click', () => melRemove(i));
+    box.appendChild(s);
+  });
+}
+function wResult(ok){
+  S.locked = true; const w = S.w, card = $('wcard');
+  missAdd(w.word, ok ? -1 : 1);
+  if(ok){
+    S.score++; setScore(); bumpScore(); sfx.ok(); card.className = 'wcard ok'; popAtEl(card, '+1', $('wordgame'));
+    setTarget('Bravo !', w.word, 'ok'); later(nextWord, 700);
+  } else {
+    S.wrong++; sfx.ko(); card.className = 'wcard ko'; renderSlots(true);
+    setTarget('Presque ! C’est', w.word, 'ko'); later(nextWord, 2000);
+  }
+}
+function wPress(ch){                               // dictée : une lettre tapée
+  if(!S.running || S.locked || !isWord() || S.game.id !== 'dic') return;
+  const w = S.w; if(w.typed.length >= w.letters.length) return;
+  w.typed.push(ch); sfx.key(); renderSlots();
+  if(w.typed.length === w.letters.length) wResult(w.typed.join('') === w.letters.join(''));
+}
+function wBack(){
+  if(!S.running || S.locked || !isWord()) return;
+  const w = S.w;
+  if(S.game.id === 'dic' && w.typed.length){ w.typed.pop(); renderSlots(); }
+  else if(S.game.id === 'mel' && w.placed.length) melRemove(w.placed.length - 1);
+}
+function melSync(){
+  const w = S.w;
+  w.typed = w.placed.map(t => w.tiles[t]);
+  [...$('wTiles').children].forEach((b, t) => b.classList.toggle('used', w.placed.includes(t)));
+  renderSlots();
+}
+function melPlace(t){
+  if(!S.running || S.locked || !isWord() || S.game.id !== 'mel') return;
+  const w = S.w; if(w.placed.includes(t) || w.placed.length >= w.letters.length) return;
+  w.placed.push(t); sfx.key(); melSync();
+  if(w.placed.length === w.letters.length) wResult(w.typed.join('') === w.letters.join(''));
+}
+function melRemove(i){
+  if(!S.running || S.locked || !isWord() || S.game.id !== 'mel') return;
+  S.w.placed.splice(i, 1); melSync();
+}
+function lacPick(b){
+  if(!S.running || S.locked || !isWord() || S.game.id !== 'lac') return;
+  const w = S.w, ok = b.dataset.l === w.right;
+  [...$('wTiles').children].forEach(x => { if(x.dataset.l === w.right) x.classList.add('ok'); });
+  if(!ok) b.classList.add('ko');
+  w.fill = w.right; wResult(ok);
+}
+function bonPick(b){
+  if(!S.running || S.locked || !isWord() || S.game.id !== 'bon') return;
+  const w = S.w, ok = b.dataset.w === w.right;
+  [...$('wTiles').children].forEach(x => { if(x.dataset.w === w.right) x.classList.add('ok'); });
+  if(!ok) b.classList.add('ko');
+  wResult(ok);
+}
+// Fausses lettres : les accents d'une même lettre d'abord (e é è ê), puis des lettres du même genre (voyelle / consonne)
+const ACC = ['eéèêë', 'aàâ', 'uùû', 'iîï', 'oôœ', 'cç'];
+function lookalikes(ch){
+  const fam = ACC.find(f => f.includes(ch)) || '', out = shuffle([...fam].filter(x => x !== ch)).slice(0, 2);
+  const cls = 'aeiouyàâéèêëîïôœùû'.includes(ch) ? 'aeiouy' : 'bcdfghjklmnpqrstvz';
+  shuffle([...cls].filter(x => x !== ch && !out.includes(x))).forEach(x => { if(out.length < 3) out.push(x); });
+  return out;
+}
+// Fausses écritures : lettres inversées ou oubliées, consonne doublée, accent changé, sons qu'on confond (c/s, an/en, ou/on…)
+const CONFUSE = [['é','e'],['è','é'],['ê','e'],['à','a'],['â','a'],['ç','c'],['e','é'],['a','à'],['o','ô'],['ô','o'],['î','i'],['ù','u'],['ë','e'],
+  ['c','s'],['s','c'],['ss','s'],['s','ss'],['ou','on'],['on','ou'],['an','en'],['en','an'],['in','un'],['ain','in'],['ai','è'],['ai','é'],['è','ai'],
+  ['é','er'],['er','é'],['ph','f'],['f','ph'],['g','j'],['j','g'],['au','o'],['o','au'],['eau','o'],['qu','k'],['b','d'],['d','b'],['p','q'],
+  ['y','i'],['i','y'],['tt','t'],['t','tt'],['ill','il'],['il','ill'],['oi','oa'],['ein','ain']];
+function misspell(word){
+  const cs = [...word], n = cs.length, out = new Set(), vow = 'aeiouyàâéèêëîïôœùû';
+  const add = s => { if(s && s !== word && [...s].length >= 2) out.add(s); };
+  for(let i = 0; i < n; i++){
+    if(i < n - 1 && cs[i] !== cs[i + 1] && isL(cs[i]) && isL(cs[i + 1])) add(cs.slice(0, i).concat(cs[i + 1], cs[i], cs.slice(i + 2)).join(''));
+    if(n > 3 && isL(cs[i])) add(cs.filter((_, j) => j !== i).join(''));
+    if(isL(cs[i]) && !vow.includes(cs[i])) add(cs.slice(0, i + 1).concat(cs.slice(i)).join(''));
+  }
+  CONFUSE.forEach(([a, b]) => { let i = word.indexOf(a); while(i >= 0){ add(word.slice(0, i) + b + word.slice(i + a.length)); i = word.indexOf(a, i + 1); } });
+  if(!out.size) add(word + cs[n - 1]);
+  return [...out];
+}
+(function buildKeys(){                             // clavier de la dictée : AZERTY + lettres accentuées
+  const box = $('wKeys');
+  ['azertyuiop', 'qsdfghjklm', 'wxcvbn⌫', 'éèêëàâù', 'çûîïôœ'].forEach(row => {
+    const r = el('div', 'row');
+    [...row].forEach(k => {
+      const b = el('button', k === '⌫' ? 'del' : '', k); b.dataset.k = k;
+      if(k === '⌫') b.setAttribute('aria-label', 'Effacer');
+      r.appendChild(b);
+    });
+    box.appendChild(r);
+  });
+  box.addEventListener('pointerdown', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    e.preventDefault();
+    if(b.dataset.k === '⌫') wBack(); else wPress(b.dataset.k);
+  });
+})();
+$('wListen').addEventListener('click', () => { if(S.running && !S.locked && isWord() && S.w) sayWord(S.w); });
+document.addEventListener('keydown', e => {
+  if(!$('game').classList.contains('active') || !isWord() || !S.running || S.locked || e.ctrlKey || e.metaKey || e.altKey) return;
+  const id = S.game.id;
+  if(e.key === 'Backspace'){ e.preventDefault(); wBack(); return; }
+  if(e.key.length !== 1 || !isL(e.key)) return;
+  const ch = e.key.toLowerCase();
+  if(id === 'dic'){ e.preventDefault(); wPress(ch); }
+  else if(id === 'mel'){ const t = S.w.tiles.findIndex((x, k) => x === ch && !S.w.placed.includes(k)); if(t >= 0){ e.preventDefault(); melPlace(t); } }
+  else if(id === 'lac'){ const b = [...$('wTiles').children].find(x => x.dataset.l === ch); if(b){ e.preventDefault(); lacPick(b); } }
+});
+
+/* ---------- Page « Mes mots » : saisie des mots à apprendre ---------- */
+function initWords(){
+  const inp = $('wmInput'), msg = $('wmMsg');
+  if(HASH === '#vide') $('wmTag').textContent = 'Ajoute d’abord quelques mots, puis tu pourras jouer !';
+  function render(){
+    const m = wMine(), tabs = $('wmTabs'); tabs.textContent = '';
+    m.lists.forEach((l, i) => {
+      const b = el('button', 'tab' + (i === m.cur ? ' on' : ''), l.n + ' (' + l.w.length + ')');
+      b.addEventListener('click', () => { const x = wMine(); x.cur = i; wSave(x); msg.textContent = ''; render(); });
+      tabs.appendChild(b);
+    });
+    if(m.lists.length < 8){ const b = el('button', 'tab', '➕ Nouvelle liste'); b.addEventListener('click', newList); tabs.appendChild(b); }
+    const words = m.lists[m.cur].w, box = $('wmList'); box.textContent = '';
+    words.forEach((w, i) => {
+      const chip = el('span', 'wmword', w), x = el('button', null, '✕');
+      x.setAttribute('aria-label', 'Retirer ' + w);
+      x.addEventListener('click', () => { const y = wMine(); y.lists[y.cur].w.splice(i, 1); wSave(y); msg.textContent = ''; render(); });
+      chip.appendChild(x); box.appendChild(chip);
+    });
+    $('wmCount').textContent = words.length ? words.length + (words.length > 1 ? ' mots' : ' mot') : 'Aucun mot pour l’instant';
+    $('wmDel').textContent = m.lists.length > 1 ? '🗑️ Supprimer cette liste' : '🗑️ Vider la liste';
+  }
+  function add(){
+    const {words, skipped} = parseWords(inp.value);
+    if(!words.length){ msg.textContent = inp.value.trim() ? 'Je ne peux pas lire ça : écris des mots avec des lettres.' : 'Écris d’abord un mot !'; inp.focus(); return; }
+    const m = wMine(), l = m.lists[m.cur]; let n = 0;
+    words.forEach(w => { if(!l.w.includes(w) && l.w.length < 200){ l.w.push(w); n++; } });
+    wSave(m); inp.value = ''; audio(); if(n) sfx.ok();
+    msg.textContent = n ? '✅ ' + n + (n > 1 ? ' mots ajoutés' : ' mot ajouté') + (skipped ? ' (' + skipped + ' ignoré' + (skipped > 1 ? 's' : '') + ')' : '') : 'Ces mots sont déjà dans la liste.';
+    render(); inp.focus();
+  }
+  function newList(){
+    const m = wMine(), name = (prompt('Nom de la nouvelle liste ?', 'Liste ' + (m.lists.length + 1)) || '').trim().slice(0, 18);
+    if(!name) return;
+    m.lists.push({n: name, w: []}); m.cur = m.lists.length - 1; wSave(m); msg.textContent = ''; render(); inp.focus();
+  }
+  $('wmAdd').addEventListener('click', add);
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); add(); } });
+  $('wmDel').addEventListener('click', () => {
+    const m = wMine();
+    if(!confirm(m.lists.length > 1 ? 'Supprimer la liste « ' + m.lists[m.cur].n + ' » ?' : 'Retirer tous les mots de la liste ?')) return;
+    if(m.lists.length > 1){ m.lists.splice(m.cur, 1); m.cur = 0; } else m.lists[0].w = [];
+    wSave(m); msg.textContent = ''; render();
+  });
+  render();
+}
+
 /* ---------- Quitter / fin de partie ---------- */
 $('btnQuit').addEventListener('click', () => {
-  S.runId++; clearInterval(S.timerId); S.running = false; hideTip();
+  S.runId++; clearInterval(S.timerId); S.running = false; hideTip(); stopSpeech();
   S.explore = false; $('game').classList.remove('explore');
   $('count').classList.remove('show'); unmark();
   toMenu();
 });
 function endGame(){
   clearInterval(S.timerId); S.running = false; S.locked = true; $('btnSkip').disabled = true;
-  unmark(); hideTip(); sfx.end();
+  unmark(); hideTip(); stopSpeech(); sfx.end();
   setTarget('⏰ Temps écoulé !', fmt(S.score) + ' ' + (S.score > 1 ? S.game.many : S.game.one));
   later(showEnd, 1000);
 }
@@ -1502,7 +1838,8 @@ const BOARD_SHOWN = 15;                            // lignes affichées ; on en 
 const AGG = {                                      // classements « tous les jeux d'une famille »
   calc:   {id:'calc',   emoji:'🧮', short:'Tous les calculs',     games:['add','sub','mul']},
   geoall: {id:'geoall', emoji:'🌍', short:'Toute la géographie', games:['geo','fra','cap','eau']},
-  anaall: {id:'anaall', emoji:'🦴', short:'Toute l’anatomie',    games:['org','cm2','os5','ske']}
+  anaall: {id:'anaall', emoji:'🦴', short:'Toute l’anatomie',    games:['org','cm2','os5','ske']},
+  orthoall: {id:'orthoall', emoji:'✏️', short:'Toute l’orthographe', games:['dic','mel','lac','bon']}
 };
 let bGame = 'geo', bLevel = 'total';
 // Classement d'un niveau : les meilleurs scores enregistrés. Classement « total » : pour chaque joueur,
@@ -1542,8 +1879,8 @@ function renderBoard(gid, lk, hl){
   const G = AGG[gid] || GAMES[gid], total = !!AGG[gid] || lk === 'total';
   // Onglets du haut : accueil = Géographie / Calcul ; page Calcul = Tous / Additions / Soustractions / Multiplications
   const family = a => [[a.id, a.emoji + ' ' + a.short]].concat(a.games.map(g => [g, GAMES[g].emoji + ' ' + GAMES[g].short]));
-  const tops = PAGE === 'home' ? [['geoall', '🌍 Géographie'], ['calc', '🧮 Calcul'], ['anaall', '🦴 Anatomie']]
-    : PAGE === 'calc' ? family(AGG.calc) : PAGE === 'geoh' ? family(AGG.geoall) : PAGE === 'anah' ? family(AGG.anaall) : [];
+  const tops = PAGE === 'home' ? [['geoall', '🌍 Géographie'], ['calc', '🧮 Calcul'], ['anaall', '🦴 Anatomie'], ['orthoall', '✏️ Orthographe']]
+    : PAGE === 'calc' ? family(AGG.calc) : PAGE === 'geoh' ? family(AGG.geoall) : PAGE === 'anah' ? family(AGG.anaall) : PAGE === 'orth' ? family(AGG.orthoall) : [];
   const gt = $('gtabs'); gt.textContent = '';
   tops.forEach(([g, label]) => {
     const b = el('button', 'tab' + (g === gid ? ' on' : ''), label);
@@ -1580,7 +1917,7 @@ function showBoardOnly(from, gid){
   renderBoard(gid, 'total', null);
   show('end');
 }
-$('btnBoardHome').addEventListener('click', () => showBoardOnly(PAGE, PAGE === 'calc' ? 'calc' : PAGE === 'anah' ? 'anaall' : 'geoall'));
+$('btnBoardHome').addEventListener('click', () => showBoardOnly(PAGE, PAGE === 'calc' ? 'calc' : PAGE === 'anah' ? 'anaall' : PAGE === 'orth' ? 'orthoall' : 'geoall'));
 $('btnBoardGame').addEventListener('click', () => showBoardOnly('menu', PAGE));
 $('btnClear').addEventListener('click', () => {
   if(!confirm('Effacer tous les scores de ce niveau ?')) return;
@@ -1588,9 +1925,11 @@ $('btnClear').addEventListener('click', () => {
   renderBoard(bGame, bLevel, null);
 });
 
-window.__jxStop = () => { stopFx(); clearTimeout(ghostTimer); clearTimeout(lightTimer); clearTimeout(musicTimer); clearInterval(S.timerId); clearTimeout(S.hintT); S.runId++; };
+window.__jxStop = () => { stopSpeech(); stopFx(); clearTimeout(ghostTimer); clearTimeout(lightTimer); clearTimeout(musicTimer); clearInterval(S.timerId); clearTimeout(S.hintT); S.runId++; };
 buildMenus();
 buildPlayers();
+if(PAGE === 'mots') initWords();
+if(PAGE === 'orth'){ const n = curWords().length; $('orthCount').textContent = n ? '📝 ' + n + (n > 1 ? ' mots' : ' mot') + ' à apprendre' : 'Commence par écrire tes mots dans « Mes mots »'; }
 if(GAMES[PAGE] && GAMES[PAGE].direct && player) startGame(PAGE, GAMES[PAGE].levels[0].k);   // anatomie : un seul niveau, on joue tout de suite
 if(PAGE === 'home' && player && HASH === '#menu') enterHome();   // retour d'un jeu : on garde le joueur
 // Appli installable (PWA) : le service worker met les pages en cache pour jouer hors ligne. Seulement en http(s) : en double-clic (file://) on s'en passe.
