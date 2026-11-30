@@ -383,7 +383,7 @@ html:is([data-theme="halloween"],[data-theme="noel"]) .choice.ko{background:#ff5
 /* ---------- Thème Noël : nuit étoilée, neige, guirlande, sapin (html[data-theme="noel"]) ---------- */
 #xmas{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;display:none}
 html[data-theme="noel"] #xmas{display:block}
-html[data-theme="noel"]{--ink:#EAF3FF;--ink-soft:#A9C4E8;--violet:#D7263D;--leaf:#4ade80;--coral:#ff6b6b;--shadow:0 8px 24px rgba(0,10,40,.55);--c1:#1B3B7A;--c2:#2B5096;--c3:#3C65AE;--c4:#24478A;--c5:#7098D8;--c6:#5880C4;--csh:#0A1A45;--gbg:#5a4412;--gbg2:#5a4412;--gtx:#FFE08A;--mapbg:linear-gradient(#173A78,#0A1B45);--cstroke:#0d2150;--onacc:#fff}
+html[data-theme="noel"]{--ink:#EAF3FF;--ink-soft:#A9C4E8;--violet:#D7263D;--leaf:#4ade80;--coral:#ff6b6b;--shadow:0 8px 24px rgba(0,8,40,.6);--c1:#0B2A78;--c2:#173F9A;--c3:#2956B8;--c4:#10338A;--c5:#5C86D6;--c6:#4670C0;--csh:#051440;--gbg:#5a4412;--gbg2:#5a4412;--gtx:#FFE08A;--mapbg:linear-gradient(#0E3180,#051440);--cstroke:#08215c;--onacc:#fff}
 html[data-theme="noel"] body{background:radial-gradient(circle at 82% 8%,rgba(255,236,160,.16),transparent 40%),linear-gradient(180deg,#0A1A45 0%,#143272 55%,#1F5280 100%)}
 html[data-theme="noel"] .logo .g{background:linear-gradient(90deg,#FF6B7D,#FFD76A 50%,#7BE69A);-webkit-background-clip:text;background-clip:text;color:transparent}
 html[data-theme="noel"] .btn{box-shadow:0 6px 0 #8f1424}

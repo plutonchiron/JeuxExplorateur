@@ -474,19 +474,33 @@ function xmusicTick(){                              // boîte à musique : seule
   tune.n.forEach(([n, d]) => { const f = XNOTE[n]; beep(f, t * tune.b, Math.min(1.1, d * tune.b + .5), 'sine', .055); beep(f * 2, t * tune.b, .3, 'triangle', .012); t += d; });
   xmusicTimer = setTimeout(xmusicTick, (t * tune.b + 2.5) * 1000);
 }
-function bells(sec){                                // grelots : une pluie de petites notes aiguës
-  if(!ac || ac.state !== 'running' || muted) return;
-  for(let i = 0, n = Math.floor(sec / .16); i < n; i++) beep([1760, 2093, 2349, 2637][rnd(0, 3)], i * .16 + Math.random() * .04, .22, 'sine', .018 + (i % 2) * .01);
-}
-function hohoho(){                                  // trois « ho » graves
-  if(!ac || ac.state !== 'running' || muted) return;
-  [0, .42, .84].forEach((d, i) => {
-    const t = ac.currentTime + d, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
-    o.type = 'sawtooth'; o.frequency.setValueAtTime(150 - i * 12, t); o.frequency.exponentialRampToValueAtTime(95 - i * 8, t + .3);
-    f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 3;
-    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.12, t + .04); g.gain.exponentialRampToValueAtTime(.0001, t + .32);
-    o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .35);
+// « Ho ho ho » : voix grave et chaude. Source en dents de scie (cordes vocales) qui descend en hauteur à chaque « ho », avec vibrato,
+// filtrée par trois formants de la voyelle « o », un souffle au début de chaque « ho » et une note grave pour la poitrine.
+function hoSynth(c, dest, t0){
+  const nb = c.createBuffer(1, Math.floor(c.sampleRate * .12), c.sampleRate), nd = nb.getChannelData(0);
+  for(let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / nd.length);
+  [[0, 122, .34], [.5, 110, .34], [1, 94, .5]].forEach(([d, f0, len]) => {
+    const t = t0 + d, env = c.createGain();
+    env.gain.setValueAtTime(.0001, t); env.gain.linearRampToValueAtTime(1, t + .045); env.gain.setValueAtTime(1, t + len * .55); env.gain.exponentialRampToValueAtTime(.0001, t + len);
+    env.connect(dest);
+    const o = c.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f0 * 1.16, t); o.frequency.exponentialRampToValueAtTime(f0, t + .07); o.frequency.exponentialRampToValueAtTime(f0 * .74, t + len);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 6.2; lg.gain.value = f0 * .03; lfo.connect(lg); lg.connect(o.frequency);
+    [[500, 1.9, 7], [880, 1.1, 9], [2450, .4, 11]].forEach(([f, a, q]) => {
+      const bp = c.createBiquadFilter(), g = c.createGain(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; g.gain.value = a;
+      o.connect(bp); bp.connect(g); g.connect(env);
+    });
+    const sub = c.createOscillator(), sg = c.createGain(); sub.type = 'sine'; sub.frequency.setValueAtTime(f0, t); sub.frequency.exponentialRampToValueAtTime(f0 * .74, t + len); sg.gain.value = .5; sub.connect(sg); sg.connect(env);
+    const ns = c.createBufferSource(), nf = c.createBiquadFilter(), ng = c.createGain(); ns.buffer = nb; nf.type = 'bandpass'; nf.frequency.value = 1400; nf.Q.value = .8; ng.gain.value = .35; ns.connect(nf); nf.connect(ng); ng.connect(env);
+    [o, lfo, sub].forEach(x => { x.start(t); x.stop(t + len + .05); }); ns.start(t);
   });
+}
+function hohoho(){
+  if(!ac || ac.state !== 'running' || muted) return;
+  const comp = ac.createDynamicsCompressor(), vol = ac.createGain();
+  comp.threshold.value = -10; comp.ratio.value = 12; comp.knee.value = 0; comp.attack.value = .002; comp.release.value = .12; vol.gain.value = 1;   // limiteur : fort sans saturer (pic ≈ 0,8)
+  comp.connect(vol); vol.connect(ac.destination);
+  hoSynth(ac, comp, ac.currentTime + .02);
 }
 function chime(){ [1568, 2093, 2637].forEach((f, i) => beep(f, i * .12, .5, 'sine', .035)); }
 const noelOk = () => theme === 'noel' && !document.hidden && !$('game').classList.contains('active');   // jamais pendant une partie
@@ -499,7 +513,7 @@ function santa(){                                   // le Père Noël traverse l
   for(let i = 0; i <= 10; i++){ const k = i / 10, w = Math.sin(k * Math.PI * 2);
     fr.push({transform:'translate(' + (x0 + (x1 - x0) * k) + 'px,' + (w * -26) + 'px) scaleX(' + (left ? 1 : -1) + ') rotate(' + (w * -4) + 'deg)', opacity: k < .05 || k > .95 ? 0 : 1}); }
   const an = s.animate(fr, {duration: dur, easing:'linear'}); an.onfinish = () => s.remove();
-  bells(dur / 1000 * .8); setTimeout(() => { if(noelOk()) hohoho(); }, dur * .55);
+  setTimeout(() => { if(noelOk()) hohoho(); }, dur * .45);     // seulement le « ho ho ho » : pas de musique pendant le passage
 }
 function bowl(){                                    // le bonhomme de neige enlève sa tête et joue au bowling (12 s d'animation CSS, classe « play »)
   const b = document.querySelector('#xmas .xbowl');
