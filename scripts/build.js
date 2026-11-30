@@ -1,5 +1,5 @@
 // Assemble le jeu en PLUSIEURS pages HTML autonomes dans dist/ : index.html (menu principal)
-// + geographie.html, calcul.html, anatomie.html et orthographe.html (sous-menus) + une page par jeu (geo, departements, capitales, eaux, organes, organes-cm2, os-5eme, squelette, additions, soustractions, multiplications).
+// + geographie.html, calcul.html, anatomie.html et orthographe.html et grammaire.html (sous-menus) + une page par jeu (geo, departements, capitales, eaux, organes, organes-cm2, os-5eme, squelette, additions, soustractions, multiplications).
 // Chaque page contient son CSS, son JS (commun) et ses données : aucune requête réseau, s'ouvre par double-clic.
 import fs from 'fs';
 import path from 'path';
@@ -17,6 +17,7 @@ const PAGES = [
   {file: 'anatomie.html', page: 'anah', title: 'Anatomie · Les Jeux des Explorateurs'},
   {file: 'orthographe.html', page: 'orth', title: 'Orthographe · Les Jeux des Explorateurs'},
   {file: 'mots.html', page: 'mots', parent: 'orthographe.html', parentLabel: '← Orthographe', title: 'Mes mots · Les Jeux des Explorateurs'},
+  {file: 'grammaire.html', page: 'gram', title: 'Grammaire · Les Jeux des Explorateurs'},
   {file: 'geo.html', page: 'geo', mode: 'geo', emoji: '🌍', name: 'Géo Explorateurs',
     tagline: 'Trouve un maximum de pays en 1 minute !', how: 'Choisis une zone. Molette ou boutons +/− pour zoomer sur la carte.',
     mapLabel: 'Carte du monde', paths: 'data/paths.frag', data: 'data/data.json', media: 'data/flags.json', info: 'data/info-pays.json', photos: 'data/photos-pays.json',
@@ -51,6 +52,14 @@ const PAGES = [
     tagline: 'Retrouve un maximum de lettres en 1 minute !', how: 'Choisis la lettre qui manque dans le mot.'},
   {file: 'bonmot.html', page: 'bon', mode: 'word', parent: 'orthographe.html', parentLabel: '← Orthographe', emoji: '✅', name: 'Le bon mot',
     tagline: 'Trouve un maximum de mots bien écrits en 1 minute !', how: 'Une seule écriture est juste : touche-la.'},
+  {file: 'mot-juste.html', page: 'mju', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🧩', name: 'Le mot juste',
+    tagline: 'Complète un maximum de phrases en 1 minute !', how: 'Une phrase a un trou : touche le mot qui va dedans.'},
+  {file: 'pluriel.html', page: 'plu', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🔢', name: 'Un ou plusieurs ?',
+    tagline: 'Écris bien un maximum de mots en 1 minute !', how: 'Un seul ou plusieurs ? Touche le mot bien écrit.'},
+  {file: 'nature.html', page: 'nat', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🏷️', name: 'Nom, verbe ou adjectif ?',
+    tagline: 'Trouve la nature d’un maximum de mots en 1 minute !', how: 'Un mot est en couleur : est-ce un nom, un verbe ou un adjectif ?'},
+  {file: 'phrase.html', page: 'phr', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🔀', name: 'La phrase en ordre',
+    tagline: 'Remets en ordre un maximum de phrases en 1 minute !', how: 'Touche les mots dans le bon ordre pour refaire la phrase.'},
   {file: 'additions.html', page: 'add', mode: 'math', emoji: '➕', name: 'Additions', tagline: 'Fais un maximum d’additions en 1 minute !', how: MATH_HOW},
   {file: 'soustractions.html', page: 'sub', mode: 'math', emoji: '➖', name: 'Soustractions', tagline: 'Fais un maximum de soustractions en 1 minute !', how: MATH_HOW},
   {file: 'multiplications.html', page: 'mul', mode: 'math', emoji: '✖️', name: 'Multiplications', tagline: 'Fais un maximum de multiplications en 1 minute !', how: MATH_HOW}
@@ -76,22 +85,24 @@ fs.mkdirSync(path.join(root, 'dist'), {recursive: true});
 
 const built = {};
 for (const p of PAGES) {
-  const home = p.page === 'home', geoh = p.page === 'geoh', calc = p.page === 'calc', anah = p.page === 'anah', orth = p.page === 'orth', mots = p.page === 'mots', word = p.mode === 'word', geo = p.mode === 'geo', qcm = p.mode === 'qcm', map = geo || qcm;
+  const home = p.page === 'home', geoh = p.page === 'geoh', calc = p.page === 'calc', anah = p.page === 'anah', orth = p.page === 'orth', gramh = p.page === 'gram', mots = p.page === 'mots', word = p.mode === 'word' || p.mode === 'gram', geo = p.mode === 'geo', qcm = p.mode === 'qcm', map = geo || qcm;
   const back = p.parent ? {backHref: p.parent, backLabel: p.parentLabel} : geo ? {backHref: 'geographie.html', backLabel: '← Géographie'} : {backHref: 'calcul.html', backLabel: '← Calcul'};
   const screens = home ? partial('players') + partial('home') + partial('end')
     : geoh ? partial('geomenu') + partial('end')
     : calc ? partial('calc') + partial('end')
     : anah ? partial('anamenu') + partial('end')
     : orth ? partial('orthomenu') + partial('end')
+    : gramh ? partial('grammenu') + partial('end')
     : mots ? partial('mots')
     : fill(partial('menu'), {...p, ...back, assist: geo && !p.noAssist ? assistHtml(p) : '', levelsClass: map || word ? 'zones' : 'ops single', levelsId: map || word ? 'zones' : 'ops'})
       + keep(keep(keep(keep(fill(partial('game'), p), 'GEO', geo), 'MATH', p.mode === 'math'), 'QCM', qcm), 'WORD', word) + partial('end');
-  const out = fill(layout, {title: p.title || p.name + ' · Les Jeux des Explorateurs', page: p.page, backHref: home ? 'index.html' : (calc || geoh || anah || orth) ? 'index.html#menu' : back.backHref})
+  const out = fill(layout, {title: p.title || p.name + ' · Les Jeux des Explorateurs', page: p.page, backHref: home ? 'index.html' : (calc || geoh || anah || orth || gramh) ? 'index.html#menu' : back.backHref})
     .replace('<!--SCREENS-->', () => screens)
     .replace('/*CSS*/', () => css)
     .replace('/*JS*/', () => js)
     .replace('/*PATHS*/', () => map ? rawFile(p.paths) : '')
     .replace('/*DATA*/', () => map ? rawFile(p.data) : '{}')
+    .replace('/*GRAM*/', () => p.gram ? rawFile(p.gram) : '{}')
     .replace('/*CAPS*/', () => qcm ? rawFile(p.caps) : '{}')
     .replace('/*MEDIA*/', () => map && p.media ? rawFile(p.media) : '{}')
     .replace('/*INFO*/', () => geo && p.info ? rawFile(p.info) : '{}')

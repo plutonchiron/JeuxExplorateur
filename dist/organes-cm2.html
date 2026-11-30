@@ -433,6 +433,25 @@ html[data-theme="halloween"] .wcard.ko{background:#3d1620}
 html[data-theme="halloween"] .wslot{background:#3a2356;color:var(--ink)}
 html[data-theme="halloween"] .wt.ok{background:#16c55a;color:#fff}
 html[data-theme="halloween"] .wt.ko{background:#ff5a5f;color:#fff}
+/* Grammaire : phrase à trou, mot en couleur, phrase remise en ordre (réutilise la carte et les tuiles de l'orthographe) */
+.wsent{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px;font-weight:800;font-size:clamp(22px,5vw,38px);line-height:1.5;text-align:center;padding:0 8px}
+.wsent:empty,.wtip:empty{display:none}
+#wordgame[data-f="gram"] .wslots,#wordgame[data-f="gram"] .wkeys,#wordgame[data-f="gram"] .wlisten{display:none}
+#wordgame[data-g="phr"] .wsent{font-size:clamp(18px,4vw,30px);gap:8px}
+.wblank{display:inline-block;min-width:3.2em;border-bottom:5px solid #F5A623;background:#FFF4D6;border-radius:8px 8px 0 0;padding:0 .3em;margin:0 .2em;text-align:center}
+.wcard.ok .wblank{color:#15a34a;border-bottom-color:#15a34a;background:#D9F9E4}
+.wcard.ko .wblank{color:var(--coral);border-bottom-color:var(--coral);background:#FFE3E3}
+.wtarget{display:inline-block;background:#FFD97D;border-radius:12px;padding:0 .4em;margin:0 .15em}
+.wchip{display:inline-block;background:#EEE9FF;border-bottom:4px solid var(--violet);border-radius:10px;padding:2px 10px;cursor:pointer}
+.wchip.empty{background:#F3F6FF;border-bottom-color:var(--ink-soft);cursor:default;min-width:2.4em}
+.wcard.ok .wchip{background:#D9F9E4;border-bottom-color:#15a34a;color:#15a34a}
+.wcard.ko .wchip{background:#FFE3E3;border-bottom-color:var(--coral);color:var(--coral)}
+.wtip{max-width:92%;text-align:center;font-weight:800;font-size:clamp(14px,2.6vw,19px);color:#8A5A00;background:#FFF4D6;border-radius:14px;padding:8px 12px}
+#wordgame[data-g="nat"] .wt{font-size:clamp(18px,3.8vh,28px)}
+html[data-theme="halloween"] .wchip{background:#3a2356;color:var(--ink)}
+html[data-theme="halloween"] .wblank{background:#4a3410;color:var(--ink)}
+html[data-theme="halloween"] .wtarget{color:#2b1a00}
+html[data-theme="halloween"] .wtip{background:#4a3410;color:#FFD97D}
 #mots{overflow-y:auto}
 .wm{text-align:left}
 .wmtabs{margin:0 0 4px}
@@ -450,7 +469,7 @@ html[data-theme="halloween"] .wmword{background:#3a2356}
 
 /* Téléphones (portrait) et écrans bas (paysage) : menus compacts pour tout voir sans faire défiler. */
 @media(max-width:600px),(max-height:560px){
-  #players,#home,#geoh,#calc,#anah,#orth,#menu{padding:10px 12px}
+  #players,#home,#geoh,#calc,#anah,#orth,#gram,#menu{padding:10px 12px}
   .tagline{margin:.2em 0 .7em;font-size:clamp(14px,4vw,18px)}
   .logo{font-size:clamp(28px,8vw,40px)}
   .menu-foot{margin-top:12px;gap:8px}
@@ -460,6 +479,10 @@ html[data-theme="halloween"] .wmword{background:#3a2356}
   .bigcard .emo{grid-row:span 2;font-size:44px;width:56px;text-align:center}
   .bigcard .zn{margin:0;font-size:20px;line-height:1.15}
   .bigcard .sub{margin:2px 0 0;font-size:13px;line-height:1.25}
+  #home .bigcards{gap:7px}
+  #home .bigcard{grid-template-columns:auto minmax(0,1fr);padding:5px 14px}
+  #home .bigcard .emo{font-size:38px;width:50px}
+  #home .bigcard .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .zones{gap:8px}
   .zone{padding:8px 8px 6px;border-radius:20px;border-bottom-width:5px}
   .zone .emo{font-size:30px}
@@ -1605,6 +1628,7 @@ const DATA = {"countries":{"reins":{"n":"les reins","r":"A","a":1000,"t":1},"gro
 const MEDIA = {};                           // mode aidé : drapeaux des pays (geo.html)
 const INFO = {};                             // mode exploration : fiches des pays / des départements
 const PHOTOS = {};                         // mode exploration : une photo par pays / par département (avec crédit)
+const GRAM = {};                              // exercices de grammaire (data/grammaire.json)
 const CAPS = {};                              // quiz des capitales : { code du pays : capitale } (data/capitales.json)
 const TIME = 60, MIN_PX2 = 50, KEY = 'jeuxexplorateurs.v1';
 const PAGE = document.body.dataset.page;          // 'home' | 'geoh' | 'calc' | 'anah' | 'orth' (sous-menu orthographe) | 'mots' (saisie des mots) | 'dic' | 'mel' | 'lac' | 'bon' | 'geo' | 'fra' | 'cap' | 'eau' | 'org' | 'cm2' | 'os5' | 'ske' | 'add' | 'sub' | 'mul' : une page HTML par écran principal
@@ -1664,6 +1688,25 @@ const GAMES = {
   bon: {id:'bon', mode:'word', name:'Le bon mot', short:'Le bon mot', emoji:'✅',
     one:'mot trouvé', many:'mots trouvés', b1:'mot', bn:'mots',
     levels:[{k:'mots', n:'Mes mots', e:'📝', c:'#F7A8C8'}]},
+  mju: {id:'mju', mode:'gram', name:'Le mot juste', short:'Mot juste', emoji:'🧩',
+    one:'phrase réussie', many:'phrases réussies', b1:'phrase', bn:'phrases',
+    levels:[
+      {k:'decouverte', n:'Découverte', e:'🌱', c:'#93D8A0'},
+      {k:'super',      n:'Super',      e:'🌟', c:'#FFD97D'},
+      {k:'champion',   n:'Champion',   e:'🚀', c:'#F7A8C8'}
+    ]},
+  plu: {id:'plu', mode:'gram', name:'Un ou plusieurs ?', short:'Pluriel', emoji:'🔢',
+    one:'mot bien écrit', many:'mots bien écrits', b1:'mot', bn:'mots',
+    levels:[{k:'tous', n:'Tous les mots', e:'🔢', c:'#8FD3FF'}]},
+  nat: {id:'nat', mode:'gram', name:'Nom, verbe ou adjectif ?', short:'Nature', emoji:'🏷️',
+    one:'mot reconnu', many:'mots reconnus', b1:'mot', bn:'mots',
+    levels:[{k:'tous', n:'Tous les mots', e:'🏷️', c:'#93D8A0'}]},
+  phr: {id:'phr', mode:'gram', name:'La phrase en ordre', short:'Phrase en ordre', emoji:'🔀',
+    one:'phrase remise en ordre', many:'phrases remises en ordre', b1:'phrase', bn:'phrases',
+    levels:[
+      {k:'courtes', n:'Phrases courtes',  e:'🌱', c:'#93D8A0', max:4},
+      {k:'longues', n:'Phrases longues',  e:'🚀', c:'#F7A8C8', min:5}
+    ]},
   add: {id:'add', mode:'math', name:'Additions', short:'Additions', emoji:'➕', sign:'+', color:'#93D8A0',
     one:'addition réussie', many:'additions réussies', b1:'addition', bn:'additions',
     levels:[
@@ -1979,7 +2022,7 @@ function applyTheme(first){
     boltBox = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); boltBox.id = 'boltbox';
     boltBox.setAttribute('viewBox', '0 0 100 100'); boltBox.setAttribute('preserveAspectRatio', 'none'); document.body.appendChild(boltBox);
   }
-  document.querySelectorAll('#players .logo .globe, #home .logo .globe, #geoh .logo .globe, #calc .logo .globe, #orth .logo .globe').forEach(gl => {
+  document.querySelectorAll('#players .logo .globe, #home .logo .globe, #geoh .logo .globe, #calc .logo .globe, #orth .logo .globe, #gram .logo .globe').forEach(gl => {
     if(!gl.dataset.orig) gl.dataset.orig = gl.textContent;
     gl.textContent = theme === 'halloween' ? '🎃' : gl.dataset.orig;
   });
@@ -2150,10 +2193,10 @@ function startGame(gid, lk){
     S.pool = eligible(S.level, scale); S.queue = shuffle(S.pool);
     $('btnSkip').disabled = true;
     setTarget('Prépare-toi !', S.level.e + ' ' + S.level.n);
-  } else if(S.game.mode === 'word'){
-    S.pool = curWords().slice(); S.queue = []; S.cur = null; S.w = null;
+  } else if(S.game.mode === 'word' || S.game.mode === 'gram'){
+    S.pool = S.game.mode === 'word' ? curWords().slice() : gramPool(S.game, S.level); S.queue = []; S.cur = null; S.w = null;
     if(!S.pool.length){ goTo('mots.html#vide'); return; }
-    $('wordgame').dataset.g = S.game.id; $('wTiles').textContent = ''; $('wSlots').textContent = ''; $('wHint').textContent = ''; $('wcard').className = 'wcard';
+    $('wordgame').dataset.g = S.game.id; $('wordgame').dataset.f = S.game.mode; $('wSent').textContent = ''; $('wTip').textContent = ''; $('wTiles').textContent = ''; $('wSlots').textContent = ''; $('wHint').textContent = ''; $('wcard').className = 'wcard';
     setTarget('Prépare-toi !', S.game.emoji + ' ' + S.game.name);
   } else {
     $('qcard').className = 'qcard hide';
@@ -2163,7 +2206,7 @@ function startGame(gid, lk){
   }
   countdown(() => {
     S.running = true; S.t0 = performance.now();
-    if(qcm) nextCapital(); else if(geo) nextTarget(); else if(S.game.mode === 'word') nextWord(); else nextQuestion();
+    if(qcm) nextCapital(); else if(geo) nextTarget(); else if(S.game.mode === 'word') nextWord(); else if(S.game.mode === 'gram') nextGram(); else nextQuestion();
     S.timerId = setInterval(tick, 100);
   });
 }
@@ -2614,7 +2657,7 @@ function nextWord(){
   S.cur = S.queue.splice(i, 1)[0];
   const id = S.game.id, word = S.cur, chars = [...word], letters = chars.filter(isL);
   const w = S.w = {word, chars, letters, typed:[], hole:-1, fill:'', placed:[], tiles:[], right:''};
-  $('wcard').className = 'wcard'; $('wordgame').dataset.g = id;
+  $('wcard').className = 'wcard'; $('wordgame').dataset.g = id; $('wordgame').dataset.f = 'word'; $('wSent').textContent = ''; $('wTip').textContent = '';
   const tiles = $('wTiles'); tiles.textContent = '';
   if(id === 'dic'){
     setTarget('La dictée', '🔊 Écoute');
@@ -2764,6 +2807,87 @@ document.addEventListener('keydown', e => {
   else if(id === 'lac'){ const b = [...$('wTiles').children].find(x => x.dataset.l === ch); if(b){ e.preventDefault(); lacPick(b); } }
 });
 
+/* ===== Grammaire : exercices écrits à la main (data/grammaire.json, fabriqué par scripts/build-grammaire.py) ===== */
+const GHINT = {mju:'Quel mot va dans la phrase ?', plu:'Comment s’écrit le mot ?', nat:'Quelle est la nature du mot en couleur ?', phr:'Touche les mots dans le bon ordre'};
+function gramPool(G, L){
+  if(G.id === 'mju') return ((GRAM.mju || {})[L.k] || []).slice();
+  if(G.id === 'plu') return (GRAM.plu || []).slice();
+  if(G.id === 'nat') return (GRAM.nat || []).slice();
+  return (GRAM.phr || []).map(s => ({s, t: s.split(' ')})).filter(x => (!L.max || x.t.length <= L.max) && (!L.min || x.t.length >= L.min));
+}
+function nextGram(){
+  if(!S.queue.length) S.queue = shuffle(S.pool);
+  let i = S.queue.length - 1;
+  if(S.queue[i] === S.cur && S.queue.length > 1) i = 0;       // jamais deux fois de suite le même exercice
+  S.cur = S.queue.splice(i, 1)[0];
+  const id = S.game.id, it = S.cur, g = S.w = {item: it, placed: [], tiles: [], blank: null};
+  const box = $('wordgame'), tiles = $('wTiles'), sent = $('wSent');
+  $('wcard').className = 'wcard'; box.dataset.g = id; box.dataset.f = 'gram';
+  $('wTip').textContent = ''; $('wSlots').textContent = ''; $('wHint').textContent = GHINT[id]; tiles.textContent = ''; sent.textContent = '';
+  setTarget(S.game.name, S.game.emoji);
+  if(id === 'phr'){
+    let t, tries = 0;
+    do{ t = shuffle(it.t); tries++; }while(t.join(' ') === it.s && tries < 20);
+    g.tiles = t;
+    t.forEach((w, k) => { const b = el('button', 'wt', w); b.addEventListener('click', () => phrPlace(k)); tiles.appendChild(b); });
+    renderSent();
+  } else {
+    let choices;
+    if(id === 'nat'){ const m = it.s.match(/^(.*?)\*(.+?)\*(.*)$/); sent.append(m[1], el('span', 'wtarget', m[2]), m[3]); choices = ['nom', 'verbe', 'adjectif']; }
+    else { const p = it.s.split('___'); g.blank = el('span', 'wblank'); sent.append(p[0], g.blank, p[1]); choices = shuffle([it.r].concat(it.w)); }
+    choices.forEach(c => { const b = el('button', 'wt', c); b.dataset.v = c; b.addEventListener('click', () => gramPick(b)); tiles.appendChild(b); });
+  }
+  S.locked = false;
+}
+function gramResult(ok, right, tipKey){
+  S.locked = true; const card = $('wcard');
+  if(ok){
+    S.score++; setScore(); bumpScore(); sfx.ok(); card.className = 'wcard ok'; popAtEl(card, '+1', $('wordgame'));
+    setTarget('Bravo !', right, 'ok'); later(nextGram, 700);
+  } else {
+    S.wrong++; sfx.ko(); card.className = 'wcard ko';
+    const tip = (GRAM.tips || {})[tipKey]; if(tip) $('wTip').textContent = '💡 ' + tip;
+    setTarget('Presque ! C’est', right, 'ko'); later(nextGram, 2800);       // le temps de lire l'astuce
+  }
+}
+function gramPick(b){                                // mot juste, pluriel, nature : un bouton de réponse
+  if(!S.running || S.locked || !S.game || S.game.mode !== 'gram' || S.game.id === 'phr') return;
+  const g = S.w, it = g.item, ok = b.dataset.v === it.r;
+  [...$('wTiles').children].forEach(x => { if(x.dataset.v === it.r) x.classList.add('ok'); });
+  if(!ok) b.classList.add('ko');
+  if(g.blank) g.blank.textContent = it.r;
+  gramResult(ok, it.r, it.k);
+}
+function renderSent(reveal){                         // phrase en ordre : les mots déjà placés (un clic en retire un)
+  const g = S.w, sent = $('wSent'); sent.textContent = '';
+  const words = reveal ? g.item.t : g.placed.map(k => g.tiles[k]);
+  words.forEach((w, i) => {
+    const c = el('span', 'wchip', w);
+    if(!reveal) c.addEventListener('click', () => phrRemove(i));
+    sent.appendChild(c);
+  });
+  if(!reveal) for(let k = words.length; k < g.item.t.length; k++) sent.appendChild(el('span', 'wchip empty', '   '));
+}
+function phrSync(){
+  const g = S.w;
+  [...$('wTiles').children].forEach((b, k) => b.classList.toggle('used', g.placed.includes(k)));
+  renderSent();
+}
+function phrPlace(k){
+  if(!S.running || S.locked || !S.game || S.game.id !== 'phr') return;
+  const g = S.w; if(g.placed.includes(k) || g.placed.length >= g.item.t.length) return;
+  g.placed.push(k); sfx.key(); phrSync();
+  if(g.placed.length === g.item.t.length){
+    const ok = g.placed.map(x => g.tiles[x]).join(' ') === g.item.s;
+    if(!ok) renderSent(true);
+    gramResult(ok, g.item.s, 'phr');
+  }
+}
+function phrRemove(i){
+  if(!S.running || S.locked || !S.game || S.game.id !== 'phr') return;
+  S.w.placed.splice(i, 1); phrSync();
+}
+
 /* ---------- Page « Mes mots » : saisie des mots à apprendre ---------- */
 function initWords(){
   const inp = $('wmInput'), msg = $('wmMsg');
@@ -2875,6 +2999,7 @@ const AGG = {                                      // classements « tous les je
   calc:   {id:'calc',   emoji:'🧮', short:'Tous les calculs',     games:['add','sub','mul']},
   geoall: {id:'geoall', emoji:'🌍', short:'Toute la géographie', games:['geo','fra','cap','eau']},
   anaall: {id:'anaall', emoji:'🦴', short:'Toute l’anatomie',    games:['org','cm2','os5','ske']},
+  gramall: {id:'gramall', emoji:'📖', short:'Toute la grammaire',  games:['mju','plu','nat','phr']},
   orthoall: {id:'orthoall', emoji:'✏️', short:'Toute l’orthographe', games:['dic','mel','lac','bon']}
 };
 let bGame = 'geo', bLevel = 'total';
@@ -2915,8 +3040,8 @@ function renderBoard(gid, lk, hl){
   const G = AGG[gid] || GAMES[gid], total = !!AGG[gid] || lk === 'total';
   // Onglets du haut : accueil = Géographie / Calcul ; page Calcul = Tous / Additions / Soustractions / Multiplications
   const family = a => [[a.id, a.emoji + ' ' + a.short]].concat(a.games.map(g => [g, GAMES[g].emoji + ' ' + GAMES[g].short]));
-  const tops = PAGE === 'home' ? [['geoall', '🌍 Géographie'], ['calc', '🧮 Calcul'], ['anaall', '🦴 Anatomie'], ['orthoall', '✏️ Orthographe']]
-    : PAGE === 'calc' ? family(AGG.calc) : PAGE === 'geoh' ? family(AGG.geoall) : PAGE === 'anah' ? family(AGG.anaall) : PAGE === 'orth' ? family(AGG.orthoall) : [];
+  const tops = PAGE === 'home' ? [['geoall', '🌍 Géographie'], ['calc', '🧮 Calcul'], ['anaall', '🦴 Anatomie'], ['orthoall', '✏️ Orthographe'], ['gramall', '📖 Grammaire']]
+    : PAGE === 'calc' ? family(AGG.calc) : PAGE === 'geoh' ? family(AGG.geoall) : PAGE === 'anah' ? family(AGG.anaall) : PAGE === 'orth' ? family(AGG.orthoall) : PAGE === 'gram' ? family(AGG.gramall) : [];
   const gt = $('gtabs'); gt.textContent = '';
   tops.forEach(([g, label]) => {
     const b = el('button', 'tab' + (g === gid ? ' on' : ''), label);
@@ -2953,7 +3078,7 @@ function showBoardOnly(from, gid){
   renderBoard(gid, 'total', null);
   show('end');
 }
-$('btnBoardHome').addEventListener('click', () => showBoardOnly(PAGE, PAGE === 'calc' ? 'calc' : PAGE === 'anah' ? 'anaall' : PAGE === 'orth' ? 'orthoall' : 'geoall'));
+$('btnBoardHome').addEventListener('click', () => showBoardOnly(PAGE, PAGE === 'calc' ? 'calc' : PAGE === 'anah' ? 'anaall' : PAGE === 'orth' ? 'orthoall' : PAGE === 'gram' ? 'gramall' : 'geoall'));
 $('btnBoardGame').addEventListener('click', () => showBoardOnly('menu', PAGE));
 $('btnClear').addEventListener('click', () => {
   if(!confirm('Effacer tous les scores de ce niveau ?')) return;

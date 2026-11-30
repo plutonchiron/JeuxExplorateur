@@ -419,6 +419,25 @@ html[data-theme="halloween"] .wcard.ko{background:#3d1620}
 html[data-theme="halloween"] .wslot{background:#3a2356;color:var(--ink)}
 html[data-theme="halloween"] .wt.ok{background:#16c55a;color:#fff}
 html[data-theme="halloween"] .wt.ko{background:#ff5a5f;color:#fff}
+/* Grammaire : phrase à trou, mot en couleur, phrase remise en ordre (réutilise la carte et les tuiles de l'orthographe) */
+.wsent{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px;font-weight:800;font-size:clamp(22px,5vw,38px);line-height:1.5;text-align:center;padding:0 8px}
+.wsent:empty,.wtip:empty{display:none}
+#wordgame[data-f="gram"] .wslots,#wordgame[data-f="gram"] .wkeys,#wordgame[data-f="gram"] .wlisten{display:none}
+#wordgame[data-g="phr"] .wsent{font-size:clamp(18px,4vw,30px);gap:8px}
+.wblank{display:inline-block;min-width:3.2em;border-bottom:5px solid #F5A623;background:#FFF4D6;border-radius:8px 8px 0 0;padding:0 .3em;margin:0 .2em;text-align:center}
+.wcard.ok .wblank{color:#15a34a;border-bottom-color:#15a34a;background:#D9F9E4}
+.wcard.ko .wblank{color:var(--coral);border-bottom-color:var(--coral);background:#FFE3E3}
+.wtarget{display:inline-block;background:#FFD97D;border-radius:12px;padding:0 .4em;margin:0 .15em}
+.wchip{display:inline-block;background:#EEE9FF;border-bottom:4px solid var(--violet);border-radius:10px;padding:2px 10px;cursor:pointer}
+.wchip.empty{background:#F3F6FF;border-bottom-color:var(--ink-soft);cursor:default;min-width:2.4em}
+.wcard.ok .wchip{background:#D9F9E4;border-bottom-color:#15a34a;color:#15a34a}
+.wcard.ko .wchip{background:#FFE3E3;border-bottom-color:var(--coral);color:var(--coral)}
+.wtip{max-width:92%;text-align:center;font-weight:800;font-size:clamp(14px,2.6vw,19px);color:#8A5A00;background:#FFF4D6;border-radius:14px;padding:8px 12px}
+#wordgame[data-g="nat"] .wt{font-size:clamp(18px,3.8vh,28px)}
+html[data-theme="halloween"] .wchip{background:#3a2356;color:var(--ink)}
+html[data-theme="halloween"] .wblank{background:#4a3410;color:var(--ink)}
+html[data-theme="halloween"] .wtarget{color:#2b1a00}
+html[data-theme="halloween"] .wtip{background:#4a3410;color:#FFD97D}
 #mots{overflow-y:auto}
 .wm{text-align:left}
 .wmtabs{margin:0 0 4px}
@@ -436,7 +455,7 @@ html[data-theme="halloween"] .wmword{background:#3a2356}
 
 /* Téléphones (portrait) et écrans bas (paysage) : menus compacts pour tout voir sans faire défiler. */
 @media(max-width:600px),(max-height:560px){
-  #players,#home,#geoh,#calc,#anah,#orth,#menu{padding:10px 12px}
+  #players,#home,#geoh,#calc,#anah,#orth,#gram,#menu{padding:10px 12px}
   .tagline{margin:.2em 0 .7em;font-size:clamp(14px,4vw,18px)}
   .logo{font-size:clamp(28px,8vw,40px)}
   .menu-foot{margin-top:12px;gap:8px}
@@ -446,6 +465,10 @@ html[data-theme="halloween"] .wmword{background:#3a2356}
   .bigcard .emo{grid-row:span 2;font-size:44px;width:56px;text-align:center}
   .bigcard .zn{margin:0;font-size:20px;line-height:1.15}
   .bigcard .sub{margin:2px 0 0;font-size:13px;line-height:1.25}
+  #home .bigcards{gap:7px}
+  #home .bigcard{grid-template-columns:auto minmax(0,1fr);padding:5px 14px}
+  #home .bigcard .emo{font-size:38px;width:50px}
+  #home .bigcard .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .zones{gap:8px}
   .zone{padding:8px 8px 6px;border-radius:20px;border-bottom-width:5px}
   .zone .emo{font-size:30px}
