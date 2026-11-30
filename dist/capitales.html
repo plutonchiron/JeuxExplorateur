@@ -416,11 +416,34 @@ html[data-theme="noel"] .btn:active{box-shadow:0 3px 0 #8f1424}
 .lights::before{content:'';position:absolute;left:0;right:0;top:3px;height:3px;background:#0c2a1c;border-radius:3px}
 .lights i{position:relative;width:11px;height:15px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 12px 3px var(--c);margin-top:4px;animation:twink 1.8s ease-in-out var(--d) infinite alternate}
 .lights i:nth-child(even){margin-top:10px}
-.xtree{position:absolute;right:1vw;bottom:0;width:clamp(150px,26vw,320px);height:auto}
-.xman{position:absolute;left:1vw;bottom:0;width:clamp(80px,12vw,150px);height:auto}
+.xtree{position:absolute;right:1vw;bottom:0;width:clamp(200px,min(34vw,66vh),460px);height:auto}
+.xbowl{position:absolute;left:1vw;bottom:0;width:clamp(260px,min(46vw,82vh),640px);height:auto;overflow:visible}
+.xl{color:#ff4d5e;animation:xlc 4s linear infinite}
+@keyframes xlc{0%,100%{color:#ff4d5e}25%{color:#ffd34d}50%{color:#4dd67a}75%{color:#5ab8ff}}
+.xhead,.xarmL,.xarmR{transform-box:view-box}
+.xhead{transform-origin:140px 116px}.xarmR{transform-origin:196px 200px}.xarmL{transform-origin:84px 200px}
+.pin{transform-box:fill-box;transform-origin:50% 100%}
+.xbowl.play .xhead{animation:xhead 12s ease-in-out 1}
+.xbowl.play .xarmR{animation:xarmR 12s ease-in-out 1}
+.xbowl.play .xarmL{animation:xarmL 12s ease-in-out 1}
+.xbowl.play .pin{animation:xpin 12s ease-in-out 1}
+@keyframes xhead{0%{transform:none}4%{transform:translate(0,-28px)}9%{transform:translate(-12px,-40px) rotate(-14deg)}15%{transform:translate(130px,266px) rotate(120deg)}18%{transform:translate(175px,232px) rotate(190deg)}
+  21%{transform:translate(215px,266px) rotate(270deg)}25%{transform:translate(237px,266px) rotate(310deg)}40%{transform:translate(440px,266px) rotate(552deg)}50%,58%{transform:translate(452px,266px) rotate(570deg)}
+  66%{transform:translate(300px,150px) rotate(660deg)}76%{transform:translate(40px,-60px) rotate(700deg)}82%{transform:translate(0,-28px) rotate(720deg)}86%,100%{transform:translate(0,0) rotate(720deg)}}
+@keyframes xarmR{0%{transform:none}4%,9%{transform:rotate(-70deg)}14%{transform:rotate(-15deg)}20%,40%{transform:none}42%,48%{transform:rotate(-60deg)}45%,51%{transform:rotate(-25deg)}54%,76%{transform:none}80%,86%{transform:rotate(-70deg)}92%,100%{transform:none}}
+@keyframes xarmL{0%{transform:none}4%,9%{transform:rotate(70deg)}14%{transform:rotate(15deg)}20%,76%{transform:none}80%,86%{transform:rotate(70deg)}92%,100%{transform:none}}
+@keyframes xpin{0%,24%{transform:none;opacity:1}31%{transform:translate(20px,-24px) rotate(62deg)}37%,66%{transform:translate(42px,0) rotate(92deg);opacity:1}72%{transform:translate(42px,0) rotate(92deg);opacity:0}73%{transform:none;opacity:0}80%{transform:scale(1.18);opacity:1}86%,100%{transform:none;opacity:1}}
 .ball{animation:twink 2.4s ease-in-out infinite alternate}
-.santa{position:fixed;left:0;top:0;z-index:60;pointer-events:none;user-select:none;white-space:nowrap;line-height:1;filter:drop-shadow(0 0 14px rgba(255,230,160,.8))}
+.santa{position:fixed;left:0;top:0;z-index:60;pointer-events:none;user-select:none;filter:drop-shadow(0 0 16px rgba(255,230,160,.7))}
+.santa svg{display:block;width:100%;height:auto;overflow:visible}
+.rd{animation:rdbob .5s ease-in-out infinite alternate}
+.lg{transform-box:fill-box;transform-origin:50% 0;animation:rdleg .5s ease-in-out infinite alternate}
+.lg.b{animation-direction:alternate-reverse}
+.rnose,.spk{animation:twink .6s ease-in-out infinite alternate}
+@keyframes rdbob{to{transform:translateY(-5px)}}
+@keyframes rdleg{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
 .shoot{position:fixed;z-index:59;pointer-events:none;width:110px;height:3px;border-radius:3px;transform-origin:left center;background:linear-gradient(90deg,transparent,#fff);box-shadow:0 0 10px 2px rgba(255,255,255,.6)}
+@media(max-width:700px){.xbowl{width:58vw}.xtree{width:40vw}}
 @media(prefers-reduced-motion:reduce){#xmas *{animation:none!important}}
 /* Orthographe : jeux de mots (dictée, lettres mélangées, lettre manquante, bon mot) et saisie des mots */
 .wordgame{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;align-items:center;width:min(720px,100%);margin:0 auto}
@@ -1248,25 +1271,73 @@ function scheduleGhost(ms){
 }
 /* ---------- Thème Noël : nuit étoilée, neige, guirlande, sapin ; le Père Noël passe en traîneau (html[data-theme="noel"]) ---------- */
 const XLIGHTS = ['#ff4d5e', '#ffd34d', '#4dd67a', '#5ab8ff'];
+// Un pin de bowling de Noël : rouge à bandeau blanc et bonnet, ou vert à bandeau doré et étoile (origine = le pied du pin)
+const XPIN = {
+  r: '<path d="M-9,0 C-13,-14 -12,-28 -6,-38 C-3,-44 -3,-48 -5,-54 A8,8 0 1 1 5,-54 C3,-48 3,-44 6,-38 C12,-28 13,-14 9,0 Z" fill="#D7263D" stroke="#8f1424" stroke-width="1.5"/>'
+   + '<path d="M-11,-25 Q0,-21 11,-25 L11,-18 Q0,-14 -11,-18 Z" fill="#fff"/><path d="M-8,-66 L0,-86 L8,-66 Z" fill="#D7263D"/><rect x="-9.5" y="-69" width="19" height="5" rx="2.5" fill="#fff"/><circle cx="0" cy="-87" r="3.4" fill="#fff"/>',
+  g: '<path d="M-9,0 C-13,-14 -12,-28 -6,-38 C-3,-44 -3,-48 -5,-54 A8,8 0 1 1 5,-54 C3,-48 3,-44 6,-38 C12,-28 13,-14 9,0 Z" fill="#23904F" stroke="#145a33" stroke-width="1.5"/>'
+   + '<path d="M-11,-25 Q0,-21 11,-25 L11,-18 Q0,-14 -11,-18 Z" fill="#FFD34D"/><polygon points="0,-84 2.6,-77 10,-77 4,-72 6.2,-65 0,-69 -6.2,-65 -4,-72 -10,-77 -2.6,-77" fill="#FFD34D"/>'
+};
+const xpin = (x, y, kind, d) => '<g transform="translate(' + x + ' ' + y + ') scale(1.7)"><g class="pin" style="animation-delay:' + d + 's">' + XPIN[kind] + '</g></g>';
+// Guirlande lumineuse du sapin : des ampoules posées le long d'une courbe, dont la couleur change en continu
+function xlights(a, c, b, n, off){
+  let s = '';
+  for(let i = 0; i < n; i++){
+    const t = (i + .5) / n, u = 1 - t, x = u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], y = u * u * a[1] + 2 * u * t * c[1] + t * t * b[1] + 4;
+    s += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><g class="xl" style="animation-delay:-' + (((i * 3 + off) % 8) * .5).toFixed(1) + 's"><circle r="9" fill="currentColor" opacity=".3"/><circle r="4.2" fill="currentColor"/></g></g>';
+  }
+  return s;
+}
 const XMAS_HTML = '<div class="stars"></div><div class="snow s1"></div><div class="snow s2"></div><div class="snow s3"></div>'
   + '<div class="lights">' + Array.from({length: 26}, (_, i) => '<i style="--c:' + XLIGHTS[i % 4] + ';--d:' + ((i * .37) % 1.8).toFixed(2) + 's"></i>').join('') + '</div>'
-  + '<svg class="xman" viewBox="0 0 140 200" preserveAspectRatio="xMinYMax meet"><ellipse cx="70" cy="196" rx="68" ry="9" fill="#EAF3FF"/>'
-  + '<g fill="#fff" stroke="#C5D6EE" stroke-width="2"><circle cx="70" cy="150" r="38"/><circle cx="70" cy="95" r="28"/><circle cx="70" cy="52" r="20"/></g>'
-  + '<path d="M46 95 L12 74 M94 95 L128 70" stroke="#6B3E1E" stroke-width="4" stroke-linecap="round"/>'
-  + '<ellipse cx="70" cy="36" rx="25" ry="5" fill="#1b1b22"/><rect x="54" y="9" width="32" height="27" fill="#1b1b22"/><rect x="54" y="27" width="32" height="6" fill="#D7263D"/>'
-  + '<circle cx="63" cy="49" r="2.6" fill="#1b1b22"/><circle cx="77" cy="49" r="2.6" fill="#1b1b22"/><polygon points="70,53 94,58 70,62" fill="#FF8A1F"/>'
-  + '<rect x="44" y="68" width="52" height="10" rx="5" fill="#D7263D"/><rect x="80" y="72" width="10" height="26" rx="4" fill="#D7263D"/>'
-  + '<g fill="#1b1b22"><circle cx="70" cy="95" r="2.6"/><circle cx="70" cy="110" r="2.6"/><circle cx="70" cy="140" r="2.6"/><circle cx="70" cy="156" r="2.6"/></g></svg>'
+  // Bonhomme de neige (à gauche) et sa piste de bowling : de temps en temps il enlève sa tête et la fait rouler sur les quilles de Noël (classe « play », voir bowl())
+  + '<svg class="xbowl" viewBox="0 0 640 440" preserveAspectRatio="xMinYMax meet"><ellipse cx="320" cy="433" rx="330" ry="14" fill="#EAF3FF"/>'
+  + xpin(430, 430, 'r', 0) + xpin(486, 420, 'g', .25) + xpin(542, 430, 'r', .5) + xpin(598, 420, 'g', .75)
+  + '<g class="xarmL"><path d="M84,200 L8,152 M34,168 L24,184 M22,160 L4,170" stroke="#6B3E1E" stroke-width="7" stroke-linecap="round" fill="none"/></g>'
+  + '<g class="xarmR"><path d="M196,200 L272,152 M246,168 L256,184 M258,160 L276,170" stroke="#6B3E1E" stroke-width="7" stroke-linecap="round" fill="none"/></g>'
+  + '<g fill="#fff" stroke="#C5D6EE" stroke-width="3"><circle cx="140" cy="334" r="96"/><circle cx="140" cy="210" r="68"/></g>'
+  + '<g fill="#1b1b22"><circle cx="140" cy="196" r="6"/><circle cx="140" cy="226" r="6"/><circle cx="140" cy="256" r="6"/><circle cx="140" cy="320" r="6.5"/><circle cx="140" cy="354" r="6.5"/></g>'
+  + '<rect x="92" y="150" width="96" height="20" rx="10" fill="#D7263D"/><rect x="156" y="162" width="18" height="52" rx="7" fill="#D7263D"/><path d="M112,152 v16 M132,152 v16 M152,152 v16 M160,180 h14 M160,196 h14" stroke="#fff" stroke-width="3"/>'
+  + '<g class="xhead"><circle cx="140" cy="116" r="48" fill="#fff" stroke="#C5D6EE" stroke-width="3"/>'
+  + '<ellipse cx="140" cy="76" rx="54" ry="9" fill="#1b1b22"/><rect x="110" y="14" width="60" height="62" rx="3" fill="#1b1b22"/><rect x="110" y="56" width="60" height="12" fill="#D7263D"/>'
+  + '<circle cx="124" cy="110" r="5" fill="#1b1b22"/><circle cx="156" cy="110" r="5" fill="#1b1b22"/><polygon points="140,118 186,126 140,134" fill="#FF8A1F" stroke="#d96a00" stroke-width="1.5"/>'
+  + '<circle cx="112" cy="126" r="7" fill="#ff8aa0" opacity=".45"/><circle cx="168" cy="126" r="7" fill="#ff8aa0" opacity=".45"/>'
+  + '<g fill="#1b1b22"><circle cx="116" cy="138" r="3"/><circle cx="124" cy="146" r="3"/><circle cx="134" cy="151" r="3"/><circle cx="146" cy="151" r="3"/><circle cx="156" cy="146" r="3"/><circle cx="164" cy="138" r="3"/></g></g></svg>'
+  // Sapin décoré, ses guirlandes lumineuses changent de couleur
   + '<svg class="xtree" viewBox="0 0 300 300" preserveAspectRatio="xMaxYMax meet"><ellipse cx="150" cy="292" rx="150" ry="14" fill="#EAF3FF"/>'
   + '<rect x="138" y="250" width="24" height="40" fill="#6B3E1E"/>'
   + '<g stroke="#145a33" stroke-width="2"><polygon points="150,150 52,262 248,262" fill="#1E7A46"/><polygon points="150,95 68,205 232,205" fill="#23904F"/><polygon points="150,45 88,140 212,140" fill="#2BA85B"/></g>'
-  + '<g fill="none" stroke="#FFD34D" stroke-width="4" stroke-linecap="round"><path d="M80 238 Q150 270 220 238"/><path d="M96 183 Q150 210 204 183"/><path d="M112 128 Q150 148 188 128"/></g>'
-  + '<polygon class="star" points="150,6 157,26 178,26 161,38 167,58 150,46 133,58 139,38 122,26 143,26" fill="#FFD34D"/>'
-  + '<circle class="ball" cx="108" cy="249" r="8" fill="#ff4d5e"/><circle class="ball" cx="192" cy="249" r="8" fill="#5ab8ff" style="animation-delay:-.8s"/><circle class="ball" cx="150" cy="259" r="8" fill="#ffd34d" style="animation-delay:-1.6s"/>'
-  + '<circle class="ball" cx="124" cy="195" r="7" fill="#ffd34d" style="animation-delay:-.4s"/><circle class="ball" cx="176" cy="195" r="7" fill="#ff4d5e" style="animation-delay:-1.2s"/>'
-  + '<circle class="ball" cx="150" cy="140" r="6.5" fill="#5ab8ff" style="animation-delay:-2s"/><circle class="ball" cx="132" cy="108" r="5.5" fill="#ff4d5e" style="animation-delay:-.6s"/>'
+  + '<g fill="none" stroke="#0c2a1c" stroke-width="2.4" stroke-linecap="round"><path d="M80 238 Q150 270 220 238"/><path d="M96 183 Q150 210 204 183"/><path d="M112 128 Q150 148 188 128"/></g>'
+  + xlights([80, 238], [150, 270], [220, 238], 8, 0) + xlights([96, 183], [150, 210], [204, 183], 6, 3) + xlights([112, 128], [150, 148], [188, 128], 5, 5)
+  + '<polygon points="150,6 157,26 178,26 161,38 167,58 150,46 133,58 139,38 122,26 143,26" fill="#FFD34D"/>'
+  + '<circle class="ball" cx="108" cy="266" r="8" fill="#ff4d5e"/><circle class="ball" cx="192" cy="266" r="8" fill="#5ab8ff" style="animation-delay:-.8s"/>'
+  + '<circle class="ball" cx="124" cy="214" r="7" fill="#ffd34d" style="animation-delay:-.4s"/><circle class="ball" cx="176" cy="214" r="7" fill="#ff4d5e" style="animation-delay:-1.2s"/>'
+  + '<circle class="ball" cx="150" cy="160" r="6.5" fill="#5ab8ff" style="animation-delay:-2s"/>'
   + '<rect x="62" y="258" width="40" height="32" fill="#E63946"/><rect x="79" y="258" width="6" height="32" fill="#FFD34D"/><rect x="62" y="271" width="40" height="6" fill="#FFD34D"/>'
   + '<rect x="204" y="266" width="34" height="24" fill="#3B82F6"/><rect x="218" y="266" width="6" height="24" fill="#fff"/><rect x="204" y="275" width="34" height="5" fill="#fff"/></svg>';
+// Le traîneau du Père Noël : deux rennes (le premier au nez rouge) qui galopent, le traîneau doré et Santa assis avec son sac de cadeaux
+const reindeer = (tx, ty, red) => '<g transform="translate(' + tx + ' ' + ty + ')"><g class="rd">'
+  + '<g class="lg b"><path d="M-22,8 L-28,44" stroke="#8a5a30" stroke-width="7" stroke-linecap="round"/></g><g class="lg"><path d="M16,8 L22,44" stroke="#8a5a30" stroke-width="7" stroke-linecap="round"/></g>'
+  + '<ellipse rx="36" ry="18" fill="#B27340"/><ellipse cy="8" rx="26" ry="7" fill="#D9A56B" opacity=".65"/><circle cx="-37" cy="-6" r="6" fill="#E8D6BD"/>'
+  + '<g class="lg"><path d="M-12,8 L-16,44" stroke="#B27340" stroke-width="7" stroke-linecap="round"/></g><g class="lg b"><path d="M26,8 L32,44" stroke="#B27340" stroke-width="7" stroke-linecap="round"/></g>'
+  + '<path d="M18,-12 L38,-40 L52,-30 L34,2 Z" fill="#B27340"/><ellipse cx="54" cy="-38" rx="14" ry="10" transform="rotate(-18 54 -38)" fill="#B27340"/>'
+  + '<ellipse cx="66" cy="-33" rx="8" ry="6.5" fill="#D9A56B"/>'
+  + (red ? '<circle class="rnose" cx="73" cy="-33" r="11" fill="#ff2d2d" opacity=".4"/><circle cx="73" cy="-33" r="5" fill="#ff2d2d"/>' : '<circle cx="72" cy="-33" r="3.4" fill="#3a2416"/>')
+  + '<circle cx="57" cy="-41" r="2" fill="#1b1b22"/><ellipse cx="44" cy="-48" rx="4" ry="9" transform="rotate(-28 44 -48)" fill="#B27340"/>'
+  + '<path d="M52,-47 L48,-70 M48,-70 L40,-78 M48,-70 L55,-80 M49,-60 L40,-62" stroke="#5E3A1C" stroke-width="3.2" stroke-linecap="round" fill="none"/>'
+  + '<path d="M24,-8 L42,-32" stroke="#D7263D" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="-14" r="4" fill="#FFD34D"/></g></g>';
+const SANTA_SVG = '<svg viewBox="0 -14 420 164" xmlns="http://www.w3.org/2000/svg" overflow="visible">'
+  + '<g class="spk" fill="#FFD34D"><circle cx="-8" cy="70" r="3.4"/><circle cx="-30" cy="84" r="2.6"/><circle cx="-52" cy="66" r="3"/><circle cx="-70" cy="92" r="2.2"/></g>'
+  + reindeer(258, 92, false) + reindeer(338, 88, true)
+  + '<path d="M208,58 Q250,66 292,82 M296,86 Q326,92 362,84" stroke="#5a3a1a" stroke-width="2" fill="none"/><path d="M236,76 L262,90" stroke="#6B3E1E" stroke-width="5" stroke-linecap="round"/>'
+  + '<path d="M20,132 L190,132 C214,132 232,126 238,108 C241,99 232,94 226,100" stroke="#E0B84A" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M70,132 V112 M170,132 V112" stroke="#E0B84A" stroke-width="4"/>'
+  + '<path d="M30,38 C26,10 44,-2 62,4 C76,10 76,28 72,40 Z" fill="#8B5A2B" stroke="#5E3A1C" stroke-width="2"/><rect x="38" y="-8" width="18" height="16" fill="#3B82F6"/><rect x="45" y="-8" width="4" height="16" fill="#fff"/><rect x="58" y="-12" width="16" height="14" fill="#22A35A"/><rect x="64" y="-12" width="4" height="14" fill="#FFD34D"/>'
+  + '<path d="M114,70 C112,46 124,30 144,30 C164,30 174,46 172,70 Z" fill="#D7263D" stroke="#8f1424" stroke-width="2"/><rect x="114" y="52" width="58" height="7" fill="#2b2b2b"/><rect x="136" y="50" width="10" height="11" rx="2" fill="#FFD34D"/>'
+  + '<circle cx="144" cy="22" r="13" fill="#FFD7B5"/><path d="M130,22 C128,44 160,44 158,22 C152,31 136,31 130,22 Z" fill="#fff" stroke="#ddd"/><circle cx="139" cy="19" r="1.7" fill="#1b1b22"/><circle cx="149" cy="19" r="1.7" fill="#1b1b22"/><circle cx="144" cy="25" r="2.6" fill="#f4a3a3"/>'
+  + '<path d="M131,17 C133,2 142,-6 154,-6 C166,-6 170,4 166,10 L158,17 Z" fill="#D7263D" stroke="#8f1424" stroke-width="1.5"/><rect x="129" y="13" width="30" height="7" rx="3.5" fill="#fff"/><circle cx="167" cy="10" r="5" fill="#fff"/>'
+  + '<path d="M168,42 Q190,48 206,58" stroke="#D7263D" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="208" cy="58" r="6.5" fill="#fff"/>'
+  + '<path d="M28,72 C40,70 70,66 100,66 L214,66 C226,66 232,64 238,56 C240,70 236,92 222,104 C214,112 204,114 192,114 L52,114 C38,114 32,104 30,92 Z" fill="#D7263D" stroke="#8f1424" stroke-width="2.5"/>'
+  + '<path d="M28,72 C40,70 70,66 100,66 L214,66 C226,66 232,64 238,56" stroke="#FFD34D" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M60,98 q14,-18 30,-4 M120,98 q14,-18 30,-4" stroke="#FFD34D" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
 const XNOTE = {C4:261.6, D4:293.7, E4:329.6, F4:349.2, G4:392, A4:440, B4:493.9, C5:523.3, D5:587.3, E5:659.3, F5:698.5, G5:784};
 const XTUNES = [   // [note, durée en temps] : « Vive le vent » (Jingle Bells) et « Douce nuit » : deux airs du domaine public
   {b:.34, n:[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
@@ -1302,14 +1373,23 @@ function chime(){ [1568, 2093, 2637].forEach((f, i) => beep(f, i * .12, .5, 'sin
 const noelOk = () => theme === 'noel' && !document.hidden && !$('game').classList.contains('active');   // jamais pendant une partie
 function santa(){                                   // le Père Noël traverse l'écran en traîneau
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const size = rnd(54, 86), s = el('div', 'santa', '🎅🛷🦌'), dur = rnd(5200, 7400), left = Math.random() < .5, wd = size * 3.4, fr = [];
-  s.style.fontSize = size + 'px'; s.style.top = rnd(6, 45) + 'vh'; document.body.appendChild(s);
-  const x0 = left ? -wd : innerWidth + wd * .1, x1 = left ? innerWidth + wd * .1 : -wd;
+  const wd = rnd(250, 360), s = el('div', 'santa'), dur = rnd(5200, 7400), left = Math.random() < .5, fr = [];
+  s.innerHTML = SANTA_SVG;                          // dessin fixe, aucun contenu saisi par un joueur
+  s.style.width = wd + 'px'; s.style.top = rnd(4, 40) + 'vh'; document.body.appendChild(s);
+  const x0 = left ? -wd * 1.2 : innerWidth + wd * .2, x1 = left ? innerWidth + wd * .2 : -wd * 1.2;
   for(let i = 0; i <= 10; i++){ const k = i / 10, w = Math.sin(k * Math.PI * 2);
-    fr.push({transform:'translate(' + (x0 + (x1 - x0) * k) + 'px,' + (w * -26) + 'px) scaleX(' + (left ? 1 : -1) + ') rotate(' + (w * -5) + 'deg)', opacity: k < .05 || k > .95 ? 0 : 1}); }
+    fr.push({transform:'translate(' + (x0 + (x1 - x0) * k) + 'px,' + (w * -26) + 'px) scaleX(' + (left ? 1 : -1) + ') rotate(' + (w * -4) + 'deg)', opacity: k < .05 || k > .95 ? 0 : 1}); }
   const an = s.animate(fr, {duration: dur, easing:'linear'}); an.onfinish = () => s.remove();
   bells(dur / 1000 * .8); setTimeout(() => { if(noelOk()) hohoho(); }, dur * .55);
 }
+function bowl(){                                    // le bonhomme de neige enlève sa tête et joue au bowling (12 s d'animation CSS, classe « play »)
+  const b = document.querySelector('#xmas .xbowl');
+  if(!b || b.classList.contains('play') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  b.classList.add('play');
+  setTimeout(() => { if(noelOk()) knock(); }, 3000);   // l'impact sur les quilles
+  setTimeout(() => b.classList.remove('play'), 13600);
+}
+function knock(){ for(let i = 0; i < 7; i++) beep(160 + Math.random() * 180, i * .05 + Math.random() * .03, .09, 'triangle', .07); setTimeout(chime, 500); }
 function shoot(){                                   // étoile filante
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const s = el('div', 'shoot'); s.style.left = rnd(8, 60) + 'vw'; s.style.top = rnd(4, 30) + 'vh'; document.body.appendChild(s);
@@ -1319,7 +1399,7 @@ function shoot(){                                   // étoile filante
 function scheduleSanta(ms){
   clearTimeout(santaTimer);
   santaTimer = setTimeout(() => {
-    if(noelOk()){ const r = Math.random(); if(r < .55) santa(); else if(r < .85) shoot(); else chime(); }
+    if(noelOk()){ const r = Math.random(); if(r < .36) santa(); else if(r < .64) bowl(); else if(r < .85) shoot(); else chime(); }
     scheduleSanta(rnd(9000, 22000));
   }, ms);
 }

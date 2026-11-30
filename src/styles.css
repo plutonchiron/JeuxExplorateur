@@ -402,11 +402,34 @@ html[data-theme="noel"] .btn:active{box-shadow:0 3px 0 #8f1424}
 .lights::before{content:'';position:absolute;left:0;right:0;top:3px;height:3px;background:#0c2a1c;border-radius:3px}
 .lights i{position:relative;width:11px;height:15px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 12px 3px var(--c);margin-top:4px;animation:twink 1.8s ease-in-out var(--d) infinite alternate}
 .lights i:nth-child(even){margin-top:10px}
-.xtree{position:absolute;right:1vw;bottom:0;width:clamp(150px,26vw,320px);height:auto}
-.xman{position:absolute;left:1vw;bottom:0;width:clamp(80px,12vw,150px);height:auto}
+.xtree{position:absolute;right:1vw;bottom:0;width:clamp(200px,min(34vw,66vh),460px);height:auto}
+.xbowl{position:absolute;left:1vw;bottom:0;width:clamp(260px,min(46vw,82vh),640px);height:auto;overflow:visible}
+.xl{color:#ff4d5e;animation:xlc 4s linear infinite}
+@keyframes xlc{0%,100%{color:#ff4d5e}25%{color:#ffd34d}50%{color:#4dd67a}75%{color:#5ab8ff}}
+.xhead,.xarmL,.xarmR{transform-box:view-box}
+.xhead{transform-origin:140px 116px}.xarmR{transform-origin:196px 200px}.xarmL{transform-origin:84px 200px}
+.pin{transform-box:fill-box;transform-origin:50% 100%}
+.xbowl.play .xhead{animation:xhead 12s ease-in-out 1}
+.xbowl.play .xarmR{animation:xarmR 12s ease-in-out 1}
+.xbowl.play .xarmL{animation:xarmL 12s ease-in-out 1}
+.xbowl.play .pin{animation:xpin 12s ease-in-out 1}
+@keyframes xhead{0%{transform:none}4%{transform:translate(0,-28px)}9%{transform:translate(-12px,-40px) rotate(-14deg)}15%{transform:translate(130px,266px) rotate(120deg)}18%{transform:translate(175px,232px) rotate(190deg)}
+  21%{transform:translate(215px,266px) rotate(270deg)}25%{transform:translate(237px,266px) rotate(310deg)}40%{transform:translate(440px,266px) rotate(552deg)}50%,58%{transform:translate(452px,266px) rotate(570deg)}
+  66%{transform:translate(300px,150px) rotate(660deg)}76%{transform:translate(40px,-60px) rotate(700deg)}82%{transform:translate(0,-28px) rotate(720deg)}86%,100%{transform:translate(0,0) rotate(720deg)}}
+@keyframes xarmR{0%{transform:none}4%,9%{transform:rotate(-70deg)}14%{transform:rotate(-15deg)}20%,40%{transform:none}42%,48%{transform:rotate(-60deg)}45%,51%{transform:rotate(-25deg)}54%,76%{transform:none}80%,86%{transform:rotate(-70deg)}92%,100%{transform:none}}
+@keyframes xarmL{0%{transform:none}4%,9%{transform:rotate(70deg)}14%{transform:rotate(15deg)}20%,76%{transform:none}80%,86%{transform:rotate(70deg)}92%,100%{transform:none}}
+@keyframes xpin{0%,24%{transform:none;opacity:1}31%{transform:translate(20px,-24px) rotate(62deg)}37%,66%{transform:translate(42px,0) rotate(92deg);opacity:1}72%{transform:translate(42px,0) rotate(92deg);opacity:0}73%{transform:none;opacity:0}80%{transform:scale(1.18);opacity:1}86%,100%{transform:none;opacity:1}}
 .ball{animation:twink 2.4s ease-in-out infinite alternate}
-.santa{position:fixed;left:0;top:0;z-index:60;pointer-events:none;user-select:none;white-space:nowrap;line-height:1;filter:drop-shadow(0 0 14px rgba(255,230,160,.8))}
+.santa{position:fixed;left:0;top:0;z-index:60;pointer-events:none;user-select:none;filter:drop-shadow(0 0 16px rgba(255,230,160,.7))}
+.santa svg{display:block;width:100%;height:auto;overflow:visible}
+.rd{animation:rdbob .5s ease-in-out infinite alternate}
+.lg{transform-box:fill-box;transform-origin:50% 0;animation:rdleg .5s ease-in-out infinite alternate}
+.lg.b{animation-direction:alternate-reverse}
+.rnose,.spk{animation:twink .6s ease-in-out infinite alternate}
+@keyframes rdbob{to{transform:translateY(-5px)}}
+@keyframes rdleg{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
 .shoot{position:fixed;z-index:59;pointer-events:none;width:110px;height:3px;border-radius:3px;transform-origin:left center;background:linear-gradient(90deg,transparent,#fff);box-shadow:0 0 10px 2px rgba(255,255,255,.6)}
+@media(max-width:700px){.xbowl{width:58vw}.xtree{width:40vw}}
 @media(prefers-reduced-motion:reduce){#xmas *{animation:none!important}}
 /* Orthographe : jeux de mots (dictée, lettres mélangées, lettre manquante, bon mot) et saisie des mots */
 .wordgame{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;align-items:center;width:min(720px,100%);margin:0 auto}
