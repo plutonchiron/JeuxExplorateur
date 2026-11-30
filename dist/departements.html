@@ -394,6 +394,37 @@ html[data-theme="halloween"] .choice.ko{background:#ff5a5f;color:#fff}
 /* Squelette réaliste (jeu « Situer les os », 5ème) */
 /*OS5*/.c.bone5,html[data-theme="halloween"] .c.bone5{fill:url(#b5);stroke:rgba(25,20,10,.8);stroke-width:.9px}body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3A4A,#121921 88%);box-shadow:inset 0 0 0 2px #3C4A5C,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}html[data-theme="halloween"] body[data-page="os5"] .mapwrap{background:radial-gradient(ellipse at 50% 40%,#2E3347,#101320 88%);box-shadow:inset 0 0 0 2px #4a3a6a,inset 0 0 60px rgba(0,0,0,.45),var(--shadow)}/*/OS5*/
 
+/* ---------- Thème Noël : nuit étoilée, neige, guirlande, sapin (html[data-theme="noel"]) ---------- */
+#xmas{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;display:none}
+html[data-theme="noel"] #xmas{display:block}
+html[data-theme="noel"]{--violet:#D7263D;--shadow:0 8px 24px rgba(0,10,40,.45)}
+html[data-theme="noel"] body{background:radial-gradient(circle at 82% 8%,rgba(255,236,160,.16),transparent 40%),linear-gradient(180deg,#0A1A45 0%,#143272 55%,#1F5280 100%)}
+html[data-theme="noel"] .tagline,html[data-theme="noel"] .how,html[data-theme="noel"] .assisthelp{color:#DCEBFF}
+html[data-theme="noel"] .logo .g{background:linear-gradient(90deg,#FF6B7D,#FFD76A 50%,#7BE69A);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme="noel"] .btn{box-shadow:0 6px 0 #8f1424}
+html[data-theme="noel"] .btn:active{box-shadow:0 3px 0 #8f1424}
+html[data-theme="noel"] .btn.alt{box-shadow:0 6px 0 #d6def5}
+html[data-theme="noel"] .btn.alt:active{box-shadow:0 3px 0 #d6def5}
+.stars{position:absolute;inset:0;background-repeat:no-repeat;animation:twink 4s ease-in-out infinite alternate;
+  background-image:radial-gradient(1.6px 1.6px at 8% 22%,#fff,transparent),radial-gradient(2px 2px at 17% 48%,#fff,transparent),radial-gradient(1.5px 1.5px at 27% 14%,#fff,transparent),radial-gradient(2.2px 2.2px at 36% 36%,#fff,transparent),
+  radial-gradient(1.6px 1.6px at 46% 10%,#fff,transparent),radial-gradient(2px 2px at 55% 52%,#fff,transparent),radial-gradient(1.5px 1.5px at 64% 26%,#fff,transparent),radial-gradient(2.2px 2.2px at 73% 12%,#fff,transparent),
+  radial-gradient(1.6px 1.6px at 82% 40%,#fff,transparent),radial-gradient(2px 2px at 91% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 96% 58%,#fff,transparent),radial-gradient(2px 2px at 4% 64%,#fff,transparent)}
+@keyframes twink{from{opacity:.35}to{opacity:1}}
+.snow{position:absolute;left:0;top:-1200px;width:100%;height:2400px;will-change:transform;animation:snowfall 14s linear infinite}
+.snow.s1{background-image:radial-gradient(3px 3px at 20px 30px,#fff,transparent),radial-gradient(2.4px 2.4px at 100px 110px,#fff,transparent),radial-gradient(3px 3px at 160px 70px,#fff,transparent),radial-gradient(2px 2px at 60px 170px,#fff,transparent);background-size:200px 200px;animation-duration:17s}
+.snow.s2{background-image:radial-gradient(2.4px 2.4px at 30px 20px,#fff,transparent),radial-gradient(2px 2px at 110px 80px,#fff,transparent),radial-gradient(2.4px 2.4px at 60px 130px,#fff,transparent);background-size:150px 150px;opacity:.8;animation-duration:12s}
+.snow.s3{background-image:radial-gradient(1.8px 1.8px at 20px 20px,#fff,transparent),radial-gradient(1.6px 1.6px at 70px 70px,#fff,transparent);background-size:100px 100px;opacity:.6;animation-duration:8s}
+@keyframes snowfall{to{transform:translateY(1200px)}}
+.lights{position:absolute;left:0;right:0;top:0;height:32px;display:flex;justify-content:space-between;padding:0 2vw}
+.lights::before{content:'';position:absolute;left:0;right:0;top:3px;height:3px;background:#0c2a1c;border-radius:3px}
+.lights i{position:relative;width:11px;height:15px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 12px 3px var(--c);margin-top:4px;animation:twink 1.8s ease-in-out var(--d) infinite alternate}
+.lights i:nth-child(even){margin-top:10px}
+.xtree{position:absolute;right:1vw;bottom:0;width:clamp(150px,26vw,320px);height:auto}
+.xman{position:absolute;left:1vw;bottom:0;width:clamp(80px,12vw,150px);height:auto}
+.ball{animation:twink 2.4s ease-in-out infinite alternate}
+.santa{position:fixed;left:0;top:0;z-index:60;pointer-events:none;user-select:none;white-space:nowrap;line-height:1;filter:drop-shadow(0 0 14px rgba(255,230,160,.8))}
+.shoot{position:fixed;z-index:59;pointer-events:none;width:110px;height:3px;border-radius:3px;transform-origin:left center;background:linear-gradient(90deg,transparent,#fff);box-shadow:0 0 10px 2px rgba(255,255,255,.6)}
+@media(prefers-reduced-motion:reduce){#xmas *{animation:none!important}}
 /* Orthographe : jeux de mots (dictée, lettres mélangées, lettre manquante, bon mot) et saisie des mots */
 .wordgame{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;align-items:center;width:min(720px,100%);margin:0 auto}
 .wcard{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fff;border-radius:30px;box-shadow:var(--shadow);border:6px solid transparent;padding:10px;transition:background .15s,border-color .15s}
@@ -479,6 +510,7 @@ html[data-theme="halloween"] .wmword{background:#3a2356}
   .bigcard .emo{grid-row:span 2;font-size:44px;width:56px;text-align:center}
   .bigcard .zn{margin:0;font-size:20px;line-height:1.15}
   .bigcard .sub{margin:2px 0 0;font-size:13px;line-height:1.25}
+  .themeBtn .tl,.noelBtn .tl{display:none}
   #home .bigcards{gap:7px}
   #home .bigcard{grid-template-columns:auto minmax(0,1fr);padding:5px 14px}
   #home .bigcard .emo{font-size:38px;width:50px}
@@ -515,6 +547,7 @@ html[data-theme="halloween"] .wmword{background:#3a2356}
       <div class="menu-foot">
         <button class="chip" id="btnBoardGame">🏆 Classement</button>
         <button class="chip themeBtn" title="Changer de thème"></button>
+        <button class="chip noelBtn" title="Thème de Noël"></button>
         <button class="chip muteBtn" title="Son"></button>
       </div>
     </div>
@@ -984,8 +1017,8 @@ refreshMute();
 
 /* ---------- Thème Halloween (manoir hanté) ---------- */
 const TKEY = KEY + '.theme';
-let theme = store.get(TKEY, 'classic') === 'halloween' ? 'halloween' : 'classic';
-let decor = null, ghostTimer = 0;
+let theme = ['halloween', 'noel'].includes(store.get(TKEY, 'classic')) ? store.get(TKEY, 'classic') : 'classic';   // 'classic' | 'halloween' | 'noel'
+let decor = null, xmas = null, ghostTimer = 0, santaTimer = 0, xmusicTimer = 0;
 const DECOR_HTML = '<div class="moon"></div><span class="bat b1">🦇</span><span class="bat b2">🦇</span>'
   + '<div class="fog f1"></div><div class="fog f2"></div>'
   + '<svg class="web" viewBox="0 0 120 120"><g stroke="rgba(255,255,255,.38)" stroke-width="1" fill="none"><path d="M0 0 L120 0 M0 0 L110 40 M0 0 L85 85 M0 0 L40 110 M0 0 L0 120"/>'
@@ -1094,6 +1127,83 @@ function scheduleGhost(ms){
     scheduleGhost(rnd(9000, 22000));
   }, ms);
 }
+/* ---------- Thème Noël : nuit étoilée, neige, guirlande, sapin ; le Père Noël passe en traîneau (html[data-theme="noel"]) ---------- */
+const XLIGHTS = ['#ff4d5e', '#ffd34d', '#4dd67a', '#5ab8ff'];
+const XMAS_HTML = '<div class="stars"></div><div class="snow s1"></div><div class="snow s2"></div><div class="snow s3"></div>'
+  + '<div class="lights">' + Array.from({length: 26}, (_, i) => '<i style="--c:' + XLIGHTS[i % 4] + ';--d:' + ((i * .37) % 1.8).toFixed(2) + 's"></i>').join('') + '</div>'
+  + '<svg class="xman" viewBox="0 0 140 200" preserveAspectRatio="xMinYMax meet"><ellipse cx="70" cy="196" rx="68" ry="9" fill="#EAF3FF"/>'
+  + '<g fill="#fff" stroke="#C5D6EE" stroke-width="2"><circle cx="70" cy="150" r="38"/><circle cx="70" cy="95" r="28"/><circle cx="70" cy="52" r="20"/></g>'
+  + '<path d="M46 95 L12 74 M94 95 L128 70" stroke="#6B3E1E" stroke-width="4" stroke-linecap="round"/>'
+  + '<ellipse cx="70" cy="36" rx="25" ry="5" fill="#1b1b22"/><rect x="54" y="9" width="32" height="27" fill="#1b1b22"/><rect x="54" y="27" width="32" height="6" fill="#D7263D"/>'
+  + '<circle cx="63" cy="49" r="2.6" fill="#1b1b22"/><circle cx="77" cy="49" r="2.6" fill="#1b1b22"/><polygon points="70,53 94,58 70,62" fill="#FF8A1F"/>'
+  + '<rect x="44" y="68" width="52" height="10" rx="5" fill="#D7263D"/><rect x="80" y="72" width="10" height="26" rx="4" fill="#D7263D"/>'
+  + '<g fill="#1b1b22"><circle cx="70" cy="95" r="2.6"/><circle cx="70" cy="110" r="2.6"/><circle cx="70" cy="140" r="2.6"/><circle cx="70" cy="156" r="2.6"/></g></svg>'
+  + '<svg class="xtree" viewBox="0 0 300 300" preserveAspectRatio="xMaxYMax meet"><ellipse cx="150" cy="292" rx="150" ry="14" fill="#EAF3FF"/>'
+  + '<rect x="138" y="250" width="24" height="40" fill="#6B3E1E"/>'
+  + '<g stroke="#145a33" stroke-width="2"><polygon points="150,150 52,262 248,262" fill="#1E7A46"/><polygon points="150,95 68,205 232,205" fill="#23904F"/><polygon points="150,45 88,140 212,140" fill="#2BA85B"/></g>'
+  + '<g fill="none" stroke="#FFD34D" stroke-width="4" stroke-linecap="round"><path d="M80 238 Q150 270 220 238"/><path d="M96 183 Q150 210 204 183"/><path d="M112 128 Q150 148 188 128"/></g>'
+  + '<polygon class="star" points="150,6 157,26 178,26 161,38 167,58 150,46 133,58 139,38 122,26 143,26" fill="#FFD34D"/>'
+  + '<circle class="ball" cx="108" cy="249" r="8" fill="#ff4d5e"/><circle class="ball" cx="192" cy="249" r="8" fill="#5ab8ff" style="animation-delay:-.8s"/><circle class="ball" cx="150" cy="259" r="8" fill="#ffd34d" style="animation-delay:-1.6s"/>'
+  + '<circle class="ball" cx="124" cy="195" r="7" fill="#ffd34d" style="animation-delay:-.4s"/><circle class="ball" cx="176" cy="195" r="7" fill="#ff4d5e" style="animation-delay:-1.2s"/>'
+  + '<circle class="ball" cx="150" cy="140" r="6.5" fill="#5ab8ff" style="animation-delay:-2s"/><circle class="ball" cx="132" cy="108" r="5.5" fill="#ff4d5e" style="animation-delay:-.6s"/>'
+  + '<rect x="62" y="258" width="40" height="32" fill="#E63946"/><rect x="79" y="258" width="6" height="32" fill="#FFD34D"/><rect x="62" y="271" width="40" height="6" fill="#FFD34D"/>'
+  + '<rect x="204" y="266" width="34" height="24" fill="#3B82F6"/><rect x="218" y="266" width="6" height="24" fill="#fff"/><rect x="204" y="275" width="34" height="5" fill="#fff"/></svg>';
+const XNOTE = {C4:261.6, D4:293.7, E4:329.6, F4:349.2, G4:392, A4:440, B4:493.9, C5:523.3, D5:587.3, E5:659.3, F5:698.5, G5:784};
+const XTUNES = [   // [note, durée en temps] : « Vive le vent » (Jingle Bells) et « Douce nuit » : deux airs du domaine public
+  {b:.34, n:[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+    ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2]]},
+  {b:.27, n:[['G4',1.5],['A4',.5],['G4',1],['E4',3],['G4',1.5],['A4',.5],['G4',1],['E4',3],['D5',2],['D5',1],['B4',3],['C5',2],['C5',1],['G4',3],
+    ['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],['G4',1.5],['A4',.5],['G4',1],['E4',3],['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],['G4',1.5],['A4',.5],['G4',1],['E4',3],
+    ['D5',2],['D5',1],['F5',1.5],['D5',.5],['B4',1],['C5',6],['C5',2],['G4',1],['E4',3],['G4',1.5],['F4',.5],['D4',1],['C4',6]]}
+];
+let xIx = 0;
+function xmusicTick(){                              // boîte à musique : seulement dans les menus, une fois le son débloqué par un clic
+  clearTimeout(xmusicTimer);
+  if(theme !== 'noel') return;
+  if(!ac || ac.state !== 'running' || muted || $('game').classList.contains('active') || document.hidden){ xmusicTimer = setTimeout(xmusicTick, 800); return; }
+  const tune = XTUNES[xIx++ % XTUNES.length]; let t = 0;
+  tune.n.forEach(([n, d]) => { const f = XNOTE[n]; beep(f, t * tune.b, Math.min(1.1, d * tune.b + .5), 'sine', .055); beep(f * 2, t * tune.b, .3, 'triangle', .012); t += d; });
+  xmusicTimer = setTimeout(xmusicTick, (t * tune.b + 2.5) * 1000);
+}
+function bells(sec){                                // grelots : une pluie de petites notes aiguës
+  if(!ac || ac.state !== 'running' || muted) return;
+  for(let i = 0, n = Math.floor(sec / .16); i < n; i++) beep([1760, 2093, 2349, 2637][rnd(0, 3)], i * .16 + Math.random() * .04, .22, 'sine', .018 + (i % 2) * .01);
+}
+function hohoho(){                                  // trois « ho » graves
+  if(!ac || ac.state !== 'running' || muted) return;
+  [0, .42, .84].forEach((d, i) => {
+    const t = ac.currentTime + d, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(150 - i * 12, t); o.frequency.exponentialRampToValueAtTime(95 - i * 8, t + .3);
+    f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 3;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.12, t + .04); g.gain.exponentialRampToValueAtTime(.0001, t + .32);
+    o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .35);
+  });
+}
+function chime(){ [1568, 2093, 2637].forEach((f, i) => beep(f, i * .12, .5, 'sine', .035)); }
+const noelOk = () => theme === 'noel' && !document.hidden && !$('game').classList.contains('active');   // jamais pendant une partie
+function santa(){                                   // le Père Noël traverse l'écran en traîneau
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const size = rnd(54, 86), s = el('div', 'santa', '🎅🛷🦌'), dur = rnd(5200, 7400), left = Math.random() < .5, wd = size * 3.4, fr = [];
+  s.style.fontSize = size + 'px'; s.style.top = rnd(6, 45) + 'vh'; document.body.appendChild(s);
+  const x0 = left ? -wd : innerWidth + wd * .1, x1 = left ? innerWidth + wd * .1 : -wd;
+  for(let i = 0; i <= 10; i++){ const k = i / 10, w = Math.sin(k * Math.PI * 2);
+    fr.push({transform:'translate(' + (x0 + (x1 - x0) * k) + 'px,' + (w * -26) + 'px) scaleX(' + (left ? 1 : -1) + ') rotate(' + (w * -5) + 'deg)', opacity: k < .05 || k > .95 ? 0 : 1}); }
+  const an = s.animate(fr, {duration: dur, easing:'linear'}); an.onfinish = () => s.remove();
+  bells(dur / 1000 * .8); setTimeout(() => { if(noelOk()) hohoho(); }, dur * .55);
+}
+function shoot(){                                   // étoile filante
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const s = el('div', 'shoot'); s.style.left = rnd(8, 60) + 'vw'; s.style.top = rnd(4, 30) + 'vh'; document.body.appendChild(s);
+  const an = s.animate([{transform:'translate(0,0) rotate(28deg)', opacity:0}, {opacity:1, offset:.15}, {transform:'translate(45vw,24vh) rotate(28deg)', opacity:0}], {duration: 1400, easing:'ease-in'});
+  an.onfinish = () => s.remove(); chime();
+}
+function scheduleSanta(ms){
+  clearTimeout(santaTimer);
+  santaTimer = setTimeout(() => {
+    if(noelOk()){ const r = Math.random(); if(r < .55) santa(); else if(r < .85) shoot(); else chime(); }
+    scheduleSanta(rnd(9000, 22000));
+  }, ms);
+}
 function applyTheme(first){
   document.documentElement.dataset.theme = theme;
   if(theme === 'halloween' && !decor){
@@ -1104,20 +1214,30 @@ function applyTheme(first){
     boltBox = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); boltBox.id = 'boltbox';
     boltBox.setAttribute('viewBox', '0 0 100 100'); boltBox.setAttribute('preserveAspectRatio', 'none'); document.body.appendChild(boltBox);
   }
+  if(theme === 'noel' && !xmas){
+    xmas = el('div'); xmas.id = 'xmas'; xmas.setAttribute('aria-hidden', 'true');
+    xmas.innerHTML = XMAS_HTML;                       // texte fixe, aucun contenu saisi par un joueur
+    document.body.insertBefore(xmas, $('app'));
+  }
   document.querySelectorAll('#players .logo .globe, #home .logo .globe, #geoh .logo .globe, #calc .logo .globe, #orth .logo .globe, #gram .logo .globe').forEach(gl => {
     if(!gl.dataset.orig) gl.dataset.orig = gl.textContent;
-    gl.textContent = theme === 'halloween' ? '🎃' : gl.dataset.orig;
+    gl.textContent = theme === 'halloween' ? '🎃' : theme === 'noel' ? '🎄' : gl.dataset.orig;
   });
-  document.querySelectorAll('.themeBtn').forEach(b => b.textContent = theme === 'halloween' ? '☀️ Thème normal' : '🎃 Halloween');
-  clearTimeout(ghostTimer); clearTimeout(lightTimer); clearTimeout(musicTimer);
+  const setBtn = (b, on, icon, label) => { b.textContent = ''; b.append(on ? '☀️' : icon, el('span', 'tl', ' ' + (on ? 'Thème normal' : label))); b.setAttribute('aria-pressed', on); };
+  document.querySelectorAll('.themeBtn').forEach(b => setBtn(b, theme === 'halloween', '🎃', 'Halloween'));
+  document.querySelectorAll('.noelBtn').forEach(b => setBtn(b, theme === 'noel', '🎄', 'Noël'));
+  clearTimeout(ghostTimer); clearTimeout(lightTimer); clearTimeout(musicTimer); clearTimeout(santaTimer); clearTimeout(xmusicTimer);
   if(theme === 'halloween'){ scheduleGhost(first ? rnd(6000, 10000) : 1500); scheduleLightning(rnd(4000, 9000)); musicTick(); }
+  else if(theme === 'noel'){ scheduleSanta(first ? rnd(5000, 9000) : 1500); xmusicTick(); }
 }
-document.querySelectorAll('.themeBtn').forEach(b => b.addEventListener('click', () => {
-  theme = theme === 'halloween' ? 'classic' : 'halloween'; store.set(TKEY, theme);
-  audio(); if(theme === 'halloween') sfx.spooky(); else sfx.count();
+function pickTheme(t){
+  theme = theme === t ? 'classic' : t; store.set(TKEY, theme);
+  audio(); if(theme === 'halloween') sfx.spooky(); else if(theme === 'noel') chime(); else sfx.count();
   applyTheme(false);
-}));
-document.addEventListener('pointerdown', () => { if(theme === 'halloween') audio(); }, {once: true});   // débloque le son pour les « ouuuh »
+}
+document.querySelectorAll('.themeBtn').forEach(b => b.addEventListener('click', () => pickTheme('halloween')));
+document.querySelectorAll('.noelBtn').forEach(b => b.addEventListener('click', () => pickTheme('noel')));
+document.addEventListener('pointerdown', () => { if(theme !== 'classic') audio(); }, {once: true});   // débloque le son (« ouuuh », grelots, musique)
 applyTheme(true);
 
 /* ---------- Navigation & menus ---------- */
@@ -2168,7 +2288,7 @@ $('btnClear').addEventListener('click', () => {
   renderBoard(bGame, bLevel, null);
 });
 
-window.__jxStop = () => { stopSpeech(); stopFx(); clearTimeout(ghostTimer); clearTimeout(lightTimer); clearTimeout(musicTimer); clearInterval(S.timerId); clearTimeout(S.hintT); S.runId++; };
+window.__jxStop = () => { stopSpeech(); stopFx(); clearTimeout(ghostTimer); clearTimeout(lightTimer); clearTimeout(musicTimer); clearTimeout(santaTimer); clearTimeout(xmusicTimer); clearInterval(S.timerId); clearTimeout(S.hintT); S.runId++; };
 buildMenus();
 buildPlayers();
 if(PAGE === 'mots') initWords();
