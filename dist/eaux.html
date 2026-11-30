@@ -1333,12 +1333,30 @@ function hoSynth(c, dest, t0){
     [o, lfo, sub].forEach(x => { x.start(t); x.stop(t + len + .05); }); ns.start(t);
   });
 }
-function hohoho(){
+const HOFEM = /female|femme|samantha|karen|victoria|zira|susan|fiona|moira|tessa|allison|ava|amelie|amélie|audrey|marie|julie|hortense|sara|kate|serena|veena/i;
+function hoFallback(){                              // sans voix disponible : la voix fabriquée (moins réaliste)
   if(!ac || ac.state !== 'running' || muted) return;
   const comp = ac.createDynamicsCompressor(), vol = ac.createGain();
   comp.threshold.value = -10; comp.ratio.value = 12; comp.knee.value = 0; comp.attack.value = .002; comp.release.value = .12; vol.gain.value = 1;   // limiteur : fort sans saturer (pic ≈ 0,8)
   comp.connect(vol); vol.connect(ac.destination);
   hoSynth(ac, comp, ac.currentTime + .02);
+}
+function hohoho(){                                  // « Ho ! Ho ! Ho ! » dit par une voix d'homme de l'appareil, réglée très grave et lente
+  if(muted) return;
+  const ss = window.speechSynthesis;
+  if(ss && window.SpeechSynthesisUtterance){
+    try{
+      const vs = ss.getVoices().filter(v => v.localService !== false), man = v => !HOFEM.test(v.name);
+      const pick = vs.find(v => /^en/i.test(v.lang) && man(v) && /daniel|alex|fred|david|mark|george|ralph|bruce|oliver|(^|\W)male|lee\b/i.test(v.name))
+        || vs.find(v => /^en/i.test(v.lang) && man(v)) || vs.find(v => /^fr/i.test(v.lang) && man(v)) || vs.find(v => /^en/i.test(v.lang));
+      if(pick){
+        ss.cancel(); const u = new SpeechSynthesisUtterance('Ho! Ho! Ho!');
+        u.voice = pick; u.lang = pick.lang; u.pitch = .1; u.rate = .55; u.volume = 1; u.onerror = hoFallback;
+        ss.speak(u); return;
+      }
+    }catch(e){}
+  }
+  hoFallback();
 }
 function chime(){ [1568, 2093, 2637].forEach((f, i) => beep(f, i * .12, .5, 'sine', .035)); }
 const noelOk = () => theme === 'noel' && !document.hidden && !$('game').classList.contains('active');   // jamais pendant une partie
