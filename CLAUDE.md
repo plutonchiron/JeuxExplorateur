@@ -71,7 +71,8 @@ data/data.json     Noms, régions, surfaces, cadrages de zone (GÉNÉRÉ, commit
 data/flags.json, data/photos.json, data/photos-pays.json   Images en base64 (GÉNÉRÉES par scripts/build-media.py, commitées)
 data/info-*.json, data/faits-*.json, data/corrections-*.json   Fiches du mode exploration (info = générée, faits et corrections = écrits à la main)
 data/france-paths.frag, data/france.json   Carte des 96 départements de métropole (GÉNÉRÉS par scripts/build-france.py, commités)
-scripts/build.js        Assemble src/ + data/ → les pages de dist/ (liste `PAGES`)
+scripts/build.js        Assemble src/ + data/ → les pages de dist/ (liste `PAGES`) ; nécessite Node
+scripts/build.py        Même assemblage en Python 3 seul : **c'est celui qu'on utilise** (pas de Node ici)
 scripts/build-data.js   Régénère data/ depuis Natural Earth (npm « world-atlas »)
 scripts/build-info.py   Fiches du mode exploration (data/info-pays.json, data/info-departements.json)
 scripts/build-media.py  Télécharge drapeaux + photos (data/flags.json, data/photos.json, data/photos-pays.json) ; un lieu emblématique par département / pays dans `PLACES` / `PLACES_PAYS`
@@ -89,9 +90,11 @@ tests/                  Tests de bout en bout (Chrome sans interface)
 dist/                   Résultat à distribuer (commité pour pouvoir l'ouvrir directement)
 ```
 
-**Ne modifiez jamais `dist/` à la main** : modifiez `src/` puis lancez `npm run build`.
+**Ne modifiez jamais `dist/` à la main** : modifiez `src/` puis reconstruisez avec `python3 scripts/build.py` (**pas `npm`, voir « Commandes »**).
 
 ## Commandes
+
+**⚠️ Il n'y a ni Node ni npm sur la machine du propriétaire** (et le jeu n'en a pas besoin) : ne pas lancer `npm …`, ne pas chercher à l'installer, ne pas le « redécouvrir » à chaque session. Pour construire `dist/` : **`python3 scripts/build.py`** (Python 3 seul, équivalent de `scripts/build.js`, même sortie ; il lit la liste `PAGES` dans `build.js`, qu'il faut donc continuer à tenir à jour). Pour vérifier un build : `git status` ne doit montrer dans `dist/` que ce qu'on a voulu changer. **Les tests de `tests/` ne peuvent pas être lancés ici** (ils demandent Node, `puppeteer-core` et Chrome) : on vérifie dans le navigateur de l'aperçu (voir « Contraintes non négociables » pour le petit serveur local, `python3 -m http.server`). Les commandes ci-dessous sont celles de `package.json`, pour une machine qui aurait Node.
 
 ```
 npm install          # une seule fois (dépendances de développement uniquement)
