@@ -454,7 +454,7 @@ html[data-theme="noel"] .btn:active{box-shadow:0 3px 0 #8f1424}
 .wcard.ok .wslot.full,.wcard.ok .wslot.hole{color:#15a34a;border-bottom-color:#15a34a;background:#D9F9E4}
 .wcard.ko .wslot.full,.wcard.ko .wslot.hole{color:var(--coral);border-bottom-color:var(--coral);background:#FFE3E3}
 .wlisten{display:none;font-size:clamp(15px,2.4vw,19px)}
-#wordgame[data-g="dic"] .wlisten{display:inline-block}
+#wordgame[data-g="dic"] .wlisten,#wordgame[data-g="mel"] .wlisten{display:inline-block}
 #wordgame[data-g="bon"] .wslots{display:none}
 #wordgame[data-g="bon"] .whint{font-size:clamp(22px,4.4vw,34px);color:var(--ink)}
 .wtiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}

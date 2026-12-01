@@ -468,7 +468,7 @@ html[data-theme="noel"] .btn:active{box-shadow:0 3px 0 #8f1424}
 .wcard.ok .wslot.full,.wcard.ok .wslot.hole{color:#15a34a;border-bottom-color:#15a34a;background:#D9F9E4}
 .wcard.ko .wslot.full,.wcard.ko .wslot.hole{color:var(--coral);border-bottom-color:var(--coral);background:#FFE3E3}
 .wlisten{display:none;font-size:clamp(15px,2.4vw,19px)}
-#wordgame[data-g="dic"] .wlisten{display:inline-block}
+#wordgame[data-g="dic"] .wlisten,#wordgame[data-g="mel"] .wlisten{display:inline-block}
 #wordgame[data-g="bon"] .wslots{display:none}
 #wordgame[data-g="bon"] .whint{font-size:clamp(22px,4.4vw,34px);color:var(--ink)}
 .wtiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
@@ -2065,7 +2065,7 @@ function flashWord(w){                             // sans voix française (ou s
   const h = $('wHint'); h.textContent = w.word; h.classList.add('flash');
   later(() => { if(S.w === w){ h.classList.remove('flash'); h.textContent = DIC_HINT; } }, 2200);
 }
-function sayWord(w){
+function sayWord(w, quiet){                         // quiet : si on ne peut pas parler, on n'affiche pas le mot (lettres mélangées : ce serait la réponse)
   const ss = window.speechSynthesis; let spoke = false;
   if(ss && !muted && window.SpeechSynthesisUtterance){
     try{
@@ -2076,7 +2076,7 @@ function sayWord(w){
       }
     }catch(e){}
   }
-  if(!spoke) flashWord(w);
+  if(!spoke && !quiet) flashWord(w);
 }
 const isWord = () => S.game && S.game.mode === 'word';
 
@@ -2097,12 +2097,12 @@ function nextWord(){
     $('wHint').textContent = DIC_HINT; renderSlots(); sayWord(w);
   } else if(id === 'mel'){
     setTarget('Remets en ordre', '🔤');
-    $('wHint').textContent = 'Touche les lettres dans le bon ordre';
+    $('wHint').textContent = 'Écoute le mot, puis touche les lettres dans le bon ordre';
     let t; let tries = 0;
     do{ t = shuffle(letters); tries++; }while(t.join('') === letters.join('') && new Set(letters).size > 1 && tries < 20);
     w.tiles = t;
     t.forEach((ch, k) => { const b = el('button', 'wt', ch); b.dataset.t = k; b.addEventListener('click', () => melPlace(k)); tiles.appendChild(b); });
-    renderSlots();
+    renderSlots(); sayWord(w, true);                 // le mot est lu pour aider
   } else if(id === 'lac'){
     setTarget('La lettre manquante', '🕳️');
     $('wHint').textContent = 'Quelle lettre manque ?';
@@ -2116,7 +2116,7 @@ function nextWord(){
     $('wHint').textContent = 'Quelle écriture est la bonne ?';
     w.right = word;
     const pre = sp.det ? sp.det + (sp.det.endsWith("'") ? '' : ' ') : '';   // le déterminant reste devant chaque proposition : seul le mot change
-    shuffle([word].concat(shuffle(misspell(sp.base)).slice(0, 2).map(v => pre + v))).forEach(s => {
+    shuffle([word].concat(misspell(sp.base, 2).map(v => pre + v))).forEach(s => {
       const b = el('button', 'choice' + (s.length > 14 ? ' long' : ''), s); b.dataset.w = s; b.addEventListener('click', () => bonPick(b)); tiles.appendChild(b);
     });
   }
@@ -2211,21 +2211,49 @@ function lookalikes(ch){
   return out;
 }
 // Fausses écritures : lettres inversées ou oubliées, consonne doublée, accent changé, sons qu'on confond (c/s, an/en, ou/on…)
-const CONFUSE = [['é','e'],['è','é'],['ê','e'],['à','a'],['â','a'],['ç','c'],['e','é'],['a','à'],['o','ô'],['ô','o'],['î','i'],['ù','u'],['ë','e'],
-  ['c','s'],['s','c'],['ss','s'],['s','ss'],['ou','on'],['on','ou'],['an','en'],['en','an'],['in','un'],['ain','in'],['ai','è'],['ai','é'],['è','ai'],
-  ['é','er'],['er','é'],['ph','f'],['f','ph'],['g','j'],['j','g'],['au','o'],['o','au'],['eau','o'],['qu','k'],['b','d'],['d','b'],['p','q'],
-  ['y','i'],['i','y'],['tt','t'],['t','tt'],['ill','il'],['il','ill'],['oi','oa'],['ein','ain']];
-function misspell(word){
-  const cs = [...word], n = cs.length, out = new Set(), vow = 'aeiouyàâéèêëîïôœùû';
-  const add = s => { if(s && s !== word && [...s].length >= 2) out.add(s); };
-  for(let i = 0; i < n; i++){
-    if(i < n - 1 && cs[i] !== cs[i + 1] && isL(cs[i]) && isL(cs[i + 1])) add(cs.slice(0, i).concat(cs[i + 1], cs[i], cs.slice(i + 2)).join(''));
-    if(n > 3 && isL(cs[i])) add(cs.filter((_, j) => j !== i).join(''));
-    if(isL(cs[i]) && !vow.includes(cs[i])) add(cs.slice(0, i + 1).concat(cs.slice(i)).join(''));
-  }
-  CONFUSE.forEach(([a, b]) => { let i = word.indexOf(a); while(i >= 0){ add(word.slice(0, i) + b + word.slice(i + a.length)); i = word.indexOf(a, i + 1); } });
-  if(!out.size) add(word + cs[n - 1]);
-  return [...out];
+// Fausses écritures du « bon mot » : de VRAIES fautes d'orthographe d'élève, jamais des fautes de frappe. Fabriquées par règles :
+// accents oubliés ou changés (école → ecole), sons écrits autrement (c/s, an/en, é/er, au/eau/o, ph/f…), consonnes doublées ou oubliées (ballon → balon),
+// lettres muettes oubliées ou changées (grand → grant, chat → cha). Pas de dictionnaire : la prononciation n'est pas vérifiée.
+const VOY = 'aeiouyàâéèêëîïôœùû', isVoy = c => !!c && VOY.includes(c), isCons = c => !!c && isL(c) && !VOY.includes(c);
+const NX = (w, i, f, set) => set.includes(w[i + f.length] || '-');        // la lettre qui suit est dans « set »
+const FIN = (w, i, f) => i + f.length === w.length;                      // à la fin du mot
+const FAUTES = [   // [famille, bonne écriture, [fausses écritures], condition(mot, position, bonne écriture)]
+  ['acc', 'é', ['e', 'è']], ['acc', 'è', ['e', 'é']], ['acc', 'ê', ['e', 'è']], ['acc', 'à', ['a']], ['acc', 'â', ['a']], ['acc', 'ô', ['o']], ['acc', 'î', ['i']],
+  ['acc', 'û', ['u']], ['acc', 'ù', ['u']], ['acc', 'ë', ['e']], ['acc', 'ï', ['i']], ['acc', 'ç', ['c', 'ss']],
+  ['son', 'c', ['s'], (w, i, f) => NX(w, i, f, 'eiy')], ['son', 's', ['c'], (w, i, f) => NX(w, i, f, 'ei') && !isVoy(w[i - 1])], ['son', 'c', ['k'], (w, i, f) => NX(w, i, f, 'aou')],
+  ['son', 'qu', ['k']], ['son', 'g', ['j'], (w, i, f) => NX(w, i, f, 'ei')], ['son', 'j', ['g'], (w, i, f) => NX(w, i, f, 'ei')],
+  ['son', 'ph', ['f']], ['son', 'th', ['t']], ['son', 'ien', ['ian']],
+  ['son', 'an', ['en'], (w, i) => isCons(w[i + 2])], ['son', 'en', ['an'], (w, i) => !'ié'.includes(w[i - 1] || '-') && isCons(w[i + 2])],
+  ['son', 'am', ['em'], (w, i, f) => NX(w, i, f, 'bp')], ['son', 'em', ['am'], (w, i, f) => NX(w, i, f, 'bp')], ['son', 'm', ['n'], (w, i, f) => NX(w, i, f, 'bp')],
+  ['son', 'in', ['ain', 'ein'], (w, i) => !'ae'.includes(w[i - 1] || '-') && !isVoy(w[i + 2])], ['son', 'ain', ['ein', 'in']], ['son', 'ein', ['ain']],
+  ['son', 'eau', ['o', 'au']], ['son', 'au', ['o', 'eau'], (w, i) => w[i - 1] !== 'e'], ['son', 'o', ['au', 'eau'], (w, i, f) => FIN(w, i, f) && isCons(w[i - 1])],
+  ['son', 'oi', ['oa']], ['son', 'œu', ['eu']], ['son', 'œ', ['oe']], ['son', 'y', ['i']],
+  ['son', 'ai', ['è', 'é', 'e', 'ei'], (w, i, f) => !'nm'.includes(w[i + 2] || '-')], ['son', 'è', ['ai']], ['son', 'ê', ['ai']],
+  ['son', 'é', ['er', 'ez'], FIN], ['son', 'er', ['é', 'ez'], FIN], ['son', 'ez', ['er', 'é'], FIN], ['son', 'ée', ['é'], FIN],
+  ['son', 'tion', ['sion']], ['son', 's', ['z'], (w, i) => isVoy(w[i - 1]) && isVoy(w[i + 1])],
+  ['dbl', 'll', ['l']], ['dbl', 'mm', ['m']], ['dbl', 'nn', ['n']], ['dbl', 'tt', ['t']], ['dbl', 'pp', ['p']], ['dbl', 'rr', ['r']], ['dbl', 'ff', ['f']],
+  ['mute', 'h', [''], (w, i) => i === 0], ['mute', 'e', [''], (w, i, f) => FIN(w, i, f) && isCons(w[i - 1]) && w.length > 3], ['mute', 'eil', ['eille'], FIN], ['mute', 'nt', ['nd'], FIN], ['mute', 'nd', ['nt'], FIN], ['mute', 'ail', ['aille'], FIN], ['mute', 'x', ['s'], FIN],
+  ['mute', 't', ['', 's'], (w, i, f) => FIN(w, i, f) && isVoy(w[i - 1])],
+  ['pl', 's', [''], (w, i, f) => FIN(w, i, f) && w.length > 3]
+];
+function misspell(word, n = 2){                    // renvoie n fausses écritures de familles différentes (accent, son, consonne double, lettre muette…)
+  const cands = [];
+  const add = (f, s) => { if(s && s !== word && /[aeiouyàâéèêëîïôœùû]/.test(s) && !cands.some(c => c.s === s)) cands.push({f, s}); };
+  FAUTES.forEach(([f, from, tos, ok]) => {
+    for(let i = word.indexOf(from); i >= 0; i = word.indexOf(from, i + 1))
+      if(!ok || ok(word, i, from)) tos.forEach(t => add(f, word.slice(0, i) + t + word.slice(i + from.length)));
+  });
+  for(let i = 1; i < word.length - 1; i++)         // consonne simple entre deux voyelles : doublée par erreur (animal → annimal)
+    if('lmnprtfbdg'.includes(word[i]) && isVoy(word[i - 1]) && (isVoy(word[i + 1]) || word.slice(i + 1) === 'le' || word.slice(i + 1) === 're')) add('dbl', word.slice(0, i + 1) + word.slice(i));   // et table → tabble
+  if(cands.length < n && !/[sxz]$/.test(word)) add('pl', word + 's');    // « s » du pluriel ajouté à tort, seulement si on manque de fautes
+  if(cands.length < n && !word.endsWith('e')) add('gen', word + 'e');       // « e » muet ajouté à la fin (fleur → fleure)
+  if(cands.length < n) for(let i = 0; i < word.length - 1; i++)          // dernier recours : une consonne oubliée dans un groupe (arbre → abre), sauf ch, ph, th, qu…
+    if(isCons(word[i]) && isCons(word[i + 1]) && word[i] !== word[i + 1] && !['ch', 'ph', 'th', 'gn', 'qu', 'sh'].includes(word[i] + word[i + 1])) add('gen', word.slice(0, i) + word.slice(i + 1));
+  const byFam = {}; shuffle(cands).forEach(c => (byFam[c.f] = byFam[c.f] || []).push(c.s));
+  const picked = []; shuffle(Object.keys(byFam)).forEach(f => { if(picked.length < n) picked.push(byFam[f].shift()); });   // une faute de chaque famille d'abord
+  shuffle(Object.values(byFam).flat()).forEach(s => { if(picked.length < n) picked.push(s); });
+  if(!picked.length) picked.push(word + word[word.length - 1]);          // mot sans faute classique (très rare) : dernière lettre doublée
+  return picked;
 }
 (function buildKeys(){                             // clavier de la dictée : AZERTY + lettres accentuées
   const box = $('wKeys');
@@ -2244,7 +2272,7 @@ function misspell(word){
     if(b.dataset.k === '⌫') wBack(); else wPress(b.dataset.k);
   });
 })();
-$('wListen').addEventListener('click', () => { if(S.running && !S.locked && isWord() && S.w) sayWord(S.w); });
+$('wListen').addEventListener('click', () => { if(S.running && !S.locked && isWord() && S.w) sayWord(S.w, S.game.id !== 'dic'); });
 document.addEventListener('keydown', e => {
   if(!$('game').classList.contains('active') || !isWord() || !S.running || S.locked || e.ctrlKey || e.metaKey || e.altKey) return;
   const id = S.game.id;
