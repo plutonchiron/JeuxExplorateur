@@ -410,7 +410,13 @@ function xlights(a, c, b, n, off){
   }
   return s;
 }
-const XMAS_HTML = '<div class="stars"></div><div class="snow s1"></div><div class="snow s2"></div><div class="snow s3"></div>'
+// Peu de flocons, mais gros : 15 flocons à six branches de tailles différentes (les plus gros tombent plus vite et sont plus visibles),
+// chacun avec sa position, sa durée, son balancement et son retard ; seulement des transformations CSS (légères pour l'affichage).
+const XFLAKES = '<div class="flakes">' + Array.from({length: 15}, (_, i) => {
+  const s = 30 + (i * 13) % 36, k = (s - 30) / 36, t = 18 - k * 7;
+  return '<i style="--x:' + ((i * 61.8 + 7) % 96).toFixed(1) + 'vw;--s:' + s + 'px;--t:' + t.toFixed(1) + 's;--d:-' + ((i * 1.7) % t).toFixed(1) + 's;--w:' + (18 + (i * 11) % 36) + 'px;--o:' + (.55 + k * .4).toFixed(2) + '"></i>';
+}).join('') + '</div>';
+const XMAS_HTML = '<div class="stars"></div>' + XFLAKES
   + '<div class="lights">' + Array.from({length: 26}, (_, i) => '<i style="--c:' + XLIGHTS[i % 4] + ';--d:' + ((i * .37) % 1.8).toFixed(2) + 's"></i>').join('') + '</div>'
   // Bonhomme de neige (à gauche) et sa piste de bowling : de temps en temps il enlève sa tête et la fait rouler sur les quilles de Noël (classe « play », voir bowl())
   + '<svg class="xbowl" viewBox="0 0 640 440" preserveAspectRatio="xMinYMax meet"><ellipse cx="320" cy="433" rx="330" ry="14" fill="#EAF3FF"/>'
