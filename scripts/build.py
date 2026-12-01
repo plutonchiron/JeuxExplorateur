@@ -28,6 +28,9 @@ def js_obj(o):
     o=re.sub(r'([{,]\s*)([A-Za-z_]\w*)\s*:', r'\1"\2":', o)
     return json.loads(o)
 pages = js_obj('[' + pg + ']')
+def gram_for(p):   # on n'embarque que le jeu de la page (même sortie que gramFor de build.js)
+    g = json.loads(raw(p['gram']))
+    return json.dumps({'tips': g['tips'], 'natc': g['natc'], p['page']: g[p['page']]}, ensure_ascii=False, separators=(',', ':'))
 fill = lambda t, v: re.sub(r'\{\{(\w+)\}\}', lambda m: str(v.get(m.group(1), 'undefined')), t)
 def keep(t, tag, on):
     return re.sub(r'[ \t]*<!--%s-->\n([\s\S]*?)[ \t]*<!--/%s-->\n' % (tag, tag), lambda m: m.group(1) if on else '', t)
@@ -69,7 +72,7 @@ for p in pages:
     o = rep(o, '<!--SCREENS-->', screens); o = rep(o, '/*CSS*/', css); o = rep(o, '/*JS*/', js)
     o = rep(o, '/*PATHS*/', raw(p['paths']) if mp else '')
     o = rep(o, '/*DATA*/', raw(p['data']) if mp else '{}')
-    o = rep(o, '/*GRAM*/', raw(p['gram']) if p.get('gram') else '{}')
+    o = rep(o, '/*GRAM*/', gram_for(p) if p.get('gram') else '{}')
     o = rep(o, '/*CAPS*/', raw(p['caps']) if qcm else '{}')
     o = rep(o, '/*MEDIA*/', raw(p['media']) if mp and p.get('media') else '{}')
     o = rep(o, '/*INFO*/', raw(p['info']) if geo and p.get('info') else '{}')

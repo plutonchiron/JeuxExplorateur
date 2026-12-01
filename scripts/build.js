@@ -54,12 +54,20 @@ const PAGES = [
     tagline: 'Trouve un maximum de mots bien écrits en 1 minute !', how: 'Une seule écriture est juste : touche-la.'},
   {file: 'mot-juste.html', page: 'mju', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🧩', name: 'Le mot juste',
     tagline: 'Complète un maximum de phrases en 1 minute !', how: 'Une phrase a un trou : touche le mot qui va dedans.'},
-  {file: 'pluriel.html', page: 'plu', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🔢', name: 'Un ou plusieurs ?',
-    tagline: 'Écris bien un maximum de mots en 1 minute !', how: 'Un seul ou plusieurs ? Touche le mot bien écrit.'},
-  {file: 'nature.html', page: 'nat', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🏷️', name: 'Nom, verbe ou adjectif ?',
-    tagline: 'Trouve la nature d’un maximum de mots en 1 minute !', how: 'Un mot est en couleur : est-ce un nom, un verbe ou un adjectif ?'},
+  {file: 'pluriel.html', page: 'plu', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🔢', name: 'Les accords',
+    tagline: 'Écris bien un maximum de mots en 1 minute !', how: 'Touche le mot bien écrit : pluriel, féminin, accord.'},
+  {file: 'nature.html', page: 'nat', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🏷️', name: 'La nature des mots',
+    tagline: 'Trouve la nature d’un maximum de mots en 1 minute !', how: 'Un mot est en couleur : de quelle nature est-il ?'},
   {file: 'phrase.html', page: 'phr', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🔀', name: 'La phrase en ordre',
     tagline: 'Remets en ordre un maximum de phrases en 1 minute !', how: 'Touche les mots dans le bon ordre pour refaire la phrase.'},
+  {file: 'bon-temps.html', page: 'tps', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🔄', name: 'Le bon temps',
+    tagline: 'Passé, présent ou futur ? Réponds à un maximum de phrases en 1 minute !', how: 'Lis la phrase et touche le verbe écrit au bon temps.'},
+  {file: 'conjugaison.html', page: 'cnj', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '✍️', name: 'Conjugue-moi',
+    tagline: 'Conjugue un maximum de verbes en 1 minute !', how: 'Touche le verbe bien conjugué.'},
+  {file: 'sujet-verbe.html', page: 'suj', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🔍', name: 'Sujet, verbe et compagnie',
+    tagline: 'Trouve un maximum de mots dans les phrases en 1 minute !', how: 'Lis la question puis touche le bon mot de la phrase.'},
+  {file: 'mots-malins.html', page: 'lex', mode: 'gram', gram: 'data/grammaire.json', parent: 'grammaire.html', parentLabel: '← Grammaire', emoji: '🧱', name: 'Les mots malins',
+    tagline: 'Contraires, familles, sens des mots : réponds vite !', how: 'Lis la question et touche la bonne réponse.'},
   {file: 'additions.html', page: 'add', mode: 'math', emoji: '➕', name: 'Additions', tagline: 'Fais un maximum d’additions en 1 minute !', how: MATH_HOW},
   {file: 'soustractions.html', page: 'sub', mode: 'math', emoji: '➖', name: 'Soustractions', tagline: 'Fais un maximum de soustractions en 1 minute !', how: MATH_HOW},
   {file: 'multiplications.html', page: 'mul', mode: 'math', emoji: '✖️', name: 'Multiplications', tagline: 'Fais un maximum de multiplications en 1 minute !', how: MATH_HOW}
@@ -83,6 +91,8 @@ const rawFile = p => fs.readFileSync(path.join(root, p), 'utf8');
 fs.rmSync(path.join(root, 'dist'), {recursive: true, force: true});
 fs.mkdirSync(path.join(root, 'dist'), {recursive: true});
 
+// Données de grammaire : on n'embarque que le jeu de la page (astuces et choix de nature compris)
+const gramFor = p => { const g = JSON.parse(rawFile(p.gram)); return JSON.stringify({tips: g.tips, natc: g.natc, [p.page]: g[p.page]}); };
 const built = {};
 for (const p of PAGES) {
   const home = p.page === 'home', geoh = p.page === 'geoh', calc = p.page === 'calc', anah = p.page === 'anah', orth = p.page === 'orth', gramh = p.page === 'gram', mots = p.page === 'mots', word = p.mode === 'word' || p.mode === 'gram', geo = p.mode === 'geo', qcm = p.mode === 'qcm', map = geo || qcm;
@@ -102,7 +112,7 @@ for (const p of PAGES) {
     .replace('/*JS*/', () => js)
     .replace('/*PATHS*/', () => map ? rawFile(p.paths) : '')
     .replace('/*DATA*/', () => map ? rawFile(p.data) : '{}')
-    .replace('/*GRAM*/', () => p.gram ? rawFile(p.gram) : '{}')
+    .replace('/*GRAM*/', () => p.gram ? gramFor(p) : '{}')
     .replace('/*CAPS*/', () => qcm ? rawFile(p.caps) : '{}')
     .replace('/*MEDIA*/', () => map && p.media ? rawFile(p.media) : '{}')
     .replace('/*INFO*/', () => geo && p.info ? rawFile(p.info) : '{}')

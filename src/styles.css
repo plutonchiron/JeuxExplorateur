@@ -496,6 +496,16 @@ html:is([data-theme="halloween"],[data-theme="noel"]) .wchip{background:var(--c2
 html:is([data-theme="halloween"],[data-theme="noel"]) .wblank{background:var(--gbg2);color:var(--ink)}
 html:is([data-theme="halloween"],[data-theme="noel"]) .wtarget{color:#2b1a00}
 html:is([data-theme="halloween"],[data-theme="noel"]) .wtip{background:var(--gbg2);color:#FFD97D}
+#wordgame[data-g="suj"] .wsent{font-size:clamp(20px,4.4vw,32px);gap:8px 6px;align-items:center}
+.wtk{font:inherit;font-weight:800;color:var(--ink);background:#fff;border-radius:12px;padding:0 10px;box-shadow:0 4px 0 #d6def5;transition:transform .06s,box-shadow .06s}
+.wtk:active{transform:translateY(3px);box-shadow:0 1px 0 #d6def5}
+.wtk.ok{background:#16c55a;color:#fff;box-shadow:0 4px 0 #0b6b30}
+.wtk.ko{background:#ff5a5f;color:#fff;box-shadow:0 4px 0 #a30f16}
+#wordgame[data-g="lex"] .wt,#wordgame[data-g="cnj"] .wt,#wordgame[data-g="tps"] .wt{height:auto;min-height:clamp(46px,9vh,70px);padding:6px 14px;font-size:clamp(18px,3.8vh,28px);line-height:1.2}
+#wordgame[data-g="lex"] .wt{max-width:100%}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wtk{background:var(--c1);color:var(--ink)}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wtk.ok{background:#16c55a;color:#fff}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wtk.ko{background:#ff5a5f;color:#fff}
 #mots{overflow-y:auto}
 .wm{text-align:left}
 .wmtabs{margin:0 0 4px}
@@ -542,3 +552,11 @@ html:is([data-theme="halloween"],[data-theme="noel"]) .wmword{background:var(--c
   .assist{font-size:15px;padding:9px 12px;margin-top:10px}
   .assisthelp{display:none}
 }
+@media(max-width:600px),(max-height:560px){
+  #gram .bigcards{grid-template-columns:1fr 1fr;gap:7px}
+  #gram .bigcard{grid-template-columns:1fr;justify-items:center;text-align:center;padding:6px 6px 5px;border-radius:20px;border-bottom-width:5px;min-width:0}
+  #gram .bigcard .emo{grid-row:auto;font-size:30px;width:auto;line-height:1.1}
+  #gram .bigcard .zn{font-size:15px;line-height:1.15}
+  #gram .bigcard .sub{display:none}
+}
+
