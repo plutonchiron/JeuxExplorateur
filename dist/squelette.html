@@ -504,6 +504,8 @@ html:is([data-theme="halloween"],[data-theme="noel"]) .wblank{background:var(--g
 html:is([data-theme="halloween"],[data-theme="noel"]) .wtarget{color:#2b1a00}
 html:is([data-theme="halloween"],[data-theme="noel"]) .wtip{background:var(--gbg2);color:#FFD97D}
 #mots{overflow-y:auto}
+.endwrap.freeend{grid-template-columns:minmax(0,520px);justify-content:center}
+.endwrap.freeend .boardcard{display:none}
 .wm{text-align:left}
 .wmtabs{margin:0 0 4px}
 .wmadd{display:flex;gap:10px;align-items:stretch;margin-top:12px}
@@ -579,7 +581,7 @@ html:is([data-theme="halloween"],[data-theme="noel"]) .wmword{background:var(--c
       <div class="target" id="target"><small id="tLabel">Trouve</small><div class="trow"><img id="tFlag" alt="" hidden><span id="tIcon" aria-hidden="true" hidden></span><b id="tName">…</b></div></div>
       <div class="stats">
         <div class="pill" id="scorePill">⭐ <span id="score">0</span></div>
-        <div class="pill" id="timePill">⏱ <span id="time">60</span></div>
+        <div class="pill" id="timePill"><span id="timeIcon">⏱</span> <span id="time">60</span></div>
       </div>
     </div>
     <div class="bar" id="bar"><i id="barFill"></i></div>
@@ -825,7 +827,10 @@ const GAMES = {
     levels:[{k:'tous', n:'Tout le squelette', e:'💀', c:'#E8D7B4', reg:['A','B','C']}]},
   dic: {id:'dic', mode:'word', name:'La dictée', short:'Dictée', emoji:'🔊',
     one:'mot écrit', many:'mots écrits', b1:'mot', bn:'mots',
-    levels:[{k:'mots', n:'Mes mots', e:'📝', c:'#8FD3FF'}]},
+    levels:[
+      {k:'mots',  n:'En 1 minute', e:'📝', c:'#8FD3FF'},
+      {k:'libre', n:'Sans limite de temps', e:'🎯', c:'#FFD97D', free:true}   // pas de chrono : on s'arrête quand tous les mots sont écrits sans faute
+    ]},
   mel: {id:'mel', mode:'word', name:'Lettres mélangées', short:'Lettres mélangées', emoji:'🔤',
     one:'mot remis en ordre', many:'mots remis en ordre', b1:'mot', bn:'mots',
     levels:[{k:'mots', n:'Mes mots', e:'📝', c:'#B8A9F2'}]},
@@ -1332,7 +1337,7 @@ function buildMenus(){
       const b = el('button', 'zone' + (z.k === G.def ? ' world' : ''));
       b.style.setProperty('--zc', z.c);
       const best = bestOf(G.id, z.k);
-      b.append(el('div', 'emo', z.e), el('div', 'zn', z.n), el('div', 'rec', best ? '🏅 Record : ' + fmt(best) : 'Pas encore joué'));
+      b.append(el('div', 'emo', z.e), el('div', 'zn', z.n), el('div', 'rec', z.free ? 'Tous les mots, sans chrono' : best ? '🏅 Record : ' + fmt(best) : 'Pas encore joué'));
       b.addEventListener('click', () => {
         audio();
         if(G.mode === 'word' && !curWords().length){ goTo('mots.html#vide'); return; }   // pas encore de mots : on va les saisir
@@ -1456,7 +1461,7 @@ function startGame(gid, lk){
   const geo = S.game.mode === 'geo', qcm = S.game.mode === 'qcm';
   $('game').dataset.mode = S.game.mode;
   show('game');
-  setScore(); setTime(TIME);
+  setScore(); setTime(TIME); $('timeIcon').textContent = '⏱'; $('timePill').title = '';
   if(qcm){
     unmark(); $('qFlag').hidden = true; $('qChoices').textContent = '';
     zoneView = fitView(S.level.zone); view = {...zoneView}; applyView();
@@ -1472,6 +1477,8 @@ function startGame(gid, lk){
   } else if(S.game.mode === 'word' || S.game.mode === 'gram'){
     S.pool = S.game.mode === 'word' ? curWords().slice() : gramPool(S.game, S.level); S.queue = []; S.cur = null; S.w = null;
     if(!S.pool.length){ goTo('mots.html#vide'); return; }
+    S.todo = S.level.free ? shuffle(S.pool) : [];        // niveau sans limite : les mots qu'il reste à réussir
+    if(S.level.free) setFreeProgress();
     $('wordgame').dataset.g = S.game.id; $('wordgame').dataset.f = S.game.mode; $('wSent').textContent = ''; $('wTip').textContent = ''; $('wTiles').textContent = ''; $('wSlots').textContent = ''; $('wHint').textContent = ''; $('wcard').className = 'wcard';
     setTarget('Prépare-toi !', S.game.emoji + ' ' + S.game.name);
   } else {
@@ -1483,7 +1490,7 @@ function startGame(gid, lk){
   countdown(() => {
     S.running = true; S.t0 = performance.now();
     if(qcm) nextCapital(); else if(geo) nextTarget(); else if(S.game.mode === 'word') nextWord(); else if(S.game.mode === 'gram') nextGram(); else nextQuestion();
-    S.timerId = setInterval(tick, 100);
+    if(!S.level.free) S.timerId = setInterval(tick, 100);   // le niveau sans limite n'a pas de chrono
   });
 }
 
@@ -1927,10 +1934,13 @@ function sayWord(w){
 const isWord = () => S.game && S.game.mode === 'word';
 
 function nextWord(){
-  if(!S.queue.length) S.queue = shuffle(S.pool.flatMap(w => Array(1 + Math.min(2, missOf(w))).fill(w)));
-  let i = S.queue.length - 1;
-  if(S.queue[i] === S.cur){ const j = S.queue.findIndex(w => w !== S.cur); if(j >= 0) i = j; }   // jamais deux fois de suite le même mot
-  S.cur = S.queue.splice(i, 1)[0];
+  if(S.level.free) S.cur = S.todo[0];                 // sans limite : toujours le premier mot qu'il reste à réussir
+  else {
+    if(!S.queue.length) S.queue = shuffle(S.pool.flatMap(w => Array(1 + Math.min(2, missOf(w))).fill(w)));
+    let i = S.queue.length - 1;
+    if(S.queue[i] === S.cur){ const j = S.queue.findIndex(w => w !== S.cur); if(j >= 0) i = j; }   // jamais deux fois de suite le même mot
+    S.cur = S.queue.splice(i, 1)[0];
+  }
   const id = S.game.id, word = S.cur, chars = [...word], letters = chars.filter(isL);
   const w = S.w = {word, chars, letters, typed:[], hole:-1, fill:'', placed:[], tiles:[], right:''};
   $('wcard').className = 'wcard'; $('wordgame').dataset.g = id; $('wordgame').dataset.f = 'word'; $('wSent').textContent = ''; $('wTip').textContent = '';
@@ -1981,11 +1991,23 @@ function wResult(ok){
   missAdd(w.word, ok ? -1 : 1);
   if(ok){
     S.score++; setScore(); bumpScore(); sfx.ok(); card.className = 'wcard ok'; popAtEl(card, '+1', $('wordgame'));
-    setTarget('Bravo !', w.word, 'ok'); later(nextWord, 700);
+    setTarget('Bravo !', w.word, 'ok');
+    if(S.level.free){ S.todo = S.todo.filter(x => x !== w.word); setFreeProgress(); if(!S.todo.length){ later(endFree, 900); return; } }   // tous les mots sont réussis : fin
+    later(nextWord, 700);
   } else {
     S.wrong++; sfx.ko(); card.className = 'wcard ko'; renderSlots(true);
+    if(S.level.free){ S.todo = S.todo.filter(x => x !== w.word); S.todo.splice(Math.min(2, S.todo.length), 0, w.word); }   // le mot raté reviendra dans quelques mots
     setTarget('Presque ! C’est', w.word, 'ko'); later(nextWord, 2000);
   }
+}
+function setFreeProgress(){                         // niveau sans limite : à la place du chrono, les mots qu'il reste à écrire
+  $('timeIcon').textContent = '📝'; $('time').textContent = S.todo.length; $('timePill').title = 'Mots qu’il reste à écrire';
+  $('barFill').style.width = (S.pool.length - S.todo.length) / S.pool.length * 100 + '%'; $('bar').className = 'bar'; $('timePill').classList.remove('danger');
+}
+function endFree(){
+  S.running = false; S.locked = true; stopSpeech(); sfx.end();
+  setTarget('🎉 Bravo !', 'Tous les mots sont écrits');
+  later(showEnd, 900);
 }
 function wPress(ch){                               // dictée : une lettre tapée
   if(!S.running || S.locked || !isWord() || S.game.id !== 'dic') return;
@@ -2233,7 +2255,19 @@ function msgFor(n){
 }
 function showEnd(){
   const G = S.game, L = S.level, prev = bestOf(G.id, L.k);
-  $('endwrap').classList.remove('boardonly');
+  $('endwrap').classList.remove('boardonly', 'freeend');
+  if(L.free){                                          // niveau sans limite : bilan, ni score ni classement
+    const sec = Math.round((performance.now() - S.t0) / 1000), n = S.pool.length;
+    $('endwrap').classList.add('freeend');
+    $('endTitle').textContent = '🎉 Tous les mots !';
+    $('endScore').textContent = n;
+    $('endUnit').textContent = (n > 1 ? 'mots écrits sans faute' : 'mot écrit sans faute') + ' · ' + L.e + ' ' + L.n;
+    $('endErr').textContent = (S.wrong === 0 ? 'Aucune erreur 👏' : S.wrong === 1 ? '1 erreur en chemin' : S.wrong + ' erreurs en chemin') + ' · ⏱ ' + (sec >= 60 ? Math.floor(sec / 60) + ' min ' + (sec % 60) + ' s' : sec + ' s');
+    $('endMsg').textContent = S.wrong === 0 ? 'Parfait ! Tous les mots du premier coup !' : 'Bravo, tu connais maintenant tous tes mots !';
+    $('endRecord').hidden = true; $('savedMsg').textContent = ''; $('btnMenu').textContent = '📋 Menu';
+    S.saved = true; S.entry = null;
+    show('end'); return;
+  }
   $('endTitle').textContent = '⏰ Temps écoulé !';
   $('endScore').textContent = fmt(S.score);
   $('endUnit').textContent = (S.score > 1 ? G.many : G.one) + ' · ' + (G.mode !== 'math' ? L.e + ' ' + L.n : G.emoji + ' ' + L.n);
@@ -2327,7 +2361,8 @@ function renderBoard(gid, lk, hl){
   gt.hidden = !tops.length;
   // Onglets de niveau : seulement sur la page d'un jeu (Total + un onglet par niveau)
   const tabs = $('tabs'); tabs.textContent = '';
-  if(GAMES[PAGE] && G.levels.length > 1) [{k:'total', e:'🏅', n:'Total'}].concat(G.levels).forEach(l => {
+  const lvls = G.levels ? G.levels.filter(l => !l.free) : [];   // le niveau sans limite n'a pas de score
+  if(GAMES[PAGE] && lvls.length > 1) [{k:'total', e:'🏅', n:'Total'}].concat(lvls).forEach(l => {
     const b = el('button', 'tab' + (l.k === lk ? ' on' : ''), l.e + ' ' + l.n);
     b.addEventListener('click', () => renderBoard(gid, l.k, S.entry));
     tabs.appendChild(b);
@@ -2350,7 +2385,7 @@ function renderBoard(gid, lk, hl){
 }
 function showBoardOnly(from, gid){
   S.entry = null; S.from = from;
-  $('endwrap').classList.add('boardonly');
+  $('endwrap').classList.remove('freeend'); $('endwrap').classList.add('boardonly');
   renderBoard(gid, 'total', null);
   show('end');
 }

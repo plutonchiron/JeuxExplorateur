@@ -490,6 +490,8 @@ html:is([data-theme="halloween"],[data-theme="noel"]) .wblank{background:var(--g
 html:is([data-theme="halloween"],[data-theme="noel"]) .wtarget{color:#2b1a00}
 html:is([data-theme="halloween"],[data-theme="noel"]) .wtip{background:var(--gbg2);color:#FFD97D}
 #mots{overflow-y:auto}
+.endwrap.freeend{grid-template-columns:minmax(0,520px);justify-content:center}
+.endwrap.freeend .boardcard{display:none}
 .wm{text-align:left}
 .wmtabs{margin:0 0 4px}
 .wmadd{display:flex;gap:10px;align-items:stretch;margin-top:12px}
