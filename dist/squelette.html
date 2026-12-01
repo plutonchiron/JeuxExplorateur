@@ -519,6 +519,9 @@ html:is([data-theme="halloween"],[data-theme="noel"]) .wtip{background:var(--gbg
 .wmmsg{min-height:22px;margin:8px 2px 0;font-weight:700;color:var(--ink-soft);font-size:14px}
 .wmlist{display:flex;flex-wrap:wrap;gap:8px;max-height:34vh;overflow:auto;padding:4px 2px}
 .wmword{display:inline-flex;align-items:center;gap:6px;background:#F3F6FF;border-radius:99px;padding:5px 6px 5px 14px;font-weight:800;font-size:17px}
+.wmdet{color:var(--ink-soft);font-weight:700}
+.wslot.pre{color:var(--ink-soft);border-bottom-color:#B7C0D8;background:#EEF1F8}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wslot.pre{background:var(--c2);border-bottom-color:var(--c5)}
 .wmword button{width:26px;height:26px;border-radius:50%;background:#FFE3E3;color:#c0262d;font-weight:900;line-height:1}
 .wmfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-weight:800;color:var(--ink-soft)}
 .wmfoot .linkbtn{margin:0}
@@ -1919,15 +1922,27 @@ function wMine(){
 }
 function wSave(m){ const a = store.get(WKEY, {}); a['p:' + player] = m; store.set(WKEY, a); }
 const curWords = () => { const m = wMine(); return m.lists[m.cur].w; };
-function parseWords(text){                         // « chat, maison\nécole » → ['chat','maison','école']
-  const out = [], seen = new Set(); let skipped = 0;
-  text.split(/[\s,;]+/).forEach(raw => {
-    if(!raw) return;
-    const w = raw.normalize('NFC').toLocaleLowerCase('fr').replace(/’/g, "'").replace(/[^\p{L}'-]/gu, '').replace(/^['-]+|['-]+$/g, '');
-    if(w.length > 24 || (w.match(/\p{L}/gu) || []).length < 2){ skipped++; return; }
-    if(!seen.has(w)){ seen.add(w); out.push(w); }
+// Déterminants : rattachés au mot qui suit (« le chat », « l'ami »). Dans les jeux ils sont lus et déjà écrits (grisés), jamais à saisir.
+const DETS = 'le la les un une des du mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs ce cet cette ces'.split(' ');
+function splitDet(s){                              // « le chat » → {det:'le', base:'chat'} ; « l'ami » → {det:"l'", base:'ami'}
+  let m = s.match(/^l'(\p{L}.*)$/u); if(m) return {det: "l'", base: m[1]};
+  m = s.match(/^(\S+) (\S.*)$/u); if(m && DETS.includes(m[1])) return {det: m[1], base: m[2]};
+  return {det: '', base: s};
+}
+function parseWords(text){                         // « chat, le maison\nécole » → ['chat','le maison','école']
+  const out = [], seen = new Set(); let skipped = 0, merged = 0;
+  const clean = raw => raw.normalize('NFC').toLocaleLowerCase('fr').replace(/’/g, "'").replace(/[^\p{L}'-]/gu, '').replace(/^['-]+|['-]+$/g, '');
+  text.split(/[,;\n\r]+/).forEach(seg => {         // la virgule et le retour à la ligne séparent toujours deux mots ; l'espace aussi, sauf après un déterminant
+    const toks = seg.split(/\s+/).filter(Boolean).map(clean);
+    for(let i = 0; i < toks.length; i++){
+      let w = toks[i];
+      if(DETS.includes(w) && toks[i + 1] && !DETS.includes(toks[i + 1])){ w += ' ' + toks[i + 1]; i++; merged++; }
+      const b = splitDet(w).base;
+      if(b.length > 24 || (b.match(/\p{L}/gu) || []).length < 2){ skipped++; continue; }
+      if(!seen.has(w)){ seen.add(w); out.push(w); }
+    }
   });
-  return {words: out, skipped};
+  return {words: out, skipped, merged};
 }
 // Mots ratés : ils reviennent plus souvent (jusqu'à 3 fois dans un tour) ; chaque réussite en retire un cran.
 const missMine = () => store.get(MKEY, {})['p:' + player] || {};
@@ -1963,8 +1978,8 @@ function nextWord(){
     if(S.queue[i] === S.cur){ const j = S.queue.findIndex(w => w !== S.cur); if(j >= 0) i = j; }   // jamais deux fois de suite le même mot
     S.cur = S.queue.splice(i, 1)[0];
   }
-  const id = S.game.id, word = S.cur, chars = [...word], letters = chars.filter(isL);
-  const w = S.w = {word, chars, letters, typed:[], hole:-1, fill:'', placed:[], tiles:[], right:''};
+  const id = S.game.id, word = S.cur, sp = splitDet(word), chars = [...sp.base], letters = chars.filter(isL);   // le déterminant (« le », « l' »…) est lu et affiché mais pas à saisir
+  const w = S.w = {word, det: sp.det, chars, letters, typed:[], hole:-1, fill:'', placed:[], tiles:[], right:''};
   $('wcard').className = 'wcard'; $('wordgame').dataset.g = id; $('wordgame').dataset.f = 'word'; $('wSent').textContent = ''; $('wTip').textContent = '';
   const tiles = $('wTiles'); tiles.textContent = '';
   if(id === 'dic'){
@@ -1990,14 +2005,17 @@ function nextWord(){
     setTarget('Le bon mot', '✅');
     $('wHint').textContent = 'Quelle écriture est la bonne ?';
     w.right = word;
-    shuffle([word].concat(shuffle(misspell(word)).slice(0, 2))).forEach(s => {
+    const pre = sp.det ? sp.det + (sp.det.endsWith("'") ? '' : ' ') : '';   // le déterminant reste devant chaque proposition : seul le mot change
+    shuffle([word].concat(shuffle(misspell(sp.base)).slice(0, 2).map(v => pre + v))).forEach(s => {
       const b = el('button', 'choice' + (s.length > 14 ? ' long' : ''), s); b.dataset.w = s; b.addEventListener('click', () => bonPick(b)); tiles.appendChild(b);
     });
   }
   S.locked = false;
 }
 function renderSlots(reveal){                      // reveal : on montre le bon mot (après une erreur)
-  const w = S.w, id = S.game.id, box = $('wSlots'); box.textContent = ''; box.style.setProperty('--n', w.chars.length);
+  const w = S.w, id = S.game.id, box = $('wSlots'); box.textContent = ''; box.style.setProperty('--n', w.chars.length + [...w.det].length + 1);
+  [...w.det].forEach(c => box.appendChild(el('span', isL(c) ? 'wslot full pre' : 'wslot fixed', c)));   // déterminant : déjà écrit, grisé
+  if(w.det && !w.det.endsWith("'")) box.appendChild(el('span', 'wslot fixed', ''));
   let k = 0;
   w.chars.forEach(c => {
     if(!isL(c)){ box.appendChild(el('span', 'wslot fixed', c)); return; }
@@ -2223,7 +2241,8 @@ function initWords(){
     if(m.lists.length < 8){ const b = el('button', 'tab', '➕ Nouvelle liste'); b.addEventListener('click', newList); tabs.appendChild(b); }
     const words = m.lists[m.cur].w, box = $('wmList'); box.textContent = '';
     words.forEach((w, i) => {
-      const chip = el('span', 'wmword', w), x = el('button', null, '✕');
+      const sp = splitDet(w), chip = el('span', 'wmword'), x = el('button', null, '✕');
+      if(sp.det) chip.append(el('span', 'wmdet', sp.det + (sp.det.endsWith("'") ? '' : ' ')), sp.base); else chip.append(w);
       x.setAttribute('aria-label', 'Retirer ' + w);
       x.addEventListener('click', () => { const y = wMine(); y.lists[y.cur].w.splice(i, 1); wSave(y); msg.textContent = ''; render(); });
       chip.appendChild(x); box.appendChild(chip);
@@ -2232,12 +2251,12 @@ function initWords(){
     $('wmDel').textContent = m.lists.length > 1 ? '🗑️ Supprimer cette liste' : '🗑️ Vider la liste';
   }
   function add(){
-    const {words, skipped} = parseWords(inp.value);
+    const {words, skipped, merged} = parseWords(inp.value);
     if(!words.length){ msg.textContent = inp.value.trim() ? 'Je ne peux pas lire ça : écris des mots avec des lettres.' : 'Écris d’abord un mot !'; inp.focus(); return; }
     const m = wMine(), l = m.lists[m.cur]; let n = 0;
     words.forEach(w => { if(!l.w.includes(w) && l.w.length < 200){ l.w.push(w); n++; } });
     wSave(m); inp.value = ''; audio(); if(n) sfx.ok();
-    msg.textContent = n ? '✅ ' + n + (n > 1 ? ' mots ajoutés' : ' mot ajouté') + (skipped ? ' (' + skipped + ' ignoré' + (skipped > 1 ? 's' : '') + ')' : '') : 'Ces mots sont déjà dans la liste.';
+    msg.textContent = n ? '✅ ' + n + (n > 1 ? ' mots ajoutés' : ' mot ajouté') + (skipped ? ' (' + skipped + ' ignoré' + (skipped > 1 ? 's' : '') + ')' : '') + (merged ? ' · le déterminant sera déjà écrit dans les jeux' : '') : 'Ces mots sont déjà dans la liste.';
     render(); inp.focus();
   }
   function newList(){

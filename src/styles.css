@@ -505,6 +505,9 @@ html:is([data-theme="halloween"],[data-theme="noel"]) .wtip{background:var(--gbg
 .wmmsg{min-height:22px;margin:8px 2px 0;font-weight:700;color:var(--ink-soft);font-size:14px}
 .wmlist{display:flex;flex-wrap:wrap;gap:8px;max-height:34vh;overflow:auto;padding:4px 2px}
 .wmword{display:inline-flex;align-items:center;gap:6px;background:#F3F6FF;border-radius:99px;padding:5px 6px 5px 14px;font-weight:800;font-size:17px}
+.wmdet{color:var(--ink-soft);font-weight:700}
+.wslot.pre{color:var(--ink-soft);border-bottom-color:#B7C0D8;background:#EEF1F8}
+html:is([data-theme="halloween"],[data-theme="noel"]) .wslot.pre{background:var(--c2);border-bottom-color:var(--c5)}
 .wmword button{width:26px;height:26px;border-radius:50%;background:#FFE3E3;color:#c0262d;font-weight:900;line-height:1}
 .wmfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-weight:800;color:var(--ink-soft)}
 .wmfoot .linkbtn{margin:0}
