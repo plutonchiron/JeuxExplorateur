@@ -504,8 +504,6 @@ html:is([data-theme="halloween"],[data-theme="noel"]) .wblank{background:var(--g
 html:is([data-theme="halloween"],[data-theme="noel"]) .wtarget{color:#2b1a00}
 html:is([data-theme="halloween"],[data-theme="noel"]) .wtip{background:var(--gbg2);color:#FFD97D}
 #mots{overflow-y:auto}
-.endwrap.freeend{grid-template-columns:minmax(0,520px);justify-content:center}
-.endwrap.freeend .boardcard{display:none}
 .wm{text-align:left}
 .wmtabs{margin:0 0 4px}
 .wmadd{display:flex;gap:10px;align-items:stretch;margin-top:12px}
@@ -597,7 +595,7 @@ html:is([data-theme="halloween"],[data-theme="noel"]) .wmword{background:var(--c
         </div>
       </div>
       <div class="card boardcard">
-        <h2>🏆 Meilleurs scores</h2>
+        <h2 id="boardTitle">🏆 Meilleurs scores</h2>
         <div class="tabs" id="gtabs"></div>
         <div class="tabs sub" id="tabs"></div>
         <div class="podium" id="podium"></div>
@@ -1856,6 +1854,7 @@ function setFreeProgress(){                         // niveau sans limite : à l
   $('barFill').style.width = (S.pool.length - S.todo.length) / S.pool.length * 100 + '%'; $('bar').className = 'bar'; $('timePill').classList.remove('danger');
 }
 function endFree(){
+  S.elapsed = Math.round((performance.now() - S.t0) / 1000);   // durée de la partie, mesurée à la réussite du dernier mot
   S.running = false; S.locked = true; stopSpeech(); sfx.end();
   setTarget('🎉 Bravo !', 'Tous les mots sont écrits');
   later(showEnd, 900);
@@ -2106,18 +2105,21 @@ function msgFor(n){
 }
 function showEnd(){
   const G = S.game, L = S.level, prev = bestOf(G.id, L.k);
-  $('endwrap').classList.remove('boardonly', 'freeend');
-  if(L.free){                                          // niveau sans limite : bilan, ni score ni classement
-    const sec = Math.round((performance.now() - S.t0) / 1000), n = S.pool.length;
-    $('endwrap').classList.add('freeend');
+  $('endwrap').classList.remove('boardonly');
+  if(L.free){                                          // niveau sans limite : bilan + classement des temps (à part, jamais dans les scores globaux)
+    const sec = S.elapsed, n = S.pool.length;
     $('endTitle').textContent = '🎉 Tous les mots !';
     $('endScore').textContent = n;
     $('endUnit').textContent = (n > 1 ? 'mots écrits sans faute' : 'mot écrit sans faute') + ' · ' + L.e + ' ' + L.n;
     $('endErr').textContent = (S.wrong === 0 ? 'Aucune erreur 👏' : S.wrong === 1 ? '1 erreur en chemin' : S.wrong + ' erreurs en chemin') + ' · ⏱ ' + (sec >= 60 ? Math.floor(sec / 60) + ' min ' + (sec % 60) + ' s' : sec + ' s');
     $('endMsg').textContent = S.wrong === 0 ? 'Parfait ! Tous les mots du premier coup !' : 'Bravo, tu connais maintenant tous tes mots !';
-    $('endRecord').hidden = true; $('savedMsg').textContent = ''; $('btnMenu').textContent = '📋 Menu';
-    S.saved = true; S.entry = null;
-    show('end'); return;
+    $('endRecord').hidden = true; $('btnMenu').textContent = '📋 Menu';
+    const all = store.get(FKEY, {}), k = G.id + ':' + n, list = all[k] || [], entry = {n: player || 'Joueur', t: sec, w: n, e: S.wrong, d: Date.now()};
+    list.push(entry); list.sort((a, b) => a.t - b.t || a.e - b.e || a.d - b.d); all[k] = list.slice(0, 30); store.set(FKEY, all);
+    const rank = all[k].findIndex(x => x.d === entry.d);
+    $('savedMsg').textContent = rank >= 0 ? '✅ Bien joué ' + entry.n + ' ! Tu es n°' + (rank + 1) + ' au classement des temps pour ' + n + (n > 1 ? ' mots.' : ' mot.') : '✅ Enregistré ! (hors du top 30 cette fois)';
+    S.saved = true; S.entry = entry;
+    renderBoard(G.id, L.k, entry); show('end'); return;
   }
   $('endTitle').textContent = '⏰ Temps écoulé !';
   $('endScore').textContent = fmt(S.score);
@@ -2181,23 +2183,41 @@ function boardRows(gid, lk){
   return Object.keys(best).map(n => ({n, s:best[n]})).sort((x, y) => y.s - x.s || x.n.localeCompare(y.n));
 }
 // Podium : trois joueurs différents (leur meilleur score) ; s'il y en a moins de trois, on complète avec les scores suivants
-function podiumRows(rows){
+const FKEY = KEY + '.free';                         // temps du niveau « sans limite » : { 'dic:12' : [{n, t (secondes), w (mots), e (erreurs), d}] }, à part des scores
+const fmtTime = s => s >= 60 ? Math.floor(s / 60) + ' min ' + (s % 60) + ' s' : s + ' s';
+function podiumRows(rows, asc){
   const top = [], names = new Set();
   rows.forEach(r => { if(top.length < 3 && !names.has(r.n)){ top.push(r); names.add(r.n); } });
   rows.forEach(r => { if(top.length < 3 && !top.includes(r)) top.push(r); });
-  return top.sort((a, b) => b.s - a.s);
+  return top.sort((a, b) => asc ? a.s - b.s : b.s - a.s);
 }
-function renderPodium(all){
-  const rows = podiumRows(all), pd = $('podium'); pd.textContent = ''; pd.hidden = !rows.length;
+function renderPodium(all, f, asc){
+  const rows = podiumRows(all, asc), pd = $('podium'); pd.textContent = ''; pd.hidden = !rows.length;
   const medals = ['🥇','🥈','🥉'];
   [1, 0, 2].filter(i => rows[i]).forEach(i => {                // ordre d'affichage : 2e, 1er, 3e
     const col = el('div', 'pod p' + (i + 1));
-    col.append(el('div', 'pm', medals[i]), el('div', 'pn', rows[i].n + (rows[i].a ? ' 🤝' : '')), el('div', 'ps', fmt(rows[i].s)), el('div', 'pb', String(i + 1)));
+    col.append(el('div', 'pm', medals[i]), el('div', 'pn', rows[i].n + (rows[i].a ? ' 🤝' : '')), el('div', 'ps', f ? f(rows[i].s) : fmt(rows[i].s)), el('div', 'pb', String(i + 1)));
     pd.appendChild(col);
   });
 }
+function renderTimeBoard(gid, hl){                  // classement des temps du niveau sans limite : le plus rapide d'abord, pour la liste de même longueur
+  const n = curWords().length, list = (store.get(FKEY, {})[gid + ':' + n] || []), ol = $('board'); ol.textContent = '';
+  $('boardTitle').textContent = '⏱ Meilleurs temps · ' + n + (n > 1 ? ' mots' : ' mot');
+  $('btnClear').hidden = !list.length;
+  const rows = list.map(e => ({n: e.n, s: e.t, e: e.e, d: e.d}));
+  renderPodium(rows, fmtTime, true);
+  if(!rows.length){ const li = el('li', 'empty', 'Aucun temps pour l’instant. Sois le premier !'); li.style.display = 'block'; ol.appendChild(li); return; }
+  const medals = ['🥇','🥈','🥉'];
+  rows.slice(0, BOARD_SHOWN).forEach((e, i) => {
+    const li = el('li', hl && e.d === hl.d ? 'me' : '');
+    li.append(el('span', 'rk', medals[i] || (i + 1) + '.'), el('span', 'nm', e.n), el('span', 'sc', fmtTime(e.s) + ' · ' + (e.e ? e.e + (e.e > 1 ? ' erreurs' : ' erreur') : 'sans erreur')));
+    ol.appendChild(li);
+  });
+}
 function renderBoard(gid, lk, hl){
-  bGame = gid; bLevel = lk;
+  const GG = GAMES[gid], hasFree = !!(GG && GG.levels.some(l => l.free)), only = GG ? GG.levels.filter(l => !l.free) : [];
+  if(hasFree && lk === 'total' && only.length === 1) lk = only[0].k;   // un seul niveau chronométré : « Total » = ce niveau
+  bGame = gid; bLevel = lk; $('boardTitle').textContent = '🏆 Meilleurs scores';
   const G = AGG[gid] || GAMES[gid], total = !!AGG[gid] || lk === 'total';
   // Onglets du haut : accueil = Géographie / Calcul ; page Calcul = Tous / Additions / Soustractions / Multiplications
   const family = a => [[a.id, a.emoji + ' ' + a.short]].concat(a.games.map(g => [g, GAMES[g].emoji + ' ' + GAMES[g].short]));
@@ -2213,12 +2233,15 @@ function renderBoard(gid, lk, hl){
   // Onglets de niveau : seulement sur la page d'un jeu (Total + un onglet par niveau)
   const tabs = $('tabs'); tabs.textContent = '';
   const lvls = G.levels ? G.levels.filter(l => !l.free) : [];   // le niveau sans limite n'a pas de score
-  if(GAMES[PAGE] && lvls.length > 1) [{k:'total', e:'🏅', n:'Total'}].concat(lvls).forEach(l => {
+  const tabList = lvls.length > 1 ? [{k:'total', e:'🏅', n:'Total'}].concat(lvls) : lvls.slice();
+  if(hasFree) G.levels.filter(l => l.free).forEach(l => tabList.push({...l, n: 'Temps'}));
+  if(GAMES[PAGE] && (lvls.length > 1 || hasFree)) tabList.forEach(l => {
     const b = el('button', 'tab' + (l.k === lk ? ' on' : ''), l.e + ' ' + l.n);
     b.addEventListener('click', () => renderBoard(gid, l.k, S.entry));
     tabs.appendChild(b);
   });
   tabs.hidden = !tabs.children.length;
+  if(!AGG[gid] && hasFree && GG.levels.find(l => l.k === lk && l.free)){ renderTimeBoard(gid, hl); return; }
   $('btnClear').hidden = total;                       // on n'efface qu'un niveau, jamais un total
   const rows = boardRows(gid, lk), ol = $('board'); ol.textContent = '';
   renderPodium(rows);
@@ -2236,13 +2259,20 @@ function renderBoard(gid, lk, hl){
 }
 function showBoardOnly(from, gid){
   S.entry = null; S.from = from;
-  $('endwrap').classList.remove('freeend'); $('endwrap').classList.add('boardonly');
+  $('endwrap').classList.add('boardonly');
   renderBoard(gid, 'total', null);
   show('end');
 }
 $('btnBoardHome').addEventListener('click', () => showBoardOnly(PAGE, PAGE === 'calc' ? 'calc' : PAGE === 'anah' ? 'anaall' : PAGE === 'orth' ? 'orthoall' : PAGE === 'gram' ? 'gramall' : 'geoall'));
 $('btnBoardGame').addEventListener('click', () => showBoardOnly('menu', PAGE));
 $('btnClear').addEventListener('click', () => {
+  const g = GAMES[bGame];
+  if(g && g.levels.some(l => l.k === bLevel && l.free)){          // classement des temps : on n'efface que celui de la liste actuelle
+    const n = curWords().length;
+    if(!confirm('Effacer tous les temps pour ' + n + (n > 1 ? ' mots ?' : ' mot ?'))) return;
+    const all = store.get(FKEY, {}); delete all[bGame + ':' + n]; store.set(FKEY, all);
+    renderBoard(bGame, bLevel, null); return;
+  }
   if(!confirm('Effacer tous les scores de ce niveau ?')) return;
   const all = scores(); delete all[bkey(bGame, bLevel)]; store.set(KEY, all);
   renderBoard(bGame, bLevel, null);
