@@ -416,7 +416,18 @@ const XFLAKES = '<div class="flakes">' + Array.from({length: 15}, (_, i) => {
   const s = 30 + (i * 13) % 36, k = (s - 30) / 36, t = 18 - k * 7;
   return '<i style="--x:' + ((i * 61.8 + 7) % 96).toFixed(1) + 'vw;--s:' + s + 'px;--t:' + t.toFixed(1) + 's;--d:-' + ((i * 1.7) % t).toFixed(1) + 's;--w:' + (18 + (i * 11) % 36) + 'px;--o:' + (.55 + k * .4).toFixed(2) + '"></i>';
 }).join('') + '</div>';
-const XMAS_HTML = '<div class="stars"></div>' + XFLAKES
+// La lune au bonnet de Père Noël : de temps en temps elle bâille (bouche grande ouverte, yeux plissés, petits « z » qui s'envolent) ; tout en CSS
+const XMOON = '<svg class="xmoon" viewBox="0 -12 200 212"><defs><radialGradient id="xmg" cx="38%" cy="34%" r="75%"><stop offset="0" stop-color="#FFFBE6"/><stop offset="1" stop-color="#EBD488"/></radialGradient>'
+  + '<radialGradient id="xmh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE9A0" stop-opacity=".45"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient></defs>'
+  + '<circle cx="100" cy="108" r="98" fill="url(#xmh)"/><g class="xmb"><circle cx="100" cy="108" r="70" fill="url(#xmg)"/>'
+  + '<g fill="#E2C86F" opacity=".45"><circle cx="64" cy="132" r="9"/><circle cx="142" cy="96" r="7"/><circle cx="132" cy="146" r="5"/><circle cx="58" cy="94" r="5"/></g>'
+  + '<circle cx="70" cy="122" r="10" fill="#ff9aa8" opacity=".35"/><circle cx="130" cy="122" r="10" fill="#ff9aa8" opacity=".35"/>'
+  + '<ellipse class="xeye" cx="80" cy="106" rx="6" ry="7.5" fill="#5a4a1c"/><ellipse class="xeye" cx="120" cy="106" rx="6" ry="7.5" fill="#5a4a1c"/>'
+  + '<ellipse class="xmo" cx="100" cy="134" rx="9" ry="3" fill="#8a3a30"/><ellipse class="xmo" cx="100" cy="137" rx="6" ry="2" fill="#f07a8a"/>'
+  + '<path d="M46 52 C50 14 86 -2 118 6 C140 12 154 22 158 38 L146 54 Z" fill="#D7263D" stroke="#8f1424" stroke-width="2"/>'
+  + '<rect x="36" y="42" width="116" height="22" rx="11" fill="#fff" stroke="#e3e9f5" stroke-width="2" transform="rotate(-8 94 53)"/><circle cx="160" cy="40" r="11" fill="#fff" stroke="#e3e9f5" stroke-width="2"/></g>'
+  + '<g fill="#fff" font-family="sans-serif" font-weight="900"><text class="xz" x="150" y="86" font-size="26">z</text><text class="xz" x="166" y="64" font-size="20" style="animation-delay:.25s">z</text></g></svg>';
+const XMAS_HTML = '<div class="stars"></div>' + XMOON + XFLAKES
   + '<div class="lights">' + Array.from({length: 26}, (_, i) => '<i style="--c:' + XLIGHTS[i % 4] + ';--d:' + ((i * .37) % 1.8).toFixed(2) + 's"></i>').join('') + '</div>'
   // Bonhomme de neige (à gauche) et sa piste de bowling : de temps en temps il enlève sa tête et la fait rouler sur les quilles de Noël (classe « play », voir bowl())
   + '<svg class="xbowl" viewBox="0 0 640 440" preserveAspectRatio="xMinYMax meet"><ellipse cx="320" cy="433" rx="330" ry="14" fill="#EAF3FF"/>'
