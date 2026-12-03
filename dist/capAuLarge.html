@@ -1,0 +1,2745 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b5f8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Cap au Large</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #0b5f8a; color: #0b3d5c;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-user-select: none; user-select: none;
+  overscroll-behavior: none;
+}
+#app { position: fixed; inset: 0; }
+#game { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+.hidden { display: none !important; }
+
+/* ---------- Écrans ---------- */
+.screen {
+  position: absolute; inset: 0; overflow-y: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  background: linear-gradient(#bfe9ff, #7fd0f5 55%, #2a9fd6);
+  text-align: center;
+}
+.screen.overlay { background: rgba(8, 50, 80, .82); color: #fff; justify-content: center; }
+h1 { font-size: 44px; margin: 6px 0 0; color: #0b3d5c; letter-spacing: 1px; }
+h2 { font-size: 32px; margin: 4px 0; }
+.hello { font-size: 24px; margin: 0; font-weight: 600; }
+.captainBig { width: 200px; height: 230px; flex: none; }
+
+button.big, label.big {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; max-width: 420px; min-height: 68px;
+  font-size: 26px; font-weight: 700; color: #0b3d5c;
+  background: #fff; border: 3px solid #0b3d5c; border-radius: 18px;
+  box-shadow: 0 4px 0 #0b3d5c; cursor: pointer; font-family: inherit;
+}
+button.big:active, label.big:active { transform: translateY(3px); box-shadow: 0 1px 0 #0b3d5c; }
+button.primary { background: #ffd23f; }
+button.small { min-height: 56px; font-size: 22px; }
+.row { display: flex; gap: 12px; width: 100%; max-width: 420px; }
+.row > * { flex: 1; }
+label.file input { display: none; }
+
+.field { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 420px; font-size: 22px; font-weight: 700; text-align: left; }
+.field input[type=text] { font-size: 26px; padding: 12px 14px; border-radius: 14px; border: 3px solid #0b3d5c; font-family: inherit; }
+.field input[type=range] { width: 100%; height: 44px; accent-color: #0b3d5c; }
+.check { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+.check input { width: 32px; height: 32px; accent-color: #0b3d5c; }
+#editorWrap { position: relative; }
+#editor { width: 260px; height: 260px; border-radius: 20px; background: #e9f6fd; touch-action: none; border: 3px solid #0b3d5c; }
+.hint { font-size: 18px; margin: 6px 0 0; }
+
+/* ---------- Liste des sorties ---------- */
+#levelList { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 460px; }
+.level {
+  display: flex; align-items: center; gap: 14px; text-align: left;
+  padding: 14px 16px; background: #fff; border: 3px solid #0b3d5c; border-radius: 18px;
+  box-shadow: 0 4px 0 #0b3d5c; font-family: inherit; color: #0b3d5c; cursor: pointer;
+}
+.level:active { transform: translateY(3px); box-shadow: 0 1px 0 #0b3d5c; }
+.level .num { flex: none; width: 56px; height: 56px; border-radius: 50%; background: #ffd23f; border: 3px solid #0b3d5c; font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.level .txt { flex: 1; }
+.level b { font-size: 24px; display: block; }
+.level span { font-size: 18px; }
+.level .stars { font-size: 22px; white-space: nowrap; }
+
+#endStars { font-size: 56px; letter-spacing: 6px; }
+#endTime { font-size: 22px; margin: 0; }
+#endTitle { font-size: 34px; }
+
+/* ---------- HUD ---------- */
+#hud { position: absolute; inset: 0; pointer-events: none; }
+#captainBox {
+  position: absolute; left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top));
+  display: flex; align-items: flex-start; gap: 8px; max-width: calc(100% - 130px);
+}
+#hudFace { width: 80px; height: 80px; flex: none; border-radius: 50%; background: #fff; border: 3px solid #0b3d5c; }
+#bubble {
+  background: #fff; border: 3px solid #0b3d5c; border-radius: 16px; padding: 10px 12px;
+  font-size: 20px; font-weight: 600; line-height: 1.25; position: relative; margin-top: 6px;
+  transition: opacity .3s;
+}
+#bubble:empty { opacity: 0; }
+#hudRight { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+#windBox { width: 96px; height: 104px; border-radius: 18px; background: rgba(11, 61, 92, .78); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
+#windArrow { width: 64px; height: 64px; transition: transform .5s; }
+#windArrow svg { width: 100%; height: 100%; }
+#pauseBtn { pointer-events: auto; width: 64px; height: 64px; border-radius: 50%; border: 3px solid #0b3d5c; background: #fff; font-size: 24px; font-weight: 900; color: #0b3d5c; font-family: inherit; }
+#progress {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  background: rgba(11, 61, 92, .8); color: #fff; font-size: 24px; font-weight: 700;
+  padding: 10px 20px; border-radius: 30px; white-space: nowrap;
+}
+
+/* ---------- Tableau des scores ---------- */
+#scoreList { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 460px; }
+.scoreCard { background: #fff; border: 3px solid #0b3d5c; border-radius: 18px; padding: 12px 14px; text-align: left; box-shadow: 0 4px 0 #0b3d5c; }
+.scoreCard h3 { margin: 0 0 8px; font-size: 22px; }
+.scoreCard ol { list-style: none; margin: 0; padding: 0; }
+.scoreCard li { display: flex; align-items: center; gap: 10px; font-size: 20px; padding: 6px 0; border-top: 1px solid #d6e9f3; }
+.scoreCard li:first-child { border-top: none; font-weight: 800; }
+.scoreCard .medal { width: 34px; text-align: center; font-size: 24px; }
+.scoreCard .who { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scoreCard .when { font-size: 15px; color: #4b7690; }
+.scoreCard .tm { font-weight: 800; font-variant-numeric: tabular-nums; }
+.scoreCard .empty { font-size: 18px; color: #4b7690; margin: 0; }
+
+/* ---------- Record : coupe + feu d'artifice ---------- */
+#endHero { position: relative; display: flex; flex-direction: column; align-items: center; }
+#trophy { width: 150px; height: 165px; margin-bottom: -40px; z-index: 1; animation: trophyPop 1.1s cubic-bezier(.2,1.6,.4,1) both, trophyFloat 2.4s ease-in-out 1.1s infinite; filter: drop-shadow(0 0 18px rgba(255, 215, 80, .9)); }
+#trophy svg { width: 100%; height: 100%; }
+#trophy .shine { animation: shine 2s ease-in-out infinite; }
+@keyframes trophyPop { 0% { transform: scale(0) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes trophyFloat { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+@keyframes shine { 0%, 100% { opacity: .15; } 50% { opacity: .8; } }
+#recordBanner {
+  font-size: 30px; font-weight: 900; color: #0b3d5c; background: #ffd23f;
+  padding: 8px 22px; border-radius: 40px; border: 3px solid #fff;
+  animation: bannerPulse 1s ease-in-out infinite;
+}
+@keyframes bannerPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+#endBest { font-size: 20px; margin: 0; opacity: .9; }
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+/* Écran de fin : tenir sur un téléphone */
+.screen.overlay { justify-content: safe center; }
+#screen-end { gap: 10px; }
+#screen-end .captainBig { width: 150px; height: 172px; }
+#trophy { width: 120px; height: 132px; margin-bottom: -34px; }
+#recordBanner { font-size: 24px; white-space: nowrap; padding: 6px 18px; }
+#endStars { font-size: 46px; line-height: 1; }
+#screen-end h2 { font-size: 28px; margin: 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- Affichage pendant la navigation -->
+  <div id="hud" class="hidden">
+    <div id="captainBox">
+      <canvas id="hudFace" width="160" height="160"></canvas>
+      <div id="bubble"></div>
+    </div>
+    <div id="hudRight">
+      <div id="windBox">
+        <div id="windArrow">
+          <svg viewBox="0 0 100 100"><path d="M50 8 L78 50 L60 50 L60 92 L40 92 L40 50 L22 50 Z" fill="#fff" stroke="#0b3d5c" stroke-width="5" stroke-linejoin="round"/></svg>
+        </div>
+        <span>Vent</span>
+      </div>
+      <button id="pauseBtn" aria-label="Pause">II</button>
+    </div>
+    <div id="progress"></div>
+  </div>
+
+  <!-- Accueil -->
+  <section id="screen-home" class="screen">
+    <h1>Cap au Large</h1>
+    <canvas class="captainBig" id="homeCaptain" width="400" height="460"></canvas>
+    <p class="hello" id="homeHello"></p>
+    <button class="big primary" data-go="levels">▶ Jouer</button>
+    <button class="big" data-go="scores">🏆 Meilleurs scores</button>
+    <button class="big" data-go="photo">📷 Mon capitaine</button>
+    <button class="big small" id="soundBtn">🔊 Son : oui</button>
+  </section>
+
+  <!-- Personnalisation -->
+  <section id="screen-photo" class="screen hidden">
+    <h2>Mon capitaine</h2>
+    <label class="field">Prénom
+      <input id="nameInput" type="text" maxlength="16" placeholder="Ex : Jean" autocomplete="off">
+    </label>
+    <div id="editorWrap">
+      <canvas id="editor" width="600" height="600"></canvas>
+      <p class="hint" id="editorHint">Choisissez une photo du visage</p>
+    </div>
+    <div class="row">
+      <label class="big file">📷 Choisir une photo
+        <input id="fileInput" type="file" accept="image/*">
+      </label>
+    </div>
+    <label class="field" id="zoomField">Taille du visage
+      <input id="zoomInput" type="range" min="1" max="4" step="0.01" value="1">
+    </label>
+    <label class="check"><input id="capInput" type="checkbox" checked> Porter la casquette</label>
+    <div class="row">
+      <button class="big" id="removePhoto">Retirer la photo</button>
+      <button class="big primary" id="savePhoto">✔ Enregistrer</button>
+    </div>
+  </section>
+
+  <!-- Choix du parcours -->
+  <section id="screen-levels" class="screen hidden">
+    <h2>Choisissez une mission</h2>
+    <div id="levelList"></div>
+    <button class="big" data-go="home">⬅ Retour</button>
+  </section>
+
+  <!-- Tableau des meilleurs scores -->
+  <section id="screen-scores" class="screen hidden">
+    <h2>🏆 Meilleurs scores</h2>
+    <div id="scoreList"></div>
+    <button class="big" data-go="home">⬅ Retour</button>
+  </section>
+
+  <!-- Pause -->
+  <section id="screen-pause" class="screen overlay hidden">
+    <h2>Pause</h2>
+    <button class="big primary" id="resumeBtn">▶ Continuer</button>
+    <button class="big" id="restartBtn">↻ Recommencer</button>
+    <button class="big" data-go="levels">⬅ Quitter</button>
+  </section>
+
+  <!-- Fin de parcours -->
+  <section id="screen-end" class="screen overlay hidden">
+    <div id="endHero">
+      <div id="trophy" class="hidden">
+        <svg viewBox="0 0 200 220">
+          <defs>
+            <linearGradient id="gold" x1="0" x2="1">
+              <stop offset="0" stop-color="#f7b500"/><stop offset=".45" stop-color="#ffe680"/><stop offset="1" stop-color="#d99100"/>
+            </linearGradient>
+          </defs>
+          <path d="M45 40 C5 40 5 105 62 112" fill="none" stroke="#c98500" stroke-width="12" stroke-linecap="round"/>
+          <path d="M155 40 C195 40 195 105 138 112" fill="none" stroke="#c98500" stroke-width="12" stroke-linecap="round"/>
+          <path d="M40 22 H160 V60 C160 110 130 135 100 138 C70 135 40 110 40 60 Z" fill="url(#gold)" stroke="#8a5a00" stroke-width="5"/>
+          <rect x="88" y="136" width="24" height="34" fill="url(#gold)" stroke="#8a5a00" stroke-width="5"/>
+          <rect x="55" y="168" width="90" height="22" rx="4" fill="url(#gold)" stroke="#8a5a00" stroke-width="5"/>
+          <rect x="45" y="188" width="110" height="24" rx="5" fill="#6b3f1d" stroke="#3e230f" stroke-width="5"/>
+          <path d="M100 48 l9 19 21 3 -15 14 4 21 -19 -10 -19 10 4 -21 -15 -14 21 -3 Z" fill="#fff8d0" stroke="#8a5a00" stroke-width="3"/>
+          <path class="shine" d="M58 30 L72 30 L62 100 L52 85 Z" fill="#fff" opacity=".55"/>
+        </svg>
+      </div>
+      <canvas class="captainBig" id="endCaptain" width="400" height="460"></canvas>
+    </div>
+    <div id="recordBanner" class="hidden">NOUVEAU RECORD !</div>
+    <h2 id="endTitle">Bravo !</h2>
+    <div id="endStars"></div>
+    <p id="endTime"></p>
+    <p id="endBest"></p>
+    <button class="big primary" id="nextBtn">Mission suivante ➜</button>
+    <button class="big" id="againBtn">↻ Rejouer</button>
+    <button class="big" data-go="levels">⬅ Menu</button>
+  </section>
+
+  <!-- Feu d'artifice (par-dessus tout, ne bloque pas les doigts) -->
+  <canvas id="fx" class="hidden"></canvas>
+</div>
+<script>
+/* Cap au Large — petit jeu de voilier, 100 % navigateur, sans serveur. */
+(function () {
+  'use strict';
+
+  // ---------- Utilitaires ----------
+  const $ = (s) => document.querySelector(s);
+  const TAU = Math.PI * 2;
+  const DEG = Math.PI / 180;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const norm = (a) => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  };
+  function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+
+  // ---------- Profil du capitaine ----------
+  const profile = {
+    name: store.get('name', ''),
+    face: store.get('face', null), // dataURL
+    cap: store.get('cap', true),
+    sound: store.get('sound', true),
+    stars: store.get('stars', {}),
+    scores: store.get('scores', {}), // { indexSortie: [{ t, name, date, stars }] } — 5 meilleurs temps
+  };
+  const fmtTime = (t) => { const m = Math.floor(t / 60), s = Math.floor(t % 60), d = Math.floor((t * 10) % 10); return (m ? m + ' min ' : '') + s + ',' + d + ' s'; };
+  const fmtDate = (ms) => new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  let faceImg = null;
+  function loadFace() {
+    faceImg = null;
+    if (!profile.face) return Promise.resolve();
+    return new Promise((res) => {
+      const im = new Image();
+      im.onload = () => { faceImg = im; res(); };
+      im.onerror = () => res();
+      im.src = profile.face;
+    });
+  }
+  const captainName = () => (profile.name ? 'Capitaine ' + profile.name : 'Capitaine');
+
+  // ---------- Dessin du personnage ----------
+  // Tête : photo (ou visage dessiné) + casquette de marin.
+  function drawHead(ctx, x, y, r, opts = {}) {
+    const cap = opts.cap !== undefined ? opts.cap : profile.cap;
+    ctx.save();
+    // Visage
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.closePath();
+    ctx.save(); ctx.clip();
+    if (faceImg) {
+      ctx.drawImage(faceImg, x - r, y - r, r * 2, r * 2);
+    } else {
+      ctx.fillStyle = '#f2c29b'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      // barbe blanche
+      ctx.fillStyle = '#f4f4f4';
+      ctx.beginPath(); ctx.ellipse(x, y + r * 0.62, r * 0.85, r * 0.55, 0, 0, TAU); ctx.fill();
+      // yeux
+      ctx.fillStyle = '#2b2b2b';
+      ctx.beginPath(); ctx.arc(x - r * 0.33, y - r * 0.05, r * 0.1, 0, TAU); ctx.arc(x + r * 0.33, y - r * 0.05, r * 0.1, 0, TAU); ctx.fill();
+      // nez
+      ctx.fillStyle = '#e39c78';
+      ctx.beginPath(); ctx.arc(x, y + r * 0.18, r * 0.14, 0, TAU); ctx.fill();
+      // sourire
+      ctx.strokeStyle = '#8a3b2b'; ctx.lineWidth = Math.max(1.5, r * 0.07); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(x, y + r * 0.3, r * 0.28, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.lineWidth = Math.max(2, r * 0.08); ctx.strokeStyle = '#0b3d5c';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+    // Casquette de capitaine
+    if (cap) {
+      const top = y - r * 0.78;
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = Math.max(1.5, r * 0.06);
+      ctx.beginPath(); ctx.ellipse(x, top - r * 0.12, r * 0.98, r * 0.34, 0, Math.PI, TAU); ctx.lineTo(x + r * 0.82, top + r * 0.12); ctx.lineTo(x - r * 0.82, top + r * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0b3d5c'; // bandeau
+      ctx.fillRect(x - r * 0.82, top - r * 0.02, r * 1.64, r * 0.16);
+      ctx.beginPath(); ctx.ellipse(x, top + r * 0.14, r * 0.78, r * 0.13, 0, 0, Math.PI); ctx.fill(); // visière
+      ctx.fillStyle = '#ffd23f'; // ancre dorée
+      ctx.beginPath(); ctx.arc(x, top - r * 0.2, r * 0.11, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Personnage en entier (écrans d'accueil et de fin)
+  function drawCaptain(canvas, mood) {
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    const cx = W / 2;
+    // bras
+    ctx.lineCap = 'round'; ctx.lineWidth = 34; ctx.strokeStyle = '#1d5f9e';
+    ctx.beginPath(); ctx.moveTo(cx - 70, 300); ctx.lineTo(cx - 130, mood === 'happy' ? 190 : 370); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 70, 300); ctx.lineTo(cx + 130, mood === 'happy' ? 190 : 370); ctx.stroke();
+    ctx.fillStyle = '#f2c29b';
+    ctx.beginPath(); ctx.arc(cx - 130, mood === 'happy' ? 185 : 375, 20, 0, TAU); ctx.arc(cx + 130, mood === 'happy' ? 185 : 375, 20, 0, TAU); ctx.fill();
+    // corps en marinière
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx - 85, 460); ctx.lineTo(cx - 85, 300); ctx.quadraticCurveTo(cx - 85, 260, cx - 40, 258);
+    ctx.lineTo(cx + 40, 258); ctx.quadraticCurveTo(cx + 85, 260, cx + 85, 300); ctx.lineTo(cx + 85, 460); ctx.closePath();
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip();
+    ctx.fillStyle = '#1d5f9e';
+    for (let yy = 272; yy < 460; yy += 26) ctx.fillRect(cx - 90, yy, 180, 12);
+    ctx.restore();
+    ctx.lineWidth = 5; ctx.strokeStyle = '#0b3d5c';
+    ctx.beginPath(); ctx.moveTo(cx - 85, 460); ctx.lineTo(cx - 85, 300); ctx.quadraticCurveTo(cx - 85, 260, cx - 40, 258); ctx.lineTo(cx + 40, 258); ctx.quadraticCurveTo(cx + 85, 260, cx + 85, 300); ctx.lineTo(cx + 85, 460); ctx.stroke();
+    // foulard
+    ctx.fillStyle = '#d93a3a';
+    ctx.beginPath(); ctx.moveTo(cx - 38, 258); ctx.lineTo(cx + 38, 258); ctx.lineTo(cx, 300); ctx.closePath(); ctx.fill();
+    // tête
+    drawHead(ctx, cx, 165, 105);
+  }
+
+  function drawHudFace() {
+    const c = $('#hudFace'); const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#bfe9ff'; ctx.fillRect(0, 0, c.width, c.height);
+    drawHead(ctx, 80, 90, 62);
+  }
+
+  // ---------- Son (généré, aucun fichier) ----------
+  let actx = null, seaGain = null;
+  function audio() {
+    if (!profile.sound) return null;
+    if (!actx) {
+      try {
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        // bruit de mer très doux
+        const len = actx.sampleRate * 3, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+        let last = 0; for (let i = 0; i < len; i++) { last = last * 0.985 + (Math.random() * 2 - 1) * 0.015; d[i] = last * 6; }
+        const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+        const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500;
+        seaGain = actx.createGain(); seaGain.gain.value = 0;
+        src.connect(f).connect(seaGain).connect(actx.destination); src.start();
+      } catch (e) { actx = null; }
+    }
+    if (actx && actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function tone(freq, start, dur, vol = 0.18, type = 'sine') {
+    const a = audio(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = freq;
+    const t = a.currentTime + start;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const sfx = {
+    buoy() { tone(880, 0, 0.5); tone(1320, 0.12, 0.6); },
+    gate() { tone(988, 0, 0.35, 0.12); },
+    crash() { // gros choc : coup sourd + fracas + petit bruit de tôle
+      const a = audio(); if (!a) return;
+      const now = a.currentTime;
+      const th = a.createOscillator(), tg = a.createGain();
+      th.frequency.setValueAtTime(90, now); th.frequency.exponentialRampToValueAtTime(35, now + 0.35);
+      tg.gain.setValueAtTime(0.9, now); tg.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      th.connect(tg).connect(a.destination); th.start(now); th.stop(now + 0.5);
+      const len = a.sampleRate * 0.7, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+      const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 1600; g.gain.value = 0.7;
+      src.connect(f).connect(g).connect(a.destination); src.start(now);
+      [310, 470].forEach((fr, k) => tone(fr, 0.03 + k * 0.05, 0.25, 0.12, 'square'));
+      if (navigator.vibrate) try { navigator.vibrate([180, 60, 120]); } catch (e) {}
+    },
+    grunt() { // grognement de sanglier
+      const a = audio(); if (!a) return;
+      [0, 0.22].forEach((d) => {
+        const o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + d;
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(95, t); o.frequency.linearRampToValueAtTime(70, t + 0.18);
+        f.type = 'lowpass'; f.frequency.value = 450;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.3, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        o.connect(f).connect(g).connect(a.destination); o.start(t); o.stop(t + 0.22);
+      });
+    },
+    bird() { // petit chant d'oiseau
+      const a = audio(); if (!a) return;
+      for (let k = 0; k < 3; k++) {
+        const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + k * 0.13;
+        o.frequency.setValueAtTime(2600 + k * 200, t); o.frequency.exponentialRampToValueAtTime(3800, t + 0.08);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.04, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+        o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.12);
+      }
+    },
+    bump() { tone(110, 0, 0.3, 0.25, 'triangle'); },
+    win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.16, 0.6, 0.2, 'triangle')); },
+    gull() { // cri de mouette : glissando aigu
+      const a = audio(); if (!a) return;
+      for (let k = 0; k < 2; k++) {
+        const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + k * 0.32;
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.25);
+        const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 3;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        o.connect(f).connect(g).connect(a.destination); o.start(t); o.stop(t + 0.3);
+      }
+    },
+    dolphin() { // petits sifflements
+      const a = audio(); if (!a) return;
+      [0, 0.18].forEach((d) => {
+        const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + d;
+        o.frequency.setValueAtTime(2200, t); o.frequency.exponentialRampToValueAtTime(3400, t + 0.12);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.16);
+      });
+    },
+    spout() { // souffle de la baleine
+      const a = audio(); if (!a) return;
+      const len = a.sampleRate * 1.2, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) { const k = i / len; d[i] = (Math.random() * 2 - 1) * Math.sin(k * Math.PI) * (1 - k); }
+      const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 700; g.gain.value = 0.3;
+      src.connect(f).connect(g).connect(a.destination); src.start();
+    },
+    record() { [523, 523, 523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, [0, .15, .3, .45, .75, 1.05, 1.2, 1.4][i], i === 7 ? 1.2 : 0.3, 0.2, 'triangle')); },
+    boom() {
+      const a = audio(); if (!a) return;
+      const len = a.sampleRate * 0.6, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const src = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
+      src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 900 + Math.random() * 800; g.gain.value = 0.35;
+      src.connect(f).connect(g).connect(a.destination); src.start();
+    },
+  };
+  // Bruit de moteur du camping-car : son grave dont la note monte avec la vitesse
+  let engine = null;
+  function setEngine(on) {
+    const a = on ? audio() : actx;
+    if (!a) return;
+    if (on && !engine) {
+      const o1 = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(), g2 = a.createGain();
+      o1.type = 'sawtooth'; o2.type = 'square'; o1.frequency.value = 40; o2.frequency.value = 20; g2.gain.value = 0.5;
+      f.type = 'lowpass'; f.frequency.value = 320; f.Q.value = 2; g.gain.value = 0;
+      o1.connect(f); o2.connect(g2).connect(f); f.connect(g).connect(a.destination);
+      const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 11; lg.gain.value = 3; lfo.connect(lg).connect(o1.frequency); // ronronnement
+      o1.start(); o2.start(); lfo.start();
+      engine = { o1, o2, f, g };
+    }
+    if (engine) engine.g.gain.setTargetAtTime(on && profile.sound ? 0.09 : 0, a.currentTime, 0.25);
+  }
+  function engineRev(k) { // k = 0 (arrêt) à 1 (vitesse de croisière)
+    if (!engine || !actx) return;
+    const f = 34 + k * 46, now = actx.currentTime;
+    engine.o1.frequency.setTargetAtTime(f, now, 0.2); engine.o2.frequency.setTargetAtTime(f / 2, now, 0.2);
+    engine.f.frequency.setTargetAtTime(260 + k * 420, now, 0.2);
+  }
+  // mer pour le bateau, moteur pour le camping-car
+  function setAmbience(on) {
+    const camper = !!(G && G.mode === 'camper');
+    setSea(on && !camper); setEngine(on && camper);
+  }
+  function setSea(on) { if (seaGain && actx) seaGain.gain.setTargetAtTime(on && profile.sound ? 0.25 : 0, actx.currentTime, 0.5); }
+
+  // ---------- Les sorties en mer ----------
+  // Angles : 0 = nord (haut de l'écran), sens des aiguilles d'une montre.
+  // wind = direction D'OÙ vient le vent.
+  // port.dir = direction vers le large depuis le port (la terre est derrière).
+  const LEVELS = [
+    {
+      id: 'bouees', name: 'Premières bouées', desc: 'Sortir du port et passer les bouées',
+      wind: 0, port: { x: 0, y: 0, dir: 90 * DEG },
+      buoys: [{ x: 550, y: 350 }, { x: 950, y: 70 }, { x: 500, y: -60 }],
+      islands: [{ x: 950, y: -560, r: 150 }],
+      par: 45,
+      tips: ['Le bateau sort du port tout seul. Ensuite, touchez la mer là où vous voulez aller : il tourne tout seul.', 'Suivez la flèche jaune jusqu\'à la bouée n°1.'],
+    },
+    {
+      id: 'iles', name: 'Entre les îles', desc: 'Contourner les îles sans les toucher',
+      wind: -90 * DEG, port: { x: 0, y: 0, dir: 180 * DEG },
+      buoys: [{ x: -500, y: 700 }, { x: -300, y: 1300 }, { x: 600, y: 1100 }, { x: 150, y: 550 }],
+      islands: [{ x: -250, y: 450, r: 130 }, { x: 150, y: 1230, r: 150 }, { x: 420, y: 820, r: 110 }, { x: -760, y: 1060, r: 140 }, { x: 1000, y: 700, r: 130 }],
+      par: 75,
+      tips: ['Attention aux îles ! Passez à côté pour rejoindre les bouées.'],
+    },
+    {
+      id: 'chenal', name: 'Le chenal', desc: 'Sortir du port entre les bancs de sable',
+      wind: -90 * DEG, port: { x: 0, y: 0, dir: 0 },
+      channel: [{ x: 0, y: -550 }, { x: 250, y: -850 }, { x: 250, y: -1150 }, { x: -50, y: -1500 }, { x: -50, y: -1800 }],
+      offshore: { x: -50, y: -2150 },
+      shallows: 1950, // distance de la côte jusqu'où s'étendent les bancs de sable
+      islands: [{ x: 750, y: -2150, r: 120 }],
+      par: 120,
+      tips: ['Autour du port, il y a des bancs de sable. Restez dans le chenal : passez entre les bouées rouges et vertes.', 'Allez jusqu\'à la bouée du large, puis revenez au port par le même chenal.'],
+    },
+    {
+      id: 'vent', name: 'Remonter le vent', desc: 'Apprendre à faire des zigzags',
+      wind: 0, port: { x: 0, y: 0, dir: 90 * DEG },
+      buoys: [{ x: 700, y: -1300 }, { x: 300, y: -600 }],
+      islands: [{ x: 350, y: -1050, r: 140 }, { x: 1100, y: -900, r: 160 }],
+      par: 80,
+      tips: ['La bouée n°1 est face au vent. Un voilier n\'avance presque pas face au vent !', 'Faites des zigzags : un peu à droite, puis un peu à gauche. Les marins appellent ça « louvoyer ».'],
+    },
+    {
+      id: 'tour', name: 'Le tour de l\'île', desc: 'Une grande balade, le vent tourne',
+      wind: 45 * DEG, windSwing: 25 * DEG, port: { x: 0, y: 300, dir: 0 },
+      buoys: [{ x: 700, y: -820 }, { x: 0, y: -1550 }, { x: -700, y: -820 }],
+      islands: [{ x: 0, y: -820, r: 380 }, { x: 900, y: -1500, r: 110 }],
+      par: 110,
+      tips: ['Faites le tour de la grande île. Le vent va tourner un peu : regardez la flèche du vent en haut à droite.'],
+    },
+    // ---------- Missions en camping-car ----------
+    // d = distance sur la route ; lane = voie (-1 gauche, 1 droite) ; n = combien ; from = côté d'où ça sort
+    {
+      id: 'plein', type: 'camper', theme: 'suburb', name: 'Le plein d\'essence', desc: 'Rouler tranquille jusqu\'à la station',
+      length: 3000, speed: 120, road: { a1: 90, f1: 0.0010, a2: 25, f2: 0.003 }, station: true,
+      dest: 'Station', destHere: 'La station est là !', arrive: 'à la station',
+      events: [
+        { d: 500, who: 'oncoming', msg: 'Une voiture arrive en face. Pas de souci : nous roulons à droite !' }, { d: 2000, who: 'oncoming' }, 
+        { d: 800, who: 'cone', lane: 1, n: 2 }, { d: 1100, who: 'cyclist', lane: 1, speed: 55 }, { d: 2350, who: 'cone', lane: -1 },
+      ],
+      tips: ['Avant les vacances, on fait le plein du camping-car !', 'Touchez la route à gauche ou à droite pour changer de voie. Le camping-car avance tout seul.'],
+    },
+    {
+      id: 'foret', type: 'camper', theme: 'forest', name: 'La forêt aux sangliers', desc: 'Traverser la forêt sans toucher les sangliers',
+      length: 6800, speed: 170, road: { a1: 220, f1: 0.0011, a2: 90, f2: 0.0029 },
+      dest: 'Camping', destHere: 'Le camping est là !', arrive: 'au camping',
+      events: [
+        { d: 2050, who: 'oncoming' }, { d: 3600, who: 'oncoming' }, { d: 5800, who: 'oncoming' }, 
+        { d: 1100, who: 'boar', lane: 1 }, { d: 1800, who: 'boar', lane: -1 }, { d: 2500, who: 'boar', lane: 1, n: 3 },
+        { d: 3200, who: 'boar', lane: -1, cross: true }, { d: 3800, who: 'boar', lane: -1, n: 4 }, { d: 4250, who: 'boar', lane: 1 },
+        { d: 4900, who: 'boar', lane: 1, n: 2 }, { d: 5500, who: 'boar', lane: -1, n: 5 }, { d: 6050, who: 'boar', lane: 1, cross: true },
+      ],
+      tips: ['En route pour le camping ! La route traverse une forêt pleine de sangliers.', 'Touchez la route à gauche ou à droite pour déplacer le camping-car. Évitez les sangliers !'],
+    },
+    {
+      id: 'marche', type: 'camper', theme: 'village', name: 'Le marché du village', desc: 'Faire ses courses sans bousculer personne',
+      length: 5300, speed: 115, road: { a1: 70, f1: 0.0008, a2: 25, f2: 0.0021 },
+      dest: 'Parking', destHere: 'Le parking est là !', arrive: 'au parking du marché',
+      events: [
+        { d: 2150, who: 'oncoming', speed: 90 }, { d: 3600, who: 'oncoming', speed: 90 }, { d: 4700, who: 'oncoming', speed: 90 }, 
+        { d: 600, item: 'baguette', lane: 1 }, { d: 1000, who: 'crate', lane: 1 }, { d: 1400, item: 'fromage', lane: -1 },
+        { d: 1850, who: 'person', lane: -1, cross: true }, { d: 2250, item: 'pommes', lane: 1 }, { d: 2600, who: 'person', lane: 1, n: 2 },
+        { d: 3000, item: 'fleurs', lane: -1 }, { d: 3400, who: 'truck', lane: -1 }, { d: 3800, item: 'croissants', lane: 1 },
+        { d: 4200, who: 'person', lane: 1, cross: true }, { d: 4550, who: 'crate', lane: -1 }, { d: 4900, item: 'melon', lane: 1 },
+      ],
+      tips: ['C\'est jour de marché au village ! On roule doucement.', 'Passez sur les produits pour faire vos courses. Évitez les passants et les cagettes.'],
+    },
+    {
+      id: 'mer', type: 'camper', theme: 'sea', name: 'La route du bord de mer', desc: 'Longer la plage jusqu\'au port',
+      length: 6000, speed: 140, road: { a1: 200, f1: 0.0009, a2: 50, f2: 0.003 },
+      dest: 'Port', destHere: 'Voici le port !', arrive: 'au port',
+      events: [
+        { d: 950, who: 'oncoming', msg: 'Une voiture en face ! Attendez qu\'elle passe avant de doubler le cycliste.' }, { d: 2650, who: 'oncoming', msg: 'Une voiture en face ! Attendez qu\'elle passe avant de doubler.' }, { d: 4000, who: 'oncoming' }, 
+        { d: 600, who: 'cyclist', lane: 1 }, { d: 1900, who: 'person', lane: -1, cross: true }, { d: 2500, who: 'ball', lane: -1, cross: true },
+        { d: 2700, who: 'cyclist', lane: 1, n: 2 }, { d: 4500, who: 'person', lane: -1, n: 3 }, { d: 5000, who: 'ball', lane: -1, cross: true },
+        { d: 5250, who: 'cyclist', lane: 1 },
+      ],
+      tips: ['La route longe la mer : quelle belle vue !', 'Attention aux cyclistes et aux vacanciers qui vont à la plage.'],
+    },
+    {
+      id: 'brouillard', type: 'camper', theme: 'fog', fog: true, name: 'La route dans le brouillard', desc: 'On n\'y voit rien : prudence !',
+      length: 5800, speed: 105, road: { a1: 150, f1: 0.0010, a2: 50, f2: 0.0026 },
+      dest: 'Ferme', destHere: 'Voici la ferme !', arrive: 'à la ferme',
+      events: [
+        { d: 1250, who: 'oncoming', msg: 'Une voiture arrive en face ! Revenez à droite et attendez qu\'elle passe.' }, { d: 3600, who: 'oncoming' }, { d: 5450, who: 'oncoming', msg: 'Une voiture arrive en face ! Revenez à droite.' }, 
+        { d: 800, who: 'hay', lane: 1 }, { d: 1300, who: 'tractor', lane: 1 }, { d: 2700, who: 'deer', lane: -1, cross: true },
+        { d: 3300, who: 'hay', lane: -1 }, { d: 3900, who: 'deer', lane: 1, n: 2 }, { d: 4500, who: 'hay', lane: 1 },
+        { d: 5100, who: 'deer', lane: -1, cross: true },
+      ],
+      tips: ['Quel brouillard ! On ne voit pas très loin.', 'Suivez les petits poteaux du bord de la route, et ouvrez l\'œil : les dangers sortent du brouillard au dernier moment !'],
+    },
+    {
+      id: 'col', type: 'camper', theme: 'mountain', name: 'Le col des marmottes', desc: 'Monter en lacets jusqu\'au sommet',
+      length: 7000, speed: 125, road: { a1: 320, f1: 0.0019, a2: 60, f2: 0.0045 },
+      dest: 'Sommet', destHere: 'Le sommet est là !', arrive: 'au sommet du col',
+      events: [
+        { d: 1500, who: 'oncoming', msg: 'Une voiture descend en face ! Attendez qu\'elle passe avant de doubler.' }, { d: 3700, who: 'oncoming', msg: 'Une voiture descend en face ! Restez à droite.' }, { d: 5700, who: 'oncoming', msg: 'Une voiture descend en face ! Revenez vite à droite.' }, 
+        { d: 900, who: 'marmot', lane: -1, from: -1 }, { d: 1400, who: 'cyclist', lane: 1, speed: 45 }, { d: 2400, who: 'rock', lane: 1, from: 1 },
+        { d: 2900, who: 'marmot', lane: 1, n: 2, from: -1 }, { d: 3400, who: 'rock', lane: -1, from: 1 }, { d: 4000, who: 'cyclist', lane: 1, n: 2, speed: 45 },
+        { d: 5000, who: 'rock', lane: 1, from: 1 }, { d: 5500, who: 'marmot', lane: -1, from: -1 }, { d: 6000, who: 'rock', lane: -1, from: 1 },
+        { d: 6500, who: 'rock', lane: 1, from: 1 },
+      ],
+      tips: ['En route vers le col ! La route monte en lacets dans la montagne.', 'Attention aux chutes de pierres, et doublez les cyclistes qui montent doucement.'],
+    },
+  ];
+  // Ordre des missions : bateau et camping-car en alternance
+  const ORDER = ['bouees', 'plein', 'iles', 'foret', 'chenal', 'marche', 'vent', 'mer', 'tour', 'brouillard', 'col'];
+  LEVELS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  // anciens scores (rangés par numéro de sortie) → rangés par identifiant
+  (function migrateScores() {
+    const old = ['bouees', 'iles', 'vent', 'tour'];
+    ['stars', 'scores'].forEach((k) => {
+      const obj = profile[k]; let changed = false;
+      old.forEach((id, i) => { if (obj[i] !== undefined) { if (obj[id] === undefined) obj[id] = obj[i]; delete obj[i]; changed = true; } });
+      if (changed) store.set(k, obj);
+    });
+  })();
+
+  // ---------- Vitesse selon l'angle au vent ----------
+  // a = angle entre la direction du bateau et le vent (0 = face au vent).
+  function speedFactor(a) {
+    const d = Math.abs(a) / DEG;
+    if (d < 30) return 0.25;              // face au vent : les voiles faseyent
+    if (d < 50) return lerp(0.25, 0.8, (d - 30) / 20);
+    if (d < 100) return lerp(0.8, 1, (d - 50) / 50); // vent de travers : le plus rapide
+    return lerp(1, 0.72, (d - 100) / 80);  // vent arrière
+  }
+
+  // ---------- Partie ----------
+  const canvas = $('#game'), ctx = canvas.getContext('2d');
+  let W = 0, H = 0, DPR = 1, zoom = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    zoom = clamp(Math.min(W, H) / 580, 0.55, 1.3);
+  }
+  window.addEventListener('resize', resize); resize();
+
+  const MAX_SPEED = 130, TURN_RATE = 1.4, BOAT_R = 26;
+  let state = 'menu'; // menu | play | pause | end
+  let G = null; // état de la partie en cours
+
+  // ---------- Le port et la côte ----------
+  // Repère local du port : u = le long de la côte, s = vers le large (s < 0 : à terre).
+  const BASIN_W = 210, BASIN_D = 460, CHANNEL_HALF = 130;
+  const JETTIES = [ // digues (repère local)
+    [{ u: -BASIN_W, s: 0 }, { u: -BASIN_W, s: 170 }],
+    [{ u: -BASIN_W, s: 170 }, { u: -100, s: 170 }],
+    [{ u: BASIN_W, s: 0 }, { u: BASIN_W, s: 100 }],
+  ];
+  const HULL_COLORS = ['#e8443a', '#2f6fb0', '#2e8b57', '#f2b134', '#ffffff', '#7a4fa0', '#1f3b57'];
+  const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+  function makePort(p) {
+    return { x: p.x, y: p.y, dir: p.dir, n: { x: Math.sin(p.dir), y: -Math.cos(p.dir) }, t: { x: Math.cos(p.dir), y: Math.sin(p.dir) } };
+  }
+  const portToWorld = (P, u, s) => ({ x: P.x + P.t.x * u + P.n.x * s, y: P.y + P.t.y * u + P.n.y * s });
+  function portToLocal(P, x, y) { const dx = x - P.x, dy = y - P.y; return { u: dx * P.t.x + dy * P.t.y, s: dx * P.n.x + dy * P.n.y }; }
+  // tracé de la côte (plat autour du port, ondulé plus loin)
+  const coastS = (u) => smooth(260, 560, Math.abs(u)) * (Math.sin(u * 0.0037) * 45 + Math.sin(u * 0.011 + 1) * 18 - 20);
+  function onLand(x, y, margin = 0) {
+    const l = portToLocal(G.port, x, y);
+    if (Math.abs(l.u) < BASIN_W - margin && l.s > -BASIN_D + margin) return false; // bassin du port
+    return l.s < coastS(l.u) + margin;
+  }
+  // bancs de sable (sortie « Le chenal »)
+  const shallowEdge = (u) => G.L.shallows + Math.sin(u * 0.004) * 70;
+  function distToPath(x, y, path) {
+    let best = Infinity;
+    for (let i = 0; i < path.length - 1; i++) {
+      const a = path[i], b = path[i + 1], dx = b.x - a.x, dy = b.y - a.y;
+      const k = clamp(((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy), 0, 1);
+      best = Math.min(best, Math.hypot(x - a.x - dx * k, y - a.y - dy * k));
+    }
+    return best;
+  }
+  function inShallows(x, y) {
+    if (!G.L.shallows) return false;
+    const l = portToLocal(G.port, x, y);
+    if (Math.abs(l.u) > 1500 || l.s > shallowEdge(l.u) || l.s < Math.min(0, coastS(l.u))) return false;
+    return distToPath(x, y, G.chanPath) > CHANNEL_HALF;
+  }
+  const inIsland = (x, y, margin) => G.L.islands.some((is) => Math.hypot(x - is.x, y - is.y) < is.r + margin);
+  const blocked = (x, y, margin) => inIsland(x, y, margin) || onLand(x, y, margin) || inShallows(x, y);
+
+  // empêche le bateau de monter sur la côte, les quais ou les digues
+  function collidePort(b) {
+    const P = G.port, R = BOAT_R, l = portToLocal(P, b.x, b.y);
+    let hit = false;
+    if (Math.abs(l.u) < BASIN_W) { // dans le bassin ou devant son entrée
+      if (l.s < 0 && Math.abs(l.u) > BASIN_W - R) { l.u = Math.sign(l.u) * (BASIN_W - R); hit = true; }
+      if (l.s < -BASIN_D + R) { l.s = -BASIN_D + R; hit = true; }
+    } else if (l.s < coastS(l.u) + R) { l.s = coastS(l.u) + R; hit = true; } // la côte
+    JETTIES.forEach(([a, c]) => {
+      const du = c.u - a.u, ds = c.s - a.s;
+      const k = clamp(((l.u - a.u) * du + (l.s - a.s) * ds) / (du * du + ds * ds), 0, 1);
+      const pu = a.u + du * k, ps = a.s + ds * k, d = Math.hypot(l.u - pu, l.s - ps) || 1, min = 16 + R;
+      if (d < min) { l.u = pu + (l.u - pu) / d * min; l.s = ps + (l.s - ps) / d * min; hit = true; }
+    });
+    if (hit) {
+      const w = portToWorld(P, l.u, l.s); b.x = w.x; b.y = w.y; b.speed *= 0.6;
+      if (G.bumpCool <= 0) { sfx.bump(); say('Attention au quai ! Tournez vers l\'eau libre.', 4); G.bumpCool = 4; }
+    }
+  }
+
+  function newGame(index) {
+    const L = LEVELS[index];
+    const P = makePort(L.port);
+    const start = portToWorld(P, 0, -300);
+    G = {
+      index, L, t: 0, port: P,
+      boat: { x: start.x, y: start.y, h: P.dir, speed: 30, target: P.dir },
+      wind: L.wind, next: 0, done: false,
+      steer: null, tapMark: null,
+      animals: [], splash: [], seen: {},
+      nextDolphin: 9 + Math.random() * 6, nextGull: 3 + Math.random() * 3, nextWhale: 30 + Math.random() * 15, nextTurtle: 14 + Math.random() * 8, nextSail: 6 + Math.random() * 4,
+      wake: [], streaks: [], ironsTime: 0, bumpCool: 0, shallowCool: 0, msgQueue: L.tips.slice(), msgTime: 0, msg: '',
+      cam: { x: start.x, y: start.y },
+    };
+    G.finishPt = portToWorld(P, 0, -240);
+    G.entrance = portToWorld(P, 60, 200);
+
+    // objectifs : bouées, ou portes du chenal (aller puis retour)
+    G.marks = []; G.chanPath = null;
+    if (L.channel) {
+      const pts = L.channel;
+      const gates = pts.map((p, i) => {
+        const a = i ? pts[i - 1] : portToWorld(P, 0, 170), c = pts[Math.min(pts.length - 1, i + 1)];
+        let dx = c.x - a.x, dy = c.y - a.y; const d = Math.hypot(dx, dy); dx /= d; dy /= d;
+        // en sortant du port : rouge à droite, vert à gauche (on les a dans l'autre sens au retour)
+        G.marks.push({ x: p.x - dy * 150, y: p.y + dx * 150, color: 'red', gate: i }, { x: p.x + dy * 150, y: p.y - dx * 150, color: 'green', gate: i });
+        return { x: p.x, y: p.y, gate: true, gi: i };
+      });
+      G.buoys = [...gates, { ...L.offshore, label: '1', name: 'la bouée du large' }, ...gates.slice().reverse()];
+      const last = pts[pts.length - 1];
+      G.chanPath = [portToWorld(P, 0, -60), portToWorld(P, 0, 170), ...pts, { x: last.x, y: last.y - 400 }];
+    } else {
+      G.buoys = L.buoys.map((b, i) => ({ ...b, label: String(i + 1) }));
+    }
+
+    // limites de la zone de jeu
+    const pts = [start, G.entrance, ...G.buoys, ...L.islands];
+    G.bounds = {
+      x0: Math.min(...pts.map((p) => p.x)) - 700, x1: Math.max(...pts.map((p) => p.x)) + 700,
+      y0: Math.min(...pts.map((p) => p.y)) - 700, y1: Math.max(...pts.map((p) => p.y)) + 700,
+    };
+    G.islandShapes = L.islands.map((is, i) => {
+      const n = 22, pts = [];
+      for (let k = 0; k < n; k++) pts.push(1 + (hash(i + k, k * 3.1 + index) - 0.5) * 0.22);
+      return pts;
+    });
+
+    // bateaux amarrés le long des quais (proue vers le milieu du bassin)
+    G.moored = [];
+    let c = index * 3;
+    for (let s = -BASIN_D + 55; s < -40; s += 72) {
+      for (const side of [-1, 1]) {
+        if (hash(s, side + index) < 0.15) continue; // quelques places libres
+        const p = portToWorld(P, side * (BASIN_W - 38), s);
+        G.moored.push({ x: p.x, y: p.y, h: P.dir - side * Math.PI / 2, color: HULL_COLORS[c++ % HULL_COLORS.length], r: 30 });
+      }
+    }
+    // bateaux au mouillage devant la côte (ils se placent face au vent)
+    G.anchored = [];
+    if (!L.shallows) {
+      const route = [G.entrance, ...G.buoys, G.entrance];
+      [[-520, 270], [580, 320], [-830, 380], [850, 420], [-1100, 300], [1150, 330], [-700, 470]].forEach(([u, s]) => {
+        const p = portToWorld(P, u, s);
+        const clear = distToPath(p.x, p.y, route) > 230
+          && !inIsland(p.x, p.y, 160) && Math.hypot(p.x - G.entrance.x, p.y - G.entrance.y) > 300 && s > coastS(u) + 150;
+        if (clear) G.anchored.push({ x: p.x, y: p.y, h: L.wind, color: HULL_COLORS[c++ % HULL_COLORS.length], r: 30, bob: Math.random() * 6 });
+      });
+    }
+    G.obstacles = [...G.moored, ...G.anchored, ...G.marks.map((m) => ({ x: m.x, y: m.y, r: 18 }))];
+
+    say(null);
+    updateProgress();
+  }
+
+  function currentTarget() {
+    if (G.next < G.buoys.length) return G.buoys[G.next];
+    return G.finishPt;
+  }
+  // Où pointe la flèche jaune : d'abord la sortie du port, et au retour l'entrée avant le bassin
+  function guideTarget() {
+    const l = portToLocal(G.port, G.boat.x, G.boat.y);
+    if (G.next < G.buoys.length) {
+      if (l.s < 230 && Math.abs(l.u) < BASIN_W + 40) return portToWorld(G.port, 0, 320);
+    } else if (Math.abs(l.u) > 100 && !(l.s < 0 && Math.abs(l.u) < BASIN_W)) {
+      return portToWorld(G.port, 0, 270);
+    }
+    return currentTarget();
+  }
+
+  // Bulle du capitaine
+  function say(text, dur = 6) {
+    if (text) { G.msgQueue = [text]; G.msgTime = 0; }
+    showNextMsg(dur);
+  }
+  function showNextMsg(dur = 6) {
+    if (G.msgQueue.length) { G.msg = G.msgQueue.shift(); G.msgTime = dur; }
+    else { G.msg = ''; G.msgTime = 0; }
+    $('#bubble').textContent = G.msg;
+  }
+  function updateProgress() {
+    const n = G.buoys.length;
+    $('#progress').textContent = G.next < n ? (G.L.channel ? `Étape ${G.next + 1} sur ${n}` : `Bouée ${G.next + 1} sur ${n}`) : 'Direction le port !';
+  }
+
+  function update(dt) {
+    G.t += dt;
+    const L = G.L, b = G.boat;
+
+    // vent (peut tourner doucement)
+    G.wind = L.wind + (L.windSwing ? Math.sin(G.t * 0.06) * L.windSwing : 0);
+    $('#windArrow').style.transform = `rotate(${(G.wind + Math.PI) / DEG}deg)`;
+
+    // direction voulue par le joueur
+    if (G.steer) b.target = Math.atan2(G.steer.x - b.x, -(G.steer.y - b.y));
+    const diff = norm(b.target - b.h);
+    const rate = TURN_RATE * (0.5 + 0.5 * clamp(b.speed / MAX_SPEED, 0, 1));
+    b.h = norm(b.h + clamp(diff, -rate * dt, rate * dt));
+
+    // vitesse selon l'angle au vent
+    const rel = norm(b.h - G.wind);
+    let want = MAX_SPEED * speedFactor(rel);
+    // bancs de sable : la quille touche le fond, le bateau se traîne
+    G.shallowCool -= dt;
+    if (inShallows(b.x, b.y)) {
+      want *= 0.25;
+      if (G.shallowCool <= 0) { sfx.bump(); say('Pas assez d\'eau ici ! Revenez dans le chenal, entre les bouées rouges et vertes.', 5); G.shallowCool = 7; }
+    }
+    b.speed += (want - b.speed) * Math.min(1, dt * 0.7);
+    b.x += Math.sin(b.h) * b.speed * dt;
+    b.y -= Math.cos(b.h) * b.speed * dt;
+
+    // bords de la carte
+    const B = G.bounds;
+    if (b.x < B.x0 || b.x > B.x1 || b.y < B.y0 || b.y > B.y1) {
+      b.x = clamp(b.x, B.x0, B.x1); b.y = clamp(b.y, B.y0, B.y1);
+      if (G.bumpCool <= 0) { say('On s\'éloigne trop ! Revenons vers les bouées.', 4); G.bumpCool = 4; }
+    }
+
+    // îles
+    G.bumpCool -= dt;
+    L.islands.forEach((is) => {
+      const dx = b.x - is.x, dy = b.y - is.y, d = Math.hypot(dx, dy), min = is.r + 28;
+      if (d < min) {
+        b.x = is.x + dx / d * min; b.y = is.y + dy / d * min;
+        b.speed *= 0.4;
+        if (G.bumpCool <= 0) { sfx.bump(); say('Oups, les rochers ! Tournez pour vous éloigner de l\'île.', 4); G.bumpCool = 4; }
+      }
+    });
+    collidePort(b);
+    // autres bateaux et balises : petit choc, on rebondit doucement
+    G.obstacles.forEach((o) => {
+      const dx = b.x - o.x, dy = b.y - o.y, d = Math.hypot(dx, dy) || 1, min = o.r + BOAT_R;
+      if (d < min) {
+        b.x = o.x + dx / d * min; b.y = o.y + dy / d * min; b.speed *= 0.5;
+        if (G.bumpCool <= 0) { sfx.bump(); say('Attention, on frôle les autres ! Tournez un peu.', 4); G.bumpCool = 4; }
+      }
+    });
+
+    // face au vent trop longtemps → conseil
+    if (Math.abs(rel) < 30 * DEG) G.ironsTime += dt; else G.ironsTime = 0;
+    if (G.ironsTime > 2.5) {
+      G.ironsTime = -8;
+      say('Face au vent, le bateau avance à peine. Tournez un peu sur le côté !', 5);
+    }
+
+    // bouées et arrivée
+    const tgt = currentTarget();
+    const reach = G.next >= G.buoys.length ? 120 : tgt.gate ? CHANNEL_HALF + 10 : 75;
+    if (Math.hypot(b.x - tgt.x, b.y - tgt.y) < reach) {
+      if (G.next < G.buoys.length) {
+        const passed = G.buoys[G.next];
+        G.next++;
+        const nb = G.buoys[G.next], praise = ['Bravo !', 'Très bien !', 'Parfait !', 'Joli !'][G.next % 4];
+        if (passed.gate) sfx.gate(); else sfx.buoy();
+        if (!nb) say(L.channel ? 'Le chenal est terminé ! Entrez dans le port.' : 'Toutes les bouées sont passées ! Rentrons au port.', 5);
+        else if (!nb.gate) say(praise + (nb.name ? ' Vous êtes sorti du chenal. Cap sur ' + nb.name + ' !' : ' Cap sur la bouée n°' + nb.label + '.'), 5);
+        else if (!passed.gate) say(praise + ' Maintenant, retour au port par le chenal.', 5);
+        updateProgress();
+      } else {
+        finish(); return;
+      }
+    }
+
+    updateAnimals(dt);
+    // les bateaux au mouillage tournent lentement pour rester face au vent
+    G.anchored.forEach((a) => (a.h += norm(G.wind - a.h) * Math.min(1, dt * 0.4)));
+
+    // messages
+    if (G.msgTime > 0) { G.msgTime -= dt; if (G.msgTime <= 0) showNextMsg(); }
+
+    // sillage
+    if (Math.random() < dt * 30 * (b.speed / MAX_SPEED + 0.2)) {
+      G.wake.push({ x: b.x - Math.sin(b.h) * 30, y: b.y + Math.cos(b.h) * 30, life: 1.6, side: Math.random() - 0.5 });
+    }
+    G.wake.forEach((w) => (w.life -= dt));
+    G.wake = G.wake.filter((w) => w.life > 0);
+
+    // traînées de vent
+    const wdx = Math.sin(G.wind + Math.PI), wdy = -Math.cos(G.wind + Math.PI);
+    const viewR = Math.max(W, H) / zoom / 2 + 100;
+    while (G.streaks.length < 28) G.streaks.push({ x: G.cam.x + (Math.random() * 2 - 1) * viewR, y: G.cam.y + (Math.random() * 2 - 1) * viewR, life: Math.random() * 2 + 1, max: 3 });
+    G.streaks.forEach((s) => { s.x += wdx * 220 * dt; s.y += wdy * 220 * dt; s.life -= dt; });
+    G.streaks = G.streaks.filter((s) => s.life > 0);
+
+    // caméra
+    G.cam.x += (b.x + Math.sin(b.h) * 80 - G.cam.x) * Math.min(1, dt * 2);
+    G.cam.y += (b.y - Math.cos(b.h) * 80 - G.cam.y) * Math.min(1, dt * 2);
+    if (G.tapMark) { G.tapMark.life -= dt; if (G.tapMark.life <= 0) G.tapMark = null; }
+  }
+
+  // ---------- Animaux (pour le plaisir des yeux, aucune règle) ----------
+  const ANIMAL_LINES = {
+    dolphin: ['Regardez, des dauphins nous accompagnent !', 'Encore les dauphins ! Ils adorent jouer avec le bateau.'],
+    gull: ['Des mouettes ! On n\'est jamais bien loin de la côte.'],
+    whale: ['Oh ! Une baleine, là-bas ! Quelle chance !'],
+    turtle: ['Une tortue de mer nage tranquillement près de l\'île.'],
+  };
+  // Le capitaine commente, sans couper un conseil en cours
+  function remark(kind) {
+    const n = G.seen[kind] || 0; G.seen[kind] = n + 1;
+    const lines = ANIMAL_LINES[kind];
+    if (n >= lines.length) return;
+    if (G.msgTime > 0 || G.msgQueue.length) G.msgQueue.push(lines[n]);
+    else say(lines[n], 5);
+  }
+  // point dans la vue, à `dist` devant le bateau, décalé d'un angle
+  function aheadOfBoat(dist, angle) {
+    const b = G.boat, a = b.h + angle;
+    return { x: b.x + Math.sin(a) * dist, y: b.y - Math.cos(a) * dist };
+  }
+  function splashAt(x, y, n, power) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, v = power * (0.4 + Math.random() * 0.6);
+      G.splash.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.4, r: 3 + Math.random() * 4 });
+    }
+  }
+
+  function updateAnimals(dt) {
+    const b = G.boat;
+    // --- apparitions ---
+    if ((G.nextDolphin -= dt) <= 0) {
+      G.nextDolphin = 22 + Math.random() * 15;
+      const side = Math.random() < 0.5 ? -1 : 1, p = aheadOfBoat(230, side * 0.55);
+      if (!blocked(p.x, p.y, 120)) {
+        const n = 2 + Math.floor(Math.random() * 2);
+        for (let k = 0; k < n; k++) {
+          G.animals.push({ kind: 'dolphin', x: p.x + (Math.random() - 0.5) * 70, y: p.y + (Math.random() - 0.5) * 70, h: b.h + side * 0.15, speed: Math.max(b.speed + 35, 100), age: 0, life: 9, phase: k * 0.37 + Math.random() * 0.2, wasUp: false });
+        }
+        sfx.dolphin(); remark('dolphin');
+      } else G.nextDolphin = 3;
+    }
+    if ((G.nextGull -= dt) <= 0) {
+      G.nextGull = 14 + Math.random() * 10;
+      const n = 1 + Math.floor(Math.random() * 3), circle = Math.random() < 0.5;
+      const dir = Math.random() * TAU;
+      for (let k = 0; k < n; k++) {
+        if (circle) {
+          G.animals.push({ kind: 'gull', mode: 'circle', ang: dir + k * 0.9, rad: 140 + k * 35, spin: (k % 2 ? 1 : -1) * 0.7, age: 0, life: 11, flap: Math.random() * 6 });
+        } else {
+          const start = { x: b.x - Math.sin(dir) * 520 + k * 40, y: b.y + Math.cos(dir) * 520 + k * 30 };
+          G.animals.push({ kind: 'gull', mode: 'line', x: start.x, y: start.y, h: dir + (Math.random() - 0.5) * 0.3, speed: 140, age: 0, life: 9, flap: Math.random() * 6 });
+        }
+      }
+      sfx.gull(); remark('gull');
+    }
+    if (G.nextWhale !== null && (G.nextWhale -= dt) <= 0) {
+      let placed = false;
+      for (let tries = 0; tries < 12 && !placed; tries++) {
+        const p = aheadOfBoat(320 - tries * 12, (tries % 2 ? -1 : 1) * (0.45 + Math.random() * 0.3));
+        // bien visible à l'écran (téléphone en hauteur ou en largeur)
+        const sx = (p.x - G.cam.x) * zoom, sy = (p.y - G.cam.y) * zoom;
+        const visible = Math.abs(sx) < W / 2 - 60 * zoom - 10 && Math.abs(sy) < H / 2 - 130 * zoom - 60;
+        if (visible && !blocked(p.x, p.y, 220)) {
+          G.animals.push({ kind: 'whale', x: p.x, y: p.y, h: b.h + Math.PI + (Math.random() - 0.5) * 0.4, speed: 18, age: 0, life: 13, spouted: [] });
+          placed = true;
+        }
+      }
+      G.nextWhale = placed ? null : 4; // une seule baleine par sortie
+      if (placed) remark('whale');
+    }
+    if (G.L.islands.length && (G.nextTurtle -= dt) <= 0) {
+      G.nextTurtle = 25 + Math.random() * 15;
+      // l'île la plus proche du bateau
+      const is = G.L.islands.reduce((m, i) => (Math.hypot(i.x - b.x, i.y - b.y) < Math.hypot(m.x - b.x, m.y - b.y) ? i : m));
+      if (Math.hypot(is.x - b.x, is.y - b.y) < is.r + 500) {
+        const a = Math.atan2(b.y - is.y, b.x - is.x) + (Math.random() - 0.5) * 1.2;
+        G.animals.push({ kind: 'turtle', island: is, ang: a, rad: is.r * 1.18, spin: (Math.random() < 0.5 ? -1 : 1) * 0.05, age: 0, life: 18 });
+        remark('turtle');
+      } else G.nextTurtle = 5;
+    }
+
+    // voiliers qui passent au loin
+    if ((G.nextSail -= dt) <= 0) {
+      G.nextSail = 18 + Math.random() * 14;
+      const side = Math.random() < 0.5 ? -1 : 1, p = aheadOfBoat(380, side * (0.6 + Math.random() * 0.4));
+      // il navigue vent de travers, en traversant notre route
+      const h1 = G.wind + Math.PI / 2 + 0.3, h2 = G.wind - Math.PI / 2 - 0.3;
+      const toward = Math.atan2(b.x - p.x, -(b.y - p.y));
+      const h = Math.abs(norm(h1 - toward)) < Math.abs(norm(h2 - toward)) ? h1 : h2;
+      if (!blocked(p.x, p.y, 120)) G.animals.push({ kind: 'sailboat', x: p.x, y: p.y, h, speed: 70, age: 0, life: 22, color: HULL_COLORS[Math.floor(Math.random() * HULL_COLORS.length)] });
+      else G.nextSail = 4;
+    }
+
+    // --- déplacements ---
+    G.animals.forEach((an) => {
+      an.age += dt;
+      if (an.kind === 'dolphin') {
+        an.h += norm(b.h - an.h) * Math.min(1, dt * 0.8); // ils suivent le bateau
+        an.x += Math.sin(an.h) * an.speed * dt; an.y -= Math.cos(an.h) * an.speed * dt;
+        const p = (an.age / 1.7 + an.phase) % 1, up = p < 0.45;
+        if (up !== an.wasUp) splashAt(an.x, an.y, 8, 70);
+        an.wasUp = up;
+        if (blocked(an.x, an.y, 30)) an.life = Math.min(an.life, an.age + 0.3);
+      } else if (an.kind === 'gull') {
+        an.flap += dt * 9;
+        if (an.mode === 'circle') { an.ang += an.spin * dt; an.x = b.x + Math.cos(an.ang) * an.rad; an.y = b.y + Math.sin(an.ang) * an.rad; an.h = an.ang + (an.spin > 0 ? Math.PI : 0); }
+        else { an.h += Math.sin(an.age * 1.3) * 0.25 * dt; an.x += Math.sin(an.h) * an.speed * dt; an.y -= Math.cos(an.h) * an.speed * dt; }
+        if (Math.random() < dt * 0.08) sfx.gull();
+      } else if (an.kind === 'whale') {
+        an.x += Math.sin(an.h) * an.speed * dt; an.y -= Math.cos(an.h) * an.speed * dt;
+        // si le bateau s'approche trop, la baleine plonge tranquillement
+        if (an.age < 9.5 && Math.hypot(b.x - an.x, b.y - an.y) < 150) an.age = 9.5;
+        [2.5, 6.5].forEach((ts, i) => {
+          if (an.age > ts && !an.spouted[i]) { an.spouted[i] = true; sfx.spout(); an.spout = 0; }
+        });
+        if (an.spout !== undefined) { an.spout += dt; if (an.spout > 2) an.spout = undefined; }
+        if (an.age > 11 && !an.splashed) { an.splashed = true; splashAt(an.x - Math.sin(an.h) * 110, an.y + Math.cos(an.h) * 110, 20, 120); }
+      } else if (an.kind === 'sailboat') {
+        an.x += Math.sin(an.h) * an.speed * dt; an.y -= Math.cos(an.h) * an.speed * dt;
+        // il évite la côte, les îles et notre bateau en s'éclipsant doucement
+        const near = Math.hypot(b.x - an.x, b.y - an.y) < 90;
+        if ((blocked(an.x + Math.sin(an.h) * 120, an.y - Math.cos(an.h) * 120, 20) || near) && an.life - an.age > 1.5) an.life = an.age + 1.5;
+      } else if (an.kind === 'turtle') {
+        an.ang += an.spin * dt;
+        an.x = an.island.x + Math.cos(an.ang) * an.rad; an.y = an.island.y + Math.sin(an.ang) * an.rad;
+        an.h = an.ang + (an.spin > 0 ? Math.PI : 0);
+      }
+    });
+    G.animals = G.animals.filter((an) => an.age < an.life);
+    G.splash.forEach((s) => { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; });
+    G.splash = G.splash.filter((s) => s.life > 0);
+  }
+
+  // apparition / disparition en douceur
+  const fade = (an, inT = 1, outT = 1.5) => clamp(Math.min(an.age / inT, (an.life - an.age) / outT), 0, 1);
+
+  function drawAnimals(air, t) {
+    G.animals.forEach((an) => {
+      const isAir = an.kind === 'gull';
+      if (isAir !== air) return;
+      ctx.save();
+      ctx.globalAlpha = fade(an);
+      if (an.kind === 'dolphin') drawDolphin(an);
+      else if (an.kind === 'gull') drawGull(an);
+      else if (an.kind === 'whale') drawWhale(an, t);
+      else if (an.kind === 'turtle') drawTurtle(an, t);
+      else if (an.kind === 'sailboat') drawSailboat(an.x, an.y, an.h, an.color, norm(an.h - G.wind), t, 0.85);
+      ctx.restore();
+    });
+    if (!air) {
+      G.splash.forEach((s) => {
+        ctx.fillStyle = `rgba(255,255,255,${Math.min(1, s.life * 2)})`;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill();
+      });
+    }
+  }
+
+  function dolphinShape() {
+    ctx.beginPath();
+    ctx.moveTo(0, -38); // rostre
+    ctx.bezierCurveTo(9, -30, 13, -8, 9, 14);
+    ctx.bezierCurveTo(7, 24, 3, 30, 2, 34);
+    ctx.lineTo(13, 44); ctx.lineTo(0, 40); ctx.lineTo(-13, 44); ctx.lineTo(-2, 34);
+    ctx.bezierCurveTo(-3, 30, -7, 24, -9, 14);
+    ctx.bezierCurveTo(-13, -8, -9, -30, 0, -38);
+    ctx.closePath();
+  }
+  function drawDolphin(an) {
+    const p = (an.age / 1.7 + an.phase) % 1;
+    const up = p < 0.45, h = up ? Math.sin((p / 0.45) * Math.PI) : 0;
+    ctx.translate(an.x, an.y); ctx.rotate(an.h);
+    if (up) {
+      // ombre sur l'eau
+      ctx.fillStyle = 'rgba(0,40,70,0.25)';
+      ctx.save(); ctx.scale(0.9, 0.9); dolphinShape(); ctx.fill(); ctx.restore();
+      // saut : le dauphin monte et grossit un peu
+      ctx.translate(-h * 10, -h * 22); ctx.scale(1 + h * 0.3, 1 + h * 0.3);
+      ctx.fillStyle = '#6f8ea8'; ctx.strokeStyle = '#2f4a60'; ctx.lineWidth = 3;
+      dolphinShape(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#a9c4d8'; // reflet
+      ctx.beginPath(); ctx.ellipse(-3, -12, 3, 14, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#4c6a82'; // nageoires
+      ctx.beginPath(); ctx.moveTo(9, -4); ctx.lineTo(20, 8); ctx.lineTo(8, 4); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-9, -4); ctx.lineTo(-20, 8); ctx.lineTo(-8, 4); ctx.fill();
+      ctx.fillStyle = '#1b2b38'; // œil
+      ctx.beginPath(); ctx.arc(5, -24, 2, 0, TAU); ctx.arc(-5, -24, 2, 0, TAU); ctx.fill();
+    } else {
+      // sous l'eau : silhouette sombre + aileron
+      ctx.fillStyle = 'rgba(30,70,110,0.35)';
+      dolphinShape(); ctx.fill();
+      ctx.fillStyle = '#4c6a82';
+      ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(5, 8); ctx.lineTo(-5, 8); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  function drawGull(an) {
+    const alt = 45, w = Math.sin(an.flap) * 0.5;
+    // ombre sur l'eau
+    ctx.save(); ctx.translate(an.x + alt * 0.6, an.y + alt); ctx.rotate(an.h);
+    ctx.fillStyle = 'rgba(0,40,70,0.2)';
+    ctx.beginPath(); ctx.moveTo(-26, 4 + w * 8); ctx.quadraticCurveTo(0, -8, 26, 4 + w * 8); ctx.quadraticCurveTo(0, 2, -26, 4 + w * 8); ctx.fill();
+    ctx.restore();
+    // oiseau
+    ctx.translate(an.x, an.y); ctx.rotate(an.h);
+    ctx.strokeStyle = '#3a3a3a'; ctx.lineWidth = 2.5; ctx.fillStyle = '#ffffff';
+    for (const s of [-1, 1]) { // ailes
+      ctx.beginPath(); ctx.moveTo(0, -2);
+      ctx.quadraticCurveTo(s * 14, -12 - w * 10, s * 30, 2 + w * 10);
+      ctx.quadraticCurveTo(s * 14, 0, 0, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3a3a3a'; // bout des ailes noir
+      ctx.beginPath(); ctx.arc(s * 28, 1 + w * 10, 3.5, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff';
+    }
+    ctx.beginPath(); ctx.ellipse(0, 0, 5, 13, 0, 0, TAU); ctx.fill(); ctx.stroke(); // corps
+    ctx.fillStyle = '#ffb020'; ctx.beginPath(); ctx.moveTo(-2, -12); ctx.lineTo(0, -18); ctx.lineTo(2, -12); ctx.fill(); // bec
+  }
+
+  function drawWhale(an, t) {
+    // la baleine émerge, souffle deux fois puis plonge en montrant sa queue
+    const surf = clamp(Math.min(an.age / 1.5, (10.5 - an.age) / 1.5), 0, 1);
+    ctx.save();
+    ctx.translate(an.x, an.y); ctx.rotate(an.h);
+    // remous autour du dos
+    ctx.strokeStyle = `rgba(255,255,255,${0.5 * surf})`; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(0, 10, 60 + Math.sin(t * 3) * 4, 125, 0, 0, TAU); ctx.stroke();
+    // dos
+    ctx.globalAlpha *= 0.35 + 0.65 * surf;
+    ctx.fillStyle = '#3d5466'; ctx.strokeStyle = '#1f2f3c'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(0, 0, 44, 110, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#5a748a'; ctx.beginPath(); ctx.ellipse(-10, -30, 10, 45, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#1f2f3c'; ctx.beginPath(); ctx.ellipse(0, -70, 4, 6, 0, 0, TAU); ctx.fill(); // évent
+    ctx.restore();
+    // queue qui sort de l'eau à la fin
+    if (an.age > 9.5) {
+      const k = clamp((an.age - 9.5) / 1.5, 0, 1), up = Math.sin(k * Math.PI);
+      ctx.save(); ctx.translate(an.x - Math.sin(an.h) * 110, an.y + Math.cos(an.h) * 110); ctx.rotate(an.h);
+      ctx.globalAlpha = up; ctx.scale(1 + up * 0.4, 1 + up * 0.4);
+      ctx.fillStyle = '#3d5466'; ctx.strokeStyle = '#1f2f3c'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, -10);
+      ctx.bezierCurveTo(20, 0, 50, -5, 70, 20); ctx.bezierCurveTo(45, 18, 20, 22, 0, 30);
+      ctx.bezierCurveTo(-20, 22, -45, 18, -70, 20); ctx.bezierCurveTo(-50, -5, -20, 0, 0, -10);
+      ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    // jet d'eau
+    if (an.spout !== undefined) {
+      const k = an.spout / 2, bx = an.x + Math.sin(an.h) * 70, by = an.y - Math.cos(an.h) * 70;
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * TAU + i, rr = 10 + k * 70 * (0.5 + hash(i, 3) * 0.6);
+        ctx.fillStyle = `rgba(255,255,255,${(1 - k) * 0.85})`;
+        ctx.beginPath(); ctx.arc(bx + Math.cos(a) * rr * 0.6, by + Math.sin(a) * rr * 0.6 - k * 30, 8 + k * 14, 0, TAU); ctx.fill();
+      }
+    }
+  }
+
+  function drawTurtle(an, t) {
+    ctx.translate(an.x, an.y); ctx.rotate(an.h);
+    ctx.globalAlpha *= 0.85; // juste sous la surface
+    const paddle = Math.sin(t * 3) * 0.5;
+    ctx.fillStyle = '#5f9e5a'; ctx.strokeStyle = '#2e5c2b'; ctx.lineWidth = 2.5;
+    for (const s of [-1, 1]) { // nageoires
+      ctx.save(); ctx.translate(s * 13, -8); ctx.rotate(s * (0.6 + paddle));
+      ctx.beginPath(); ctx.ellipse(s * 8, 0, 11, 5, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.translate(s * 11, 14); ctx.rotate(s * (0.4 - paddle));
+      ctx.beginPath(); ctx.ellipse(s * 5, 2, 6, 4, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    ctx.beginPath(); ctx.ellipse(0, -24, 7, 8, 0, 0, TAU); ctx.fill(); ctx.stroke(); // tête
+    ctx.fillStyle = '#8a6a3a'; ctx.strokeStyle = '#4f3b1d'; // carapace
+    ctx.beginPath(); ctx.ellipse(0, 2, 15, 20, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#b8955a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, 2, 7, 9, 0, 0, TAU); ctx.moveTo(0, -18); ctx.lineTo(0, -7); ctx.moveTo(0, 11); ctx.lineTo(0, 22); ctx.moveTo(-15, 2); ctx.lineTo(-7, 2); ctx.moveTo(15, 2); ctx.lineTo(7, 2); ctx.stroke();
+  }
+
+  // ---------- Rendu ----------
+  function render() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = '#2a9fd6'; ctx.fillRect(0, 0, W, H);
+    if (!G) return;
+    const b = G.boat, t = G.t;
+    ctx.save();
+    ctx.translate(W / 2, H / 2); ctx.scale(zoom, zoom); ctx.translate(-G.cam.x, -G.cam.y);
+    const vw = W / zoom / 2 + 150, vh = H / zoom / 2 + 150;
+    const x0 = G.cam.x - vw, x1 = G.cam.x + vw, y0 = G.cam.y - vh, y1 = G.cam.y + vh;
+
+    // vaguelettes
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    const step = 110;
+    for (let gx = Math.floor(x0 / step) * step; gx < x1; gx += step) {
+      for (let gy = Math.floor(y0 / step) * step; gy < y1; gy += step) {
+        const r = hash(gx, gy);
+        if (r < 0.45) continue;
+        const px = gx + r * 80, py = gy + hash(gy, gx) * 80 + Math.sin(t * 1.5 + r * 10) * 6;
+        ctx.beginPath(); ctx.arc(px, py, 14, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+      }
+    }
+
+    drawShallows();
+
+    // limite de la zone
+    const B = G.bounds;
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.setLineDash([30, 30]); ctx.lineWidth = 6;
+    ctx.strokeRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); ctx.setLineDash([]);
+
+    // traînées de vent
+    const wdx = Math.sin(G.wind + Math.PI), wdy = -Math.cos(G.wind + Math.PI);
+    ctx.lineWidth = 3;
+    G.streaks.forEach((s) => {
+      const a = Math.min(1, s.life) * 0.5;
+      ctx.strokeStyle = `rgba(255,255,255,${a})`;
+      ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - wdx * 60, s.y - wdy * 60); ctx.stroke();
+    });
+
+    // sillage
+    G.wake.forEach((w) => {
+      ctx.fillStyle = `rgba(255,255,255,${w.life * 0.35})`;
+      ctx.beginPath(); ctx.arc(w.x, w.y, 6 + (1.6 - w.life) * 10, 0, TAU); ctx.fill();
+    });
+
+    // îles
+    G.L.islands.forEach((is, i) => drawIsland(is, G.islandShapes[i]));
+
+    // côte, port, maisons, digues
+    drawPort(t);
+
+    // bateaux amarrés et au mouillage
+    G.moored.forEach((o) => drawSailboat(o.x, o.y, o.h, o.color, null, t, 0.8));
+    G.anchored.forEach((o) => drawSailboat(o.x, o.y, o.h + Math.sin(t * 0.7 + o.bob) * 0.06, o.color, null, t, 0.85));
+
+    // animaux dans l'eau (baleine, tortue, dauphins) et voiliers qui passent
+    drawAnimals(false, t);
+
+    // zone d'arrivée dans le bassin
+    drawFinish(t);
+
+    // balises du chenal et bouées
+    drawMarks(t);
+    G.buoys.forEach((bu, i) => { if (!bu.gate) drawBuoy(bu, i, t); });
+
+    // point touché
+    if (G.tapMark) {
+      const m = G.tapMark, k = 1 - m.life;
+      ctx.strokeStyle = `rgba(255,255,255,${m.life})`; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(m.x, m.y, 20 + k * 40, 0, TAU); ctx.stroke();
+    }
+
+    // zone « face au vent » quand on y est
+    const rel = norm(b.h - G.wind);
+    if (Math.abs(rel) < 35 * DEG) {
+      ctx.fillStyle = 'rgba(255,80,80,0.18)';
+      ctx.beginPath(); ctx.moveTo(b.x, b.y);
+      ctx.arc(b.x, b.y, 220, G.wind - Math.PI / 2 - 30 * DEG, G.wind - Math.PI / 2 + 30 * DEG); ctx.closePath(); ctx.fill();
+    }
+
+    // flèche vers l'objectif
+    const tgt = guideTarget();
+    const ang = Math.atan2(tgt.y - b.y, tgt.x - b.x), dist = Math.hypot(tgt.x - b.x, tgt.y - b.y);
+    if (dist > 160) {
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang);
+      ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+      const r0 = 95 + Math.sin(t * 5) * 5;
+      ctx.beginPath(); ctx.moveTo(r0 + 34, 0); ctx.lineTo(r0, -20); ctx.lineTo(r0 + 6, 0); ctx.lineTo(r0, 20); ctx.closePath();
+      ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+
+    drawBoat(b, rel, t);
+    drawAnimals(true, t); // mouettes, au-dessus du bateau
+    ctx.restore();
+  }
+
+  function drawIsland(is, shape) {
+    const path = (scale) => {
+      ctx.beginPath();
+      shape.forEach((k, i) => {
+        const a = (i / shape.length) * TAU, r = is.r * k * scale;
+        const x = is.x + Math.cos(a) * r, y = is.y + Math.sin(a) * r;
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.closePath();
+    };
+    ctx.fillStyle = 'rgba(160,235,240,0.55)'; path(1.3); ctx.fill();   // eau peu profonde
+    ctx.fillStyle = '#f1dca0'; path(1.05); ctx.fill();                   // plage
+    ctx.fillStyle = '#6fbf5a'; path(0.82); ctx.fill();                   // herbe
+    ctx.fillStyle = '#4c9a40';
+    for (let k = 0; k < 6; k++) {                                         // arbres
+      const a = hash(is.x + k, is.y) * TAU, d = hash(k, is.x) * is.r * 0.55;
+      ctx.beginPath(); ctx.arc(is.x + Math.cos(a) * d, is.y + Math.sin(a) * d, is.r * 0.13 + 8, 0, TAU); ctx.fill();
+    }
+  }
+
+  // Bancs de sable et chenal (sortie « Le chenal ») — dessinés sous tout le reste
+  function drawShallows() {
+    if (!G.L.shallows) return;
+    const P = G.port;
+    ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(P.dir);
+    ctx.beginPath(); ctx.moveTo(-1500, -Math.min(0, coastS(-1500)));
+    for (let u = -1500; u <= 1500; u += 50) ctx.lineTo(u, -shallowEdge(u));
+    for (let u = 1500; u >= -1500; u -= 50) ctx.lineTo(u, -Math.min(0, coastS(u)) + 2);
+    ctx.closePath();
+    ctx.fillStyle = '#8fdcd0'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 6; ctx.setLineDash([4, 18]); ctx.stroke(); ctx.setLineDash([]);
+    // taches de sable
+    ctx.fillStyle = 'rgba(240,222,160,0.75)';
+    for (let k = 0; k < 40; k++) {
+      const u = (hash(k, 7) - 0.5) * 2800, s = 150 + hash(7, k) * (G.L.shallows - 250);
+      const w = portToWorld(P, u, s);
+      if (distToPath(w.x, w.y, G.chanPath) < CHANNEL_HALF + 90) continue;
+      ctx.beginPath(); ctx.ellipse(u, -s, 40 + hash(k, k) * 70, 22 + hash(k, 3) * 30, hash(3, k) * 3, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+    // le chenal : eau profonde
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#2a9fd6'; ctx.lineWidth = CHANNEL_HALF * 2;
+    ctx.beginPath(); G.chanPath.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 4; ctx.setLineDash([20, 26]); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  function drawHouse(x, y, r) {
+    const w = 60 + (r * 7 % 1) * 24, h = 46, roofs = ['#c8553d', '#d9822b', '#b24a3a', '#5b7fa6', '#8a6a52'];
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x - w / 2 + 7, y - h / 2 + 7, w, h);
+    ctx.fillStyle = roofs[Math.floor(r * 97) % roofs.length]; ctx.fillRect(x - w / 2, y - h / 2, w, h);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x - w / 2, y, w, h / 2); // pente à l'ombre
+    ctx.strokeStyle = 'rgba(60,30,20,0.55)'; ctx.lineWidth = 3;
+    ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+    ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.lineTo(x + w / 2, y); ctx.stroke(); // faîtage
+    if (r > 0.8) { ctx.fillStyle = '#7d5a48'; ctx.fillRect(x + w / 4, y - h / 2 + 4, 9, 9); } // cheminée
+  }
+
+  function drawPort(t) {
+    const P = G.port, Wb = BASIN_W, D = BASIN_D, U = 4000;
+    ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(P.dir); // repère local : x = u, y = -s
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const coastLine = (a, c) => { const st = a < c ? 40 : -40; for (let u = a; st > 0 ? u <= c : u >= c; u += st) ctx.lineTo(u, -coastS(u)); };
+    // plages et eau claire le long de la côte
+    for (const [a, c] of [[-U, -Wb - 110], [Wb + 110, U]]) {
+      ctx.beginPath(); ctx.moveTo(a, -coastS(a)); coastLine(a, c);
+      ctx.strokeStyle = 'rgba(170,235,240,0.6)'; ctx.lineWidth = 150; ctx.stroke();
+      ctx.strokeStyle = '#efd9a0'; ctx.lineWidth = 70; ctx.stroke();
+    }
+    // la terre
+    ctx.beginPath(); ctx.moveTo(-U, -coastS(-U)); coastLine(-U, -Wb); ctx.lineTo(-Wb, 0); ctx.lineTo(-Wb, D); ctx.lineTo(Wb, D); ctx.lineTo(Wb, 0); coastLine(Wb, U);
+    ctx.lineTo(U, 3000); ctx.lineTo(-U, 3000); ctx.closePath();
+    ctx.fillStyle = '#86c66a'; ctx.fill();
+    // arbres et champs dans les terres
+    for (let gu = -2400; gu <= 2400; gu += 150) {
+      for (let gy = 120; gy < 1500; gy += 140) {
+        const r = hash(gu * 0.13 + P.dir, gy * 0.07);
+        if (r < 0.45 || (Math.abs(gu) < 1250 && gy < 820) || gy < -coastS(gu) + 100 || (gy > D + 100 && gy < D + 200)) continue;
+        ctx.fillStyle = r > 0.8 ? '#5aa548' : '#4c9a40';
+        ctx.beginPath(); ctx.arc(gu + (r - 0.5) * 60, gy, 26 + r * 22, 0, TAU); ctx.fill();
+      }
+    }
+    // route le long du port
+    ctx.fillStyle = '#9a968e'; ctx.fillRect(-U, D + 128, 2 * U, 44);
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 4; ctx.setLineDash([26, 22]);
+    ctx.beginPath(); ctx.moveTo(-U, D + 150); ctx.lineTo(U, D + 150); ctx.stroke(); ctx.setLineDash([]);
+    // quais pavés et bassin
+    ctx.fillStyle = '#d8d0c0'; ctx.fillRect(-Wb - 120, -4, 2 * Wb + 240, D + 128);
+    ctx.fillStyle = '#2a9fd6'; ctx.fillRect(-Wb, -8, 2 * Wb, D + 8);
+    ctx.strokeStyle = '#7d776c'; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(-Wb, 0); ctx.lineTo(-Wb, D); ctx.lineTo(Wb, D); ctx.lineTo(Wb, 0); ctx.stroke();
+    ctx.fillStyle = '#3f3a33'; // bittes d'amarrage
+    for (let y = 40; y < D; y += 72) { ctx.beginPath(); ctx.arc(-Wb - 12, y, 5, 0, TAU); ctx.arc(Wb + 12, y, 5, 0, TAU); ctx.fill(); }
+    // maisons du village
+    for (let gu = -1150; gu <= 1150; gu += 112) {
+      for (let gy = 40; gy < 800; gy += 100) {
+        const r = hash(gu * 0.37 + P.x * 0.01, gy * 0.21 + P.y * 0.01);
+        if (r < 0.3) continue;
+        const hx = gu + (hash(gy, gu) - 0.5) * 18;
+        if (Math.abs(hx) < Wb + 165 && gy < D + 200) continue; // quais
+        if (gy > D + 95 && gy < D + 205) continue;               // route
+        if (gy < -coastS(hx) + 75) continue;                      // plage
+        drawHouse(hx, gy, r);
+      }
+    }
+    // digues
+    JETTIES.forEach(([a, c]) => {
+      ctx.beginPath(); ctx.moveTo(a.u, -a.s); ctx.lineTo(c.u, -c.s);
+      ctx.strokeStyle = '#6f6a62'; ctx.lineWidth = 38; ctx.stroke();
+      ctx.strokeStyle = '#bdb6aa'; ctx.lineWidth = 28; ctx.stroke();
+    });
+    // phare au bout de la grande digue, feu vert sur la petite
+    const glow = 0.45 + 0.35 * Math.sin(t * 3);
+    ctx.fillStyle = `rgba(255,235,140,${glow})`; ctx.beginPath(); ctx.arc(-100, -170, 40, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(-100, -170, 22, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e8443a'; ctx.beginPath(); ctx.arc(-100, -170, 12, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#2e9d4f'; ctx.beginPath(); ctx.arc(Wb, -100, 14, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFinish(t) {
+    const f = G.finishPt, active = G.next >= G.buoys.length;
+    ctx.setLineDash([18, 14]); ctx.lineWidth = 6;
+    ctx.strokeStyle = active ? '#ffd23f' : 'rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.arc(f.x, f.y, 110 + (active ? Math.sin(t * 4) * 6 : 0), 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    if (active) {
+      ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 5;
+      ctx.font = 'bold 30px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.strokeText('ARRIVÉE', f.x, f.y); ctx.fillText('ARRIVÉE', f.x, f.y);
+    }
+  }
+
+  // Balises du chenal : bouées rouges (cylindres) et vertes (cônes)
+  function drawMarks(t) {
+    const tgt = currentTarget(), activeGate = tgt && tgt.gate ? tgt.gi : -1;
+    if (activeGate >= 0) { // pointillés entre les deux balises de la porte à passer
+      const [m1, m2] = G.marks.filter((m) => m.gate === activeGate);
+      const p = (t * 0.8) % 1;
+      ctx.strokeStyle = 'rgba(255,210,63,0.9)'; ctx.lineWidth = 6; ctx.setLineDash([14, 14]); ctx.lineDashOffset = -t * 40;
+      ctx.beginPath(); ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      ctx.strokeStyle = `rgba(255,210,63,${1 - p})`;
+      [m1, m2].forEach((m) => { ctx.beginPath(); ctx.arc(m.x, m.y, 24 + p * 40, 0, TAU); ctx.stroke(); });
+    }
+    G.marks.forEach((m, i) => {
+      const bob = Math.sin(t * 2 + i) * 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(m.x + 5, m.y + 7, 20, 15, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 4;
+      if (m.color === 'red') {
+        ctx.fillStyle = '#e8443a';
+        ctx.beginPath(); ctx.rect(m.x - 15, m.y - 15 + bob, 30, 30); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#2e9d4f';
+        ctx.beginPath(); ctx.moveTo(m.x, m.y - 20 + bob); ctx.lineTo(m.x + 18, m.y + 14 + bob); ctx.lineTo(m.x - 18, m.y + 14 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    });
+  }
+
+  function drawBuoy(bu, i, t) {
+    const passed = i < G.next, active = i === G.next;
+    if (active) {
+      const p = (t * 0.8) % 1;
+      ctx.strokeStyle = `rgba(255,210,63,${1 - p})`; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(bu.x, bu.y, 30 + p * 60, 0, TAU); ctx.stroke();
+    }
+    const bob = Math.sin(t * 2 + i) * 3;
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.beginPath(); ctx.ellipse(bu.x + 6, bu.y + 8, 30, 22, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = passed ? '#5cc46b' : '#e8443a'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 4;
+    if (bu.name && !passed) ctx.fillStyle = '#f2b134'; // bouée du large : jaune
+    ctx.beginPath(); ctx.arc(bu.x, bu.y + bob, 30, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 34px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(passed ? '✓' : bu.name ? '★' : bu.label, bu.x, bu.y + bob + 2);
+  }
+
+  // Coque + voile (repère du bateau, proue vers le haut)
+  function hullPath() {
+    ctx.beginPath();
+    ctx.moveTo(0, -48);
+    ctx.bezierCurveTo(20, -28, 22, 10, 17, 40);
+    ctx.lineTo(-17, 40);
+    ctx.bezierCurveTo(-22, 10, -20, -28, 0, -48);
+    ctx.closePath();
+  }
+  function drawSail(rel, t, cloth) {
+    const s = rel >= 0 ? -1 : 1; // côté sous le vent
+    const a = Math.abs(rel);
+    let boom = s * clamp((a - 0.5) * 0.55 + 0.12, 0.1, 1.4);
+    let bulge = 14;
+    if (a < 35 * DEG) { boom = Math.sin(t * 14) * 0.35; bulge = Math.sin(t * 22) * 8; } // la voile faseye
+    const mx = 0, my = -14, L = 52;
+    const ex = mx - Math.sin(boom) * L, ey = my + Math.cos(boom) * L;
+    // la voile se gonfle du côté opposé au vent
+    const cxp = (mx + ex) / 2 - s * Math.cos(boom) * bulge, cyp = (my + ey) / 2 - s * Math.sin(boom) * bulge;
+    ctx.fillStyle = cloth; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(mx, my); ctx.quadraticCurveTo(cxp, cyp, ex, ey); ctx.lineTo(mx, my); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.fillStyle = '#0b3d5c'; ctx.beginPath(); ctx.arc(mx, my, 6, 0, TAU); ctx.fill();
+  }
+  // Les autres bateaux : voile rangée (rel = null) ou voile hissée
+  function drawSailboat(x, y, h, color, rel, t, sc) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(h); ctx.scale(sc, sc);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(6, 8, 22, 44, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = color; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 4; hullPath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#efe6d2';
+    ctx.beginPath(); ctx.moveTo(0, -36); ctx.bezierCurveTo(13, -20, 14, 10, 11, 33); ctx.lineTo(-11, 33); ctx.bezierCurveTo(-14, 10, -13, -20, 0, -36); ctx.fill();
+    if (rel === null) { // voile rangée sur la bôme, sous sa housse bleue
+      ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(0, 34); ctx.stroke();
+      ctx.strokeStyle = '#2c5d8a'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, 24); ctx.stroke();
+      ctx.fillStyle = '#0b3d5c'; ctx.beginPath(); ctx.arc(0, -14, 6, 0, TAU); ctx.fill();
+    } else drawSail(rel, t, '#ffffff');
+    ctx.restore();
+  }
+
+  function drawBoat(b, rel, t) {
+    ctx.save();
+    ctx.translate(b.x, b.y); ctx.rotate(b.h);
+    const roll = Math.sin(t * 2.2) * 0.03; ctx.rotate(roll);
+    // ombre
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath(); ctx.ellipse(6, 8, 22, 44, 0, 0, TAU); ctx.fill();
+    // coque
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 4;
+    hullPath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#c9a26b'; // pont en bois
+    ctx.beginPath(); ctx.moveTo(0, -36); ctx.bezierCurveTo(13, -20, 14, 10, 11, 33); ctx.lineTo(-11, 33); ctx.bezierCurveTo(-14, 10, -13, -20, 0, -36); ctx.fill();
+    ctx.fillStyle = '#e8443a'; ctx.fillRect(-17, 34, 34, 6);
+    drawSail(rel, t, '#fffbe8');
+    ctx.restore();
+    // capitaine : tête toujours droite pour être reconnaissable
+    const hx = b.x - Math.sin(b.h) * 22, hy = b.y + Math.cos(b.h) * 22;
+    drawHead(ctx, hx, hy - 8, 28);
+  }
+
+  // =====================================================================
+  // ---------- MODE CAMPING-CAR ----------
+  // Le camping-car roule tout seul vers le haut de l'écran en suivant la route.
+  // Le joueur touche la route à gauche ou à droite pour changer de voie.
+  // =====================================================================
+  const ROAD_HALF = 150, LANE = 75;
+  let RD = { a1: 220, f1: 0.0011, a2: 90, f2: 0.0029 }; // forme de la route (change selon la mission)
+  const roadX = (y) => RD.a1 * Math.sin(y * RD.f1) + RD.a2 * Math.sin(y * RD.f2 + 1);
+
+  // Les décors : couleur du sol, des bas-côtés et leur largeur
+  const THEME = {
+    forest: { ground: '#3d7337', verge: '#b5ad7a', vw: 55 },
+    village: { ground: '#cfc6b4', verge: '#e6dfcf', vw: 70 },
+    mountain: { ground: '#8fbf6a', verge: '#a9a59d', vw: 35 },
+    fog: { ground: '#9cc46a', verge: '#a7b77a', vw: 45 },
+    sea: { ground: '#d9d3a0', verge: '#e8d9a8', vw: 50 },
+    suburb: { ground: '#9cc97a', verge: '#c9c3b0', vw: 50 },
+  };
+
+  // Ce qu'on croise sur la route :
+  //  creature = sort du bord, puis s'arrête sur une voie ou traverse ; rider = roule devant nous ;
+  //  fixed = posé sur la route. « stay » : ne repart pas.
+  const WHO = {
+    boar: { kind: 'creature', r: 26, enter: 170, cross: 80, edge: 150, name: ['Un sanglier', 'Des sangliers'] },
+    person: { kind: 'creature', r: 20, enter: 90, cross: 50, edge: 80, name: ['Un passant', 'Des passants'] },
+    deer: { kind: 'creature', r: 26, enter: 200, cross: 110, edge: 150, name: ['Un chevreuil', 'Des chevreuils'] },
+    marmot: { kind: 'creature', r: 15, enter: 120, cross: 60, edge: 120, shy: true, name: ['Une marmotte', 'Des marmottes'] },
+    ball: { kind: 'creature', r: 15, enter: 150, cross: 150, edge: 120, name: ['Un ballon de plage', 'Des ballons de plage'] },
+    rock: { kind: 'creature', r: 26, enter: 380, cross: 0, edge: 150, stay: true, name: ['Une pierre', 'Des pierres'] },
+    cyclist: { kind: 'rider', r: 22, ride: 70, name: ['Un cycliste', 'Des cyclistes'] },
+    tractor: { kind: 'rider', r: 40, ride: 45, name: ['Un tracteur', 'Des tracteurs'] },
+    crate: { kind: 'fixed', r: 24, name: ['Une cagette renversée', 'Des cagettes renversées'] },
+    hay: { kind: 'fixed', r: 30, name: ['Une botte de paille', 'Des bottes de paille'] },
+    truck: { kind: 'fixed', r: 42, name: ['Une camionnette garée', 'Des camionnettes garées'] },
+    car: { kind: 'fixed', r: 40, name: ['Une voiture', 'Des voitures'] },
+    cone: { kind: 'fixed', r: 16, name: ['Un plot de travaux', 'Des plots de travaux'] },
+    oncoming: { kind: 'oncoming', r: 38, ride: 150, name: ['Une voiture en face', 'Des voitures en face'] },
+  };
+  const ITEMS = { baguette: 'Une baguette', fromage: 'Du fromage', pommes: 'Des pommes', fleurs: 'Des fleurs', croissants: 'Des croissants', melon: 'Un melon' };
+  const HIT_LINES = {
+    boar: ['Ouf ! Le sanglier a eu peur, il retourne dans la forêt.', 'Oups ! Pas de mal, mais attention aux suivants !', 'Aïe ! Tout le monde va bien. On repart doucement.'],
+    person: ['Oups ! Le passant a eu peur, mais tout va bien.', 'Pardon ! On fait plus attention.'],
+    deer: ['Le chevreuil a bondi dans le brouillard. Plus de peur que de mal !'],
+    marmot: ['La marmotte a filé dans son terrier !'],
+    ball: ['Boing ! Le ballon rebondit vers la plage.'],
+    rock: ['Bonk ! On contourne la pierre.'],
+    cyclist: ['Le cycliste fait un écart… Pardon ! On le double par l\'autre côté.'],
+    tractor: ['On a touché le tracteur ! Doublons-le par l\'autre côté.'],
+    crate: ['Les fruits roulent partout ! On contourne la cagette.'],
+    hay: ['La paille vole partout ! On contourne.'],
+    truck: ['Oups, la camionnette ! On passe à côté.'],
+    car: ['Oups, la voiture ! On se met à l\'autre pompe.'],
+    cone: ['Le plot est tombé ! On continue.'],
+    oncoming: ['Pouet pouet ! La voiture d\'en face a dû freiner. Restez à droite quand une voiture arrive !', 'Aïe ! Attention aux voitures qui arrivent en face.'],
+  };
+
+  function newDrive(index) {
+    const L = LEVELS[index];
+    RD = L.road;
+    const events = L.events.map((e, k) => ({ ...e, id: k, done: false }));
+    let freeLane = 0;
+    if (L.station) { // une pompe libre, l'autre occupée par une voiture
+      freeLane = Math.random() < 0.5 ? -1 : 1;
+      events.push({ id: 900, d: L.length, who: 'car', lane: -freeLane, quiet: true, done: false });
+      events.push({ id: 901, d: L.length, ahead: 1150, say: 'La pompe libre est ' + (freeLane < 0 ? 'à gauche' : 'à droite') + ', avec la lumière verte !', done: false });
+    }
+    G = {
+      mode: 'camper', index, L, t: 0, dist: 0, hits: 0, got: 0, total: events.filter((e) => e.item).length, freeLane,
+      van: { y: 0, off: LANE, target: LANE, speed: 0, x: roadX(0) + LANE, h: 0, bump: 0 }, // on roule à droite
+      things: [], events,
+      steer: null, tapMark: null, msgQueue: L.tips.slice(), msgTime: 0, msg: '', birdCool: 2, fog: L.fog ? 1 : 0, shake: 0, impacts: [],
+      cam: { x: roadX(-200), y: -200 }, lastProg: '',
+    };
+    say(null);
+  }
+
+  // à quelle distance avant l'endroit prévu chaque chose apparaît
+  function eventAhead(e) {
+    if (e.ahead) return e.ahead;
+    if (e.say) return 720;
+    if (e.who === 'oncoming') { const vc = e.speed || WHO.oncoming.ride; return 1100 * G.L.speed / (G.L.speed + vc); }
+    if (e.item) return 1000;
+    return { creature: 720, rider: 600, fixed: 1000 }[WHO[e.who].kind];
+  }
+
+  function eventMessage(e) {
+    if (e.msg) return e.msg;
+    const w = WHO[e.who], n = e.n || 1, nm = w.name[n > 1 ? 1 : 0];
+    const where = e.lane < 0 ? 'à gauche' : 'à droite', other = e.lane < 0 ? 'à droite' : 'à gauche';
+    if (e.who === 'oncoming') return 'Une voiture arrive en face ! Restez à droite.';
+    if (w.kind === 'rider') return nm + ' devant ! Doublez par ' + (e.lane < 0 ? 'la droite.' : 'la gauche.');
+    if (e.who === 'rock') return 'Chute de pierres ' + where + ' ! Passez ' + other + '.';
+    if (w.shy) return nm + ' sur la route ! ' + (n > 1 ? 'Elles se sauvent' : 'Elle se sauve') + ' quand on approche.';
+    if (e.cross) return nm + (n > 1 ? ' traversent ' : ' traverse ') + where + ' ! Restez ' + where + ', ' + (n > 1 ? 'ils vont' : 'il va') + ' de l\'autre côté.';
+    return nm + ' ' + where + ' ! Passez ' + other + '.';
+  }
+
+  function spawnEvent(e) {
+    if (e.say) { say(e.say, 5); return; }
+    if (e.who === 'oncoming') {
+      const sp = e.speed || WHO.oncoming.ride;
+      G.things.push({ who: 'oncoming', group: e.id, adult: true, y: G.van.y - 1100, off: -LANE, state: 'oncoming', r: WHO.oncoming.r, ride: sp, phase: 0, color: ['#e8443a', '#2f6fb0', '#f2b134', '#2e8b57', '#7a4fa0'][e.id % 5] });
+      if (!e.quiet) say(eventMessage(e), 4);
+      return;
+    }
+    if (e.item) { G.things.push({ who: e.item, item: true, y: -e.d, off: e.lane * LANE, state: 'item', r: 24, phase: 0, group: e.id }); return; }
+    const w = WHO[e.who], n = e.n || 1, side = e.from || e.lane; // côté d'où ça arrive
+    for (let k = 0; k < n; k++) {
+      const adult = k === 0 || !['boar', 'person', 'deer'].includes(e.who); // les petits suivent les grands
+      const spread = w.kind === 'creature' ? 40 : 75;
+      const th = {
+        who: e.who, group: e.id, adult, y: -e.d + k * spread - (n - 1) * spread / 2, side, cross: !!e.cross,
+        tx: e.lane * (LANE + (w.kind === 'creature' && k ? (k % 2 ? -30 : 30) : 0)),
+        phase: Math.random() * 6, r: adult ? w.r : w.r * 0.65, ride: e.speed || w.ride,
+      };
+      if (w.kind === 'creature') { th.state = 'warn'; th.timer = 1.1 + k * 0.12; th.off = side * (ROAD_HALF + w.edge + k * 18); }
+      else { th.state = w.kind === 'rider' ? 'ride' : 'fixed'; th.off = th.tx; }
+      th.x = roadX(th.y) + th.off;
+      G.things.push(th);
+    }
+    if (e.who === 'boar') sfx.grunt();
+    if (!e.quiet) say(eventMessage(e), 4);
+  }
+
+  function hitThing(b) {
+    const v = G.van, w = WHO[b.who];
+    b.touched = true;
+    v.bump = 1.0; v.speed *= 0.2; G.hits++; G.steer = null;
+    sfx.crash(); if (b.who === 'boar') sfx.grunt();
+    G.shake = 0.6; G.impacts.push({ x: (v.x + b.x) / 2, y: (v.y - 50 + b.y) / 2, life: 0.9 });
+    if (w.kind === 'creature' && !w.stay) {
+      // les animaux et passants s'écartent vers le bord le plus proche
+      G.things.forEach((o) => { if (o.group === b.group && o.state !== 'warn') { o.state = 'flee'; o.side = Math.sign(o.off) || o.side; } });
+    } else {
+      v.target = (b.off > v.off ? -1 : 1) * LANE; // le camping-car contourne tout seul
+    }
+    const lines = HIT_LINES[b.who];
+    say(lines[(G.hits - 1) % lines.length], 4);
+  }
+
+  function updateDrive(dt) {
+    G.t += dt;
+    const v = G.van, L = G.L;
+    // vitesse : on accélère doucement ; après un choc on s'arrête un instant
+    v.bump -= dt;
+    const want = v.bump > 0 ? 0 : L.speed;
+    v.speed += (want - v.speed) * Math.min(1, dt * (v.bump > 0 ? 8 : 0.8));
+    v.y -= v.speed * dt; G.dist = -v.y;
+    // le doigt indique où se placer sur la route
+    if (G.steer) v.target = clamp(G.steer.x - roadX(v.y), -ROAD_HALF + 42, ROAD_HALF - 42);
+    const d = v.target - v.off;
+    v.off += clamp(d, -230 * dt, 230 * dt);
+    v.x = roadX(v.y) + v.off;
+    v.h = Math.atan(roadX(v.y - 1) - roadX(v.y)) + clamp(d * 0.004, -0.3, 0.3);
+
+    G.events.forEach((e) => { if (!e.done && G.dist >= e.d - eventAhead(e)) { e.done = true; spawnEvent(e); } });
+
+    // deux cercles le long du camping-car pour les chocs
+    const circles = [-34, 34].map((k) => ({ x: v.x - Math.sin(v.h) * k, y: v.y + Math.cos(v.h) * k }));
+    G.things.forEach((b) => {
+      const w = WHO[b.who] || {};
+      b.phase += dt * 10;
+      if (b.state === 'warn') { b.timer -= dt; if (b.timer <= 0) b.state = 'enter'; }
+      else if (b.state === 'enter') {
+        b.off += clamp(b.tx - b.off, -w.enter * dt, w.enter * dt);
+        if (Math.abs(b.tx - b.off) < 1) b.state = w.stay ? 'fixed' : b.cross ? 'cross' : 'stand';
+      } else if (b.state === 'cross') {
+        b.off -= b.side * w.cross * dt;
+        if (Math.abs(b.off) > ROAD_HALF + 260) b.dead = true;
+      } else if (b.state === 'stand') {
+        if (v.y - b.y < (w.shy ? 380 : -260)) b.state = 'leave'; // passé (ou trop près pour les marmottes)
+      } else if (b.state === 'leave' || b.state === 'flee') {
+        b.off += Math.sign(b.side) * (b.state === 'flee' ? 320 : w.shy ? 240 : 150) * dt;
+        if (Math.abs(b.off) > ROAD_HALF + 260) b.dead = true;
+      } else if (b.state === 'ride') {
+        b.y -= b.ride * dt;
+      } else if (b.state === 'oncoming') {
+        b.y += b.ride * dt;
+        if (b.touched) b.off += clamp(-ROAD_HALF - 15 - b.off, -220 * dt, 220 * dt); // elle se range sur le bas-côté
+      } else if (b.state === 'picked') {
+        b.timer -= dt; if (b.timer <= 0) b.dead = true;
+      }
+      b.x = roadX(b.y) + b.off;
+      // ramasser les courses / chocs
+      if (b.state === 'item') {
+        if (circles.some((c) => Math.hypot(b.x - c.x, b.y - c.y) < 34 + 22)) {
+          b.state = 'picked'; b.timer = 0.7; G.got++; sfx.buoy();
+          say('Hop ! ' + ITEMS[b.who] + ' dans le panier. (' + G.got + ' sur ' + G.total + ')', 3);
+        }
+      } else if (!b.touched && ['enter', 'stand', 'cross', 'ride', 'fixed', 'oncoming'].includes(b.state) && v.bump <= 0) {
+        if (circles.some((c) => Math.hypot(b.x - c.x, b.y - c.y) < 34 + b.r)) hitThing(b);
+      }
+    });
+    G.things = G.things.filter((b) => !b.dead && b.y < v.y + 900);
+    G.shake = Math.max(0, G.shake - dt);
+    G.impacts.forEach((m) => (m.life -= dt)); G.impacts = G.impacts.filter((m) => m.life > 0);
+    engineRev(clamp(v.speed / L.speed, 0, 1));
+
+    // ambiance sonore
+    if ((G.birdCool -= dt) <= 0) {
+      G.birdCool = 4 + Math.random() * 6;
+      if (L.theme === 'sea') sfx.gull(); else if (L.theme !== 'fog' && L.theme !== 'village') sfx.bird();
+    }
+
+    // messages
+    if (G.msgTime > 0) { G.msgTime -= dt; if (G.msgTime <= 0) showNextMsg(); }
+
+    // caméra : le camping-car reste dans le bas de l'écran
+    G.cam.y = v.y - (H * 0.2) / zoom;
+    const camOff = L.theme === 'sea' ? -90 : 0; // au bord de mer, on regarde un peu vers la plage
+    G.cam.x += (roadX(v.y - 250) + camOff - G.cam.x) * Math.min(1, dt * 2);
+    if (G.tapMark) { G.tapMark.life -= dt; if (G.tapMark.life <= 0) G.tapMark = null; }
+
+    // distance restante (et le brouillard se lève à l'arrivée)
+    const rem = L.length - G.dist;
+    if (L.fog) G.fog = clamp(rem / 700, 0, 1);
+    let txt = rem > 250 ? L.dest + ' dans ' + (rem / 1000).toFixed(1).replace('.', ',') + ' km' : L.destHere;
+    if (G.total) txt = '🧺 ' + G.got + '/' + G.total + ' · ' + txt;
+    if (txt !== G.lastProg) { $('#progress').textContent = txt; G.lastProg = txt; }
+    if (rem <= 0) finish();
+  }
+
+  // ---------- Dessin du mode camping-car ----------
+  function renderDrive() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const v = G.van, t = G.t, L = G.L, th = L.theme, T = THEME[th];
+    ctx.fillStyle = T.ground; ctx.fillRect(0, 0, W, H);
+    const sh = G.shake * 22, shx = (Math.random() - 0.5) * sh, shy = (Math.random() - 0.5) * sh; // secousse après un choc
+    const toWorldView = () => { ctx.translate(W / 2 + shx, H / 2 + shy); ctx.scale(zoom, zoom); ctx.translate(-G.cam.x, -G.cam.y); };
+    ctx.save(); toWorldView();
+    const vw = W / zoom / 2 + 200, vh = H / zoom / 2 + 200;
+    const V = { x0: G.cam.x - vw, x1: G.cam.x + vw, y0: G.cam.y - vh, y1: G.cam.y + vh };
+    const endY = -L.length, endX = roadX(endY), nearEnd = V.y0 < endY + 900;
+    const inEnd = (x, y) => ((x - endX) / 660) ** 2 + ((y - endY + 220) / 460) ** 2 < 1;
+
+    drawGround(th, V, inEnd);
+    if (nearEnd) drawEndGround(th, endX, endY);
+    drawRoad(th, V, endY);
+    drawRoadside(th, V, t, inEnd);
+    drawStartSign(th);
+    if (nearEnd) drawEnd(th, endX, endY, t);
+    G.things.forEach((b) => { if (b.state !== 'warn') drawThing(b, t); });
+    if (G.tapMark) {
+      const m = G.tapMark, k = 1 - m.life;
+      ctx.strokeStyle = `rgba(255,255,255,${m.life})`; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(m.x, m.y, 20 + k * 40, 0, TAU); ctx.stroke();
+    }
+    drawVan(v, t);
+    drawCanopy(th, V, inEnd);
+    ctx.restore();
+
+    // brouillard (on voit seulement près du camping-car)
+    if (G.fog > 0) {
+      const sx = (v.x - G.cam.x) * zoom + W / 2, sy = (v.y - G.cam.y) * zoom + H / 2 - 110 * zoom;
+      const g = ctx.createRadialGradient(sx, sy, 110 * zoom, sx, sy, 430 * zoom);
+      g.addColorStop(0, 'rgba(228,232,236,0)'); g.addColorStop(1, `rgba(228,232,236,${0.94 * G.fog})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.save(); toWorldView();
+    if (G.fog > 0) drawFogHelpers(V, v, t);
+    // alertes « ! » au bord de la route avant qu'un animal ou un passant arrive
+    G.things.forEach((b) => {
+      if (G.L.fog || b.state !== 'warn' || !b.adult || (b.group !== undefined && b !== G.things.find((o) => o.group === b.group))) return;
+      const ex = roadX(b.y) + b.side * (ROAD_HALF + T.vw + 20), shake = Math.sin(t * 40) * 6;
+      if (b.who === 'boar' || b.who === 'deer') { ctx.fillStyle = '#5aa548'; ctx.beginPath(); ctx.arc(ex + shake, b.y, 34, 0, TAU); ctx.fill(); }
+      if (b.who === 'rock') { ctx.fillStyle = 'rgba(180,170,155,0.8)'; ctx.beginPath(); ctx.arc(ex + shake, b.y, 26 + Math.sin(t * 20) * 6, 0, TAU); ctx.fill(); }
+      drawAlert(ex, b.y - 60, 1, t);
+    });
+    G.impacts.forEach((m) => drawImpact(m));
+    ctx.restore();
+  }
+
+  // étoile « BOUM ! » à l'endroit du choc
+  function drawImpact(m) {
+    const k = 1 - m.life / 0.9, sc = 0.6 + Math.min(1, k * 4) * 0.6;
+    ctx.save(); ctx.translate(m.x, m.y); ctx.scale(sc, sc); ctx.globalAlpha = Math.min(1, m.life * 2.5);
+    ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#e8443a'; ctx.lineWidth = 6; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU, r = i % 2 ? 42 : 80; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.8); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e8443a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 6;
+    ctx.font = 'bold 34px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeText('BOUM !', 0, 2); ctx.fillText('BOUM !', 0, 2);
+    ctx.restore();
+  }
+
+  function drawAlert(x, y, alpha, t) {
+    const pulse = 1 + Math.sin(t * 10) * 0.12;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(pulse, pulse);
+    ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, 30, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0b3d5c'; ctx.font = 'bold 42px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('!', 0, 2); ctx.restore();
+  }
+
+  // phares, poteaux du bord de la route, et « ! » au-dessus des obstacles cachés dans le brouillard
+  function drawFogHelpers(V, v, t) {
+    const fx = v.x + Math.sin(v.h) * 66, fy = v.y - Math.cos(v.h) * 66;
+    ctx.save(); ctx.translate(fx, fy); ctx.rotate(v.h);
+    const g = ctx.createLinearGradient(0, 0, 0, -330);
+    g.addColorStop(0, 'rgba(255,245,190,0.45)'); g.addColorStop(1, 'rgba(255,245,190,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(26, 0); ctx.lineTo(110, -330); ctx.lineTo(-110, -330); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    for (let y = Math.floor(V.y0 / 150) * 150; y < V.y1; y += 150) {
+      const ahead = v.y - y;
+      if (ahead < -300 || ahead > 1200) continue;
+      const a = clamp(1 - ahead / 1400, 0.35, 1) * G.fog;
+      for (const s of [-1, 1]) {
+        const x = roadX(y) + s * (ROAD_HALF + THEME.fog.vw - 8);
+        ctx.globalAlpha = a; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#555'; ctx.lineWidth = 2;
+        ctx.fillRect(x - 5, y - 9, 10, 18); ctx.strokeRect(x - 5, y - 9, 10, 18);
+        ctx.fillStyle = '#ff8a1c'; ctx.beginPath(); ctx.arc(x, y - 3, 4, 0, TAU); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    // les phares des voitures d'en face percent un peu le brouillard
+    G.things.forEach((b) => {
+      if (b.who !== 'oncoming') return;
+      const ahead = v.y - b.y;
+      if (ahead < 300 || ahead > 1150) return;
+      ctx.globalAlpha = G.fog * clamp((1150 - ahead) / 500, 0, 0.9);
+      ctx.fillStyle = 'rgba(255,250,200,0.35)'; ctx.beginPath(); ctx.arc(b.x, b.y + 50, 70, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(b.x - 17, b.y + 47, 8, 0, TAU); ctx.arc(b.x + 17, b.y + 47, 8, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+  }
+
+  // ---------- Décors ----------
+  function drawGround(th, V, inEnd) {
+    const tiles = (step, fn) => {
+      for (let gx = Math.floor(V.x0 / step) * step; gx < V.x1; gx += step) for (let gy = Math.floor(V.y0 / step) * step; gy < V.y1; gy += step) fn(gx, gy, hash(gx * 0.7, gy * 0.3));
+    };
+    if (th === 'forest') {
+      tiles(120, (gx, gy, r) => {
+        ctx.fillStyle = r > 0.5 ? '#46803f' : '#376a32';
+        ctx.beginPath(); ctx.ellipse(gx + r * 90, gy + hash(gy, gx) * 90, 40 + r * 30, 26 + r * 20, r * 3, 0, TAU); ctx.fill();
+      });
+    } else if (th === 'village') {
+      const vw = THEME.village.vw;
+      for (let gy = Math.floor(V.y0 / 62) * 62; gy < V.y1; gy += 62) {
+        for (const s of [-1, 1]) {
+          const rx = roadX(gy), r = hash(gy * 0.13, s + 3);
+          const hx = rx + s * (ROAD_HALF + vw + 55);
+          if (!inEnd(hx, gy)) drawHouse(hx, gy, r);
+          const hx2 = rx + s * (ROAD_HALF + vw + 190);
+          if (r > 0.3 && !inEnd(hx2, gy)) drawHouse(hx2, gy + 18, hash(gy, s));
+        }
+      }
+    } else if (th === 'mountain') {
+      tiles(110, (gx, gy, r) => {
+        const dx = gx + 55 - roadX(gy + 55);
+        if (dx > ROAD_HALF + 10) { // falaise du côté droit
+          ctx.fillStyle = '#8f8a82'; ctx.fillRect(gx - 1, gy - 1, 112, 112);
+          ctx.fillStyle = '#7a756e'; ctx.beginPath(); ctx.ellipse(gx + r * 80 + 15, gy + hash(gy, gx) * 80 + 15, 30 + r * 20, 18 + r * 12, r * 3, 0, TAU); ctx.fill();
+          if (gy < -G.L.length + 2600 && r > 0.45) { ctx.fillStyle = '#f4f6f8'; ctx.beginPath(); ctx.ellipse(gx + 55, gy + 50, 36 + r * 20, 22, r * 2, 0, TAU); ctx.fill(); }
+        } else if (dx < -ROAD_HALF - 40 && r > 0.75) { // rochers dans les alpages
+          ctx.fillStyle = '#a8a49c'; ctx.beginPath(); ctx.arc(gx + r * 90, gy + hash(gy, gx) * 90, 10 + r * 10, 0, TAU); ctx.fill();
+        }
+      });
+    } else if (th === 'fog') {
+      const cols = ['#9cc46a', '#b9cf6e', '#d8c86a', '#86b65c', '#a6c46e'];
+      tiles(260, (gx, gy, r) => {
+        ctx.fillStyle = cols[Math.floor(r * cols.length)]; ctx.fillRect(gx, gy, 262, 262);
+        ctx.strokeStyle = 'rgba(0,0,0,0.07)'; ctx.lineWidth = 4;
+        for (let k = 20; k < 260; k += 30) { ctx.beginPath(); if (r > 0.5) { ctx.moveTo(gx + k, gy); ctx.lineTo(gx + k, gy + 260); } else { ctx.moveTo(gx, gy + k); ctx.lineTo(gx + 260, gy + k); } ctx.stroke(); }
+      });
+    } else if (th === 'sea') {
+      // plage puis mer à gauche de la route
+      const edge = (y, k) => roadX(y) - (ROAD_HALF + THEME.sea.vw + k);
+      const band = (k, color) => {
+        ctx.beginPath(); ctx.moveTo(V.x0 - 400, V.y1);
+        for (let y = V.y1; y >= V.y0; y -= 30) ctx.lineTo(edge(y, k), y);
+        ctx.lineTo(edge(V.y0, k), V.y0); ctx.lineTo(V.x0 - 400, V.y0); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+      };
+      band(0, '#efd9a0'); band(70, '#2a9fd6');
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 8; ctx.setLineDash([30, 20]); ctx.lineDashOffset = -G.t * 20;
+      ctx.beginPath(); for (let y = V.y1; y >= V.y0; y -= 30) ctx.lineTo(edge(y, 75), y); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3;
+      tiles(110, (gx, gy, r) => {
+        if (r < 0.4 || gx > edge(gy, 130)) return;
+        ctx.beginPath(); ctx.arc(gx + r * 80, gy + hash(gy, gx) * 80 + Math.sin(G.t * 1.5 + r * 10) * 5, 14, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+      });
+    } else if (th === 'suburb') {
+      for (let gy = Math.floor(V.y0 / 240) * 240; gy < V.y1; gy += 240) {
+        for (const s of [-1, 1]) {
+          const r = hash(gy * 0.11, s + 7); if (r < 0.3) continue;
+          const x = roadX(gy) + s * (ROAD_HALF + 200);
+          if (inEnd(x, gy)) continue;
+          ctx.fillStyle = '#86b864'; ctx.fillRect(x - 110, gy - 95, 220, 190); // jardin
+          ctx.strokeStyle = '#4c8a3c'; ctx.lineWidth = 10; ctx.strokeRect(x - 110, gy - 95, 220, 190); // haie
+          drawHouse(x, gy, r);
+        }
+      }
+    }
+  }
+
+  const roadPathAt = (off, ya, yb) => { ctx.beginPath(); for (let y = yb; y >= ya; y -= 30) ctx.lineTo(roadX(y) + off, y); ctx.lineTo(roadX(ya) + off, ya); };
+  // Longueur de route parcourue depuis un point fixe : sert à « accrocher » les pointillés à la route
+  function roadArcTo(y) {
+    let s = 0, px = roadX(1020);
+    for (let yy = 990; yy >= y; yy -= 30) { const x = roadX(yy); s += Math.hypot(x - px, 30); px = x; }
+    return s;
+  }
+  function drawRoad(th, V, endY) {
+    // le tracé part toujours d'un point de la grille (multiple de 30) pour ne pas « glisser » avec l'écran
+    const T = THEME[th], ya = Math.max(V.y0, endY - 60), yb = Math.ceil(V.y1 / 30) * 30;
+    const dashFrom = roadArcTo(yb);
+    const path = (off) => roadPathAt(off, ya, yb);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+    if (th === 'fog') { path(-ROAD_HALF - T.vw - 18); ctx.strokeStyle = '#4c8a3c'; ctx.lineWidth = 26; ctx.stroke(); path(ROAD_HALF + T.vw + 18); ctx.stroke(); } // haies
+    path(0); ctx.strokeStyle = T.verge; ctx.lineWidth = (ROAD_HALF + T.vw) * 2; ctx.stroke();
+    path(0); ctx.strokeStyle = '#5c6066'; ctx.lineWidth = ROAD_HALF * 2; ctx.stroke();
+    if (th === 'village') { ctx.strokeStyle = '#9b958a'; ctx.lineWidth = 6; path(-ROAD_HALF - 3); ctx.stroke(); path(ROAD_HALF + 3); ctx.stroke(); } // trottoirs
+    ctx.strokeStyle = '#f4f4f4'; ctx.lineWidth = 5;
+    path(-ROAD_HALF + 12); ctx.stroke(); path(ROAD_HALF - 12); ctx.stroke();
+    ctx.setLineDash([46, 40]); ctx.lineDashOffset = dashFrom; path(0); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    if (th === 'mountain') { // glissière de sécurité côté vallée
+      path(-ROAD_HALF - T.vw + 8); ctx.strokeStyle = '#d8d8d8'; ctx.lineWidth = 6; ctx.stroke();
+      ctx.strokeStyle = '#6d6d6d'; ctx.lineWidth = 12; ctx.setLineDash([5, 45]); ctx.lineDashOffset = dashFrom; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    }
+  }
+
+  function drawRoadside(th, V, t, inEnd) {
+    if (th === 'village') { // étals du marché sur les trottoirs
+      const awn = [['#e8443a', '#fff'], ['#2f6fb0', '#fff'], ['#2e8b57', '#f2e6c8'], ['#f2b134', '#fff']];
+      for (let gy = Math.floor(V.y0 / 170) * 170; gy < V.y1; gy += 170) {
+        const r = hash(gy * 0.21, 5), s = r > 0.5 ? 1 : -1, x = roadX(gy) + s * (ROAD_HALF + 36);
+        if (inEnd(x, gy)) continue;
+        const [c1, c2] = awn[Math.floor(r * 97) % awn.length];
+        ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(x - 20, gy - 38, 50, 86);
+        for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? c2 : c1; ctx.fillRect(x - 24, gy - 42 + k * 14, 48, 14); }
+        ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 2; ctx.strokeRect(x - 24, gy - 42, 48, 84);
+      }
+    } else if (th === 'sea') { // parasols sur la plage
+      const cols = [['#e8443a', '#fff'], ['#2f6fb0', '#f2b134'], ['#2e8b57', '#fff'], ['#ff8af0', '#fff']];
+      for (let gy = Math.floor(V.y0 / 150) * 150; gy < V.y1; gy += 150) {
+        const r = hash(gy * 0.17, 9); if (r < 0.35) continue;
+        const x = roadX(gy) - (ROAD_HALF + THEME.sea.vw + 28 + r * 12);
+        const [c1, c2] = cols[Math.floor(r * 97) % cols.length];
+        ctx.fillStyle = c1 === '#e8443a' ? '#f7f1e3' : '#9fd3f5'; ctx.fillRect(x + 14, gy + 8, 22, 40); // serviette
+        for (let k = 0; k < 8; k++) { ctx.fillStyle = k % 2 ? c2 : c1; ctx.beginPath(); ctx.moveTo(x, gy); ctx.arc(x, gy, 26, (k / 8) * TAU, ((k + 1) / 8) * TAU); ctx.fill(); }
+      }
+    }
+  }
+
+  function drawCanopy(th, V, inEnd) {
+    const trees = (step, keep, colors, rmin, rmax) => {
+      for (let gx = Math.floor(V.x0 / step) * step; gx < V.x1; gx += step) {
+        for (let gy = Math.floor(V.y0 / step) * step; gy < V.y1; gy += step) {
+          const r = hash(gx, gy * 1.3);
+          const tx = gx + hash(gy, gx) * step * 0.75, ty = gy + r * step * 0.75, tr = rmin + r * (rmax - rmin);
+          if (!keep(tx - roadX(ty), r, tr) || inEnd(tx, ty)) continue;
+          ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.arc(tx + 10, ty + 12, tr, 0, TAU); ctx.fill();
+          ctx.fillStyle = colors[Math.floor(r * 97) % colors.length]; ctx.beginPath(); ctx.arc(tx, ty, tr, 0, TAU); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.arc(tx - tr * 0.3, ty - tr * 0.3, tr * 0.55, 0, TAU); ctx.fill();
+        }
+      }
+    };
+    if (th === 'forest') trees(95, (dx, r, tr) => Math.abs(dx) > ROAD_HALF + 60 + tr * 0.6, ['#2f6b33', '#3b7d3a', '#2a5c2e'], 38, 64);
+    else if (th === 'sea') trees(120, (dx, r) => dx > ROAD_HALF + 110 && r > 0.4, ['#3f8a4a', '#4d9a52'], 28, 44);
+    else if (th === 'mountain') trees(110, (dx, r) => dx < -ROAD_HALF - 70 && r > 0.45, ['#2f6b33', '#285a2c'], 20, 32);
+    else if (th === 'suburb') trees(140, (dx, r) => Math.abs(dx) > ROAD_HALF + 90 && r > 0.8, ['#4c9a40', '#5aa548'], 26, 40);
+    else if (th === 'fog') trees(160, (dx, r) => Math.abs(dx) > ROAD_HALF + 120 && r > 0.85, ['#4c8a3c'], 30, 46);
+  }
+
+  function drawPanel(x, y, text, bg) {
+    ctx.fillStyle = '#6b4a2b'; ctx.fillRect(x - 4, y, 8, 50);
+    ctx.font = 'bold 22px Arial, sans-serif'; const w = ctx.measureText(text).width + 24;
+    ctx.fillStyle = bg; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - 40, w, 40, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y - 19);
+  }
+  function drawStartSign(th) {
+    const y = -260, x = roadX(y) + ROAD_HALF + THEME[th].vw + 45;
+    if (th === 'forest') drawBoarSign(x, y);
+    else if (th === 'village') drawPanel(x - 10, y, 'Jour de marché', '#2f6fb0');
+    else if (th === 'mountain') drawPanel(x, y, 'Col des Marmottes', '#7a4a24');
+    else if (th === 'fog') drawPanel(x, y, 'La ferme 6 km', '#2e8b57');
+    else if (th === 'sea') drawPanel(x, y, 'Le port', '#2f6fb0');
+    else if (th === 'suburb') drawPanel(x, y, 'Station 3 km', '#2f6fb0');
+  }
+
+  // ---------- Les arrivées ----------
+  function drawSpot(x, endY, label, t, w = 140) {
+    ctx.setLineDash([18, 14]); ctx.lineWidth = 6; ctx.strokeStyle = '#ffd23f';
+    ctx.strokeRect(x - w / 2, endY - 150 + Math.sin(t * 4) * 3, w, 190); ctx.setLineDash([]);
+    ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 5;
+    ctx.font = 'bold 30px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeText(label, x, endY - 190); ctx.fillText(label, x, endY - 190);
+  }
+  function drawEndGround(th, cx, endY) {
+    const fill = { forest: '#8fcf6a', village: '#d8d0c0', mountain: '#b9b2a2', fog: '#a9c97a', sea: '#d8d0c0', suburb: '#8d9096' }[th];
+    if (th === 'sea') { // le port : de l'eau au-delà du quai
+      ctx.fillStyle = '#2a9fd6'; ctx.fillRect(cx - 1200, endY - 1600, 2400, 1460);
+      ctx.fillStyle = fill; ctx.fillRect(cx - 1200, endY - 150, 2400, 260);
+      ctx.fillStyle = '#7d776c'; ctx.fillRect(cx - 1200, endY - 156, 2400, 10);
+      return;
+    }
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(cx, endY - 220, 640, 440, 0, 0, TAU); ctx.fill();
+  }
+  function drawEnd(th, cx, endY, t) {
+    if (th === 'forest') return drawCampsite(cx, endY, t);
+    if (th === 'village') {
+      const fx = cx - 280, fy = endY - 300; // fontaine
+      ctx.fillStyle = '#9a958c'; ctx.beginPath(); ctx.arc(fx, fy, 70, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#5ab8e6'; ctx.beginPath(); ctx.arc(fx, fy, 56, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#9a958c'; ctx.beginPath(); ctx.arc(fx, fy, 14, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3;
+      for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, rr = 20 + ((t * 30 + k * 5) % 30); ctx.beginPath(); ctx.arc(fx + Math.cos(a) * rr, fy + Math.sin(a) * rr, 3, 0, TAU); ctx.stroke(); }
+      [[250, -280], [320, -460], [-160, -520], [120, -560]].forEach(([dx, dy], k) => { // étals
+        const x = cx + dx, y = endY + dy, c = ['#e8443a', '#2f6fb0', '#2e8b57', '#f2b134'][k];
+        for (let j = 0; j < 6; j++) { ctx.fillStyle = j % 2 ? '#fff' : c; ctx.fillRect(x - 60 + j * 20, y - 30, 20, 60); }
+        ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 2; ctx.strokeRect(x - 60, y - 30, 120, 60);
+      });
+      return drawSpot(cx, endY, 'PARKING', t);
+    }
+    if (th === 'mountain') {
+      ctx.lineJoin = 'round'; // sommets enneigés au loin
+      [[-420, 0.9], [-120, 1.2], [220, 1], [520, 0.8]].forEach(([dx, k]) => {
+        const x = cx + dx, y = endY - 560, h = 260 * k;
+        ctx.fillStyle = '#7d7f86'; ctx.beginPath(); ctx.moveTo(x - 200 * k, y + 120); ctx.lineTo(x, y + 120 - h); ctx.lineTo(x + 200 * k, y + 120); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f4f6f8'; ctx.beginPath(); ctx.moveTo(x - 70 * k, y + 120 - h * 0.65); ctx.lineTo(x, y + 120 - h); ctx.lineTo(x + 70 * k, y + 120 - h * 0.65); ctx.closePath(); ctx.fill();
+      });
+      drawPanel(cx - 230, endY - 120, 'Col 1 850 m', '#7a4a24');
+      ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(cx + 230, endY - 260, 12, 0, TAU); ctx.fill(); ctx.fillRect(cx + 226, endY - 300, 8, 40); // longue-vue
+      [[300, -120], [340, -150], [-330, -330]].forEach(([dx, dy], k) => drawMarmot({ x: cx + dx, y: endY + dy, state: 'stand', phase: k }, t));
+      return drawSpot(cx, endY, 'BELVÉDÈRE', t);
+    }
+    if (th === 'fog') {
+      const bx = cx + 150, by = endY - 470; // grange
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(bx + 10, by + 10, 220, 160);
+      ctx.fillStyle = '#b23a2e'; ctx.fillRect(bx, by, 220, 160); ctx.fillStyle = '#8f2b22'; ctx.fillRect(bx, by + 80, 220, 80);
+      ctx.strokeStyle = '#5e1a14'; ctx.lineWidth = 4; ctx.strokeRect(bx, by, 220, 160); ctx.beginPath(); ctx.moveTo(bx, by + 80); ctx.lineTo(bx + 220, by + 80); ctx.stroke();
+      ctx.fillStyle = '#a7a7a7'; ctx.beginPath(); ctx.arc(bx + 290, by + 60, 50, 0, TAU); ctx.fill(); ctx.strokeStyle = '#777'; ctx.stroke(); // silo
+      [[-260, -250], [-330, -330], [-200, -380]].forEach(([dx, dy]) => drawHay(cx + dx, endY + dy, 1));
+      for (let k = 0; k < 6; k++) { // poules
+        const x = cx - 120 + Math.sin(t * 0.8 + k * 2) * 60 + k * 20, y = endY - 520 + Math.cos(t * 0.6 + k) * 30;
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x, y, 7, 9, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#e8443a'; ctx.beginPath(); ctx.arc(x, y - 8, 3, 0, TAU); ctx.fill();
+      }
+      return drawSpot(cx, endY, 'LA FERME', t);
+    }
+    if (th === 'sea') {
+      ctx.fillStyle = '#9b6b43'; // pontons et voiliers amarrés
+      [-480, -200, 200, 480].forEach((dx, k) => {
+        const x = cx + dx; ctx.fillRect(x - 12, endY - 560, 24, 410);
+        for (let j = 0; j < 4; j++) {
+          drawSailboat(x - 60, endY - 230 - j * 95, -Math.PI / 2, HULL_COLORS[(k * 4 + j) % HULL_COLORS.length], null, t, 0.75);
+          if ((j + k) % 3) drawSailboat(x + 60, endY - 230 - j * 95, Math.PI / 2, HULL_COLORS[(k * 3 + j + 2) % HULL_COLORS.length], null, t, 0.75);
+          ctx.fillStyle = '#9b6b43';
+        }
+      });
+      return drawSpot(cx, endY, 'PORT', t);
+    }
+    if (th === 'suburb') { // la station-service
+      ctx.fillStyle = '#f4f1ea'; ctx.fillRect(cx - 170, endY - 470, 340, 130); // boutique
+      ctx.fillStyle = '#d12f2f'; ctx.fillRect(cx - 170, endY - 470, 340, 26);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BOUTIQUE', cx, endY - 457);
+      ctx.fillStyle = '#ddd'; ctx.fillRect(cx - 14, endY - 80, 28, 120); // îlot des pompes
+      ctx.fillStyle = '#d12f2f'; ctx.fillRect(cx - 12, endY - 60, 24, 26); ctx.fillRect(cx - 12, endY + 0, 24, 26);
+      for (const s of [-1, 1]) { // feux au-dessus de chaque pompe
+        const free = s === G.freeLane;
+        ctx.fillStyle = free ? '#2ecc40' : '#e8443a'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cx + s * LANE, endY - 245, 20 + (free ? Math.sin(t * 5) * 3 : 0), 0, TAU); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.strokeStyle = '#d12f2f'; ctx.lineWidth = 10; // auvent
+      ctx.fillRect(cx - 220, endY - 200, 440, 280); ctx.strokeRect(cx - 220, endY - 200, 440, 280);
+      return drawSpot(cx + G.freeLane * LANE, endY, 'POMPE LIBRE', t, 120);
+    }
+  }
+
+  function drawBoar(b, t) {
+    // orientation : en mouvement vers son but, à l'arrêt tourné vers la route
+    let a;
+    if (b.state === 'enter') a = b.tx > b.off ? Math.PI / 2 : -Math.PI / 2;
+    else if (b.state === 'cross') a = b.side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    else if (b.state === 'stand') a = Math.PI + Math.sin(t * 1.5 + b.phase) * 0.35;
+    else a = b.side > 0 ? Math.PI / 2 : -Math.PI / 2;
+    const moving = b.state !== 'stand', s = b.adult ? 1 : 0.58, step = moving ? Math.sin(b.phase) * 4 : 0;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(a); ctx.scale(s, s);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(6, 8, 24, 38, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#2b1d14'; // pattes
+    [[-15, -14, 1], [15, -14, -1], [-15, 18, -1], [15, 18, 1]].forEach(([x, y, k]) => { ctx.beginPath(); ctx.ellipse(x, y + step * k, 5, 8, 0, 0, TAU); ctx.fill(); });
+    ctx.fillStyle = b.adult ? '#4a3426' : '#9a6a40'; ctx.strokeStyle = '#21150e'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, 4, 20, 31, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    if (!b.adult) { // rayures des marcassins
+      ctx.strokeStyle = '#e2c58f'; ctx.lineWidth = 3;
+      [-9, 0, 9].forEach((x) => { ctx.beginPath(); ctx.moveTo(x, -16); ctx.lineTo(x, 26); ctx.stroke(); });
+    } else { // crinière
+      ctx.strokeStyle = '#21150e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, 14); ctx.stroke();
+    }
+    ctx.strokeStyle = '#21150e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 34); ctx.quadraticCurveTo(6 * Math.sin(t * 8 + b.phase), 42, 0, 46); ctx.stroke(); // queue
+    ctx.fillStyle = b.adult ? '#3a281d' : '#8a5c36';
+    ctx.beginPath(); ctx.moveTo(-11, -32); ctx.lineTo(-15, -42); ctx.lineTo(-5, -36); ctx.fill(); // oreilles
+    ctx.beginPath(); ctx.moveTo(11, -32); ctx.lineTo(15, -42); ctx.lineTo(5, -36); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, -34, 13, 15, 0, 0, TAU); ctx.fill(); // tête
+    ctx.fillStyle = '#c98f7a'; ctx.beginPath(); ctx.ellipse(0, -48, 8, 6, 0, 0, TAU); ctx.fill(); // groin
+    ctx.fillStyle = '#5a2e22'; ctx.beginPath(); ctx.arc(-3, -48, 1.8, 0, TAU); ctx.arc(3, -48, 1.8, 0, TAU); ctx.fill();
+    if (b.adult) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(-9, -44, 2, 5, -0.4, 0, TAU); ctx.ellipse(9, -44, 2, 5, 0.4, 0, TAU); ctx.fill(); } // défenses
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-6, -38, 2.2, 0, TAU); ctx.arc(6, -38, 2.2, 0, TAU); ctx.fill(); // yeux
+    ctx.restore();
+  }
+
+  function drawBoarSign(x, y) {
+    ctx.fillStyle = '#6b4a2b'; ctx.fillRect(x - 4, y, 8, 60); // poteau
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#d12f2f'; ctx.lineWidth = 9; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(0, -46); ctx.lineTo(42, 26); ctx.lineTo(-42, 26); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#222'; // silhouette de sanglier
+    ctx.beginPath(); ctx.ellipse(2, 6, 17, 10, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-14, 2); ctx.lineTo(-26, 8); ctx.lineTo(-14, 12); ctx.fill();
+    ctx.fillRect(-8, 12, 4, 8); ctx.fillRect(8, 12, 4, 8);
+    ctx.restore();
+  }
+
+  function drawCampsite(cx, endY, t) {
+    // emplacement d'arrivée au bout de la route
+    ctx.setLineDash([18, 14]); ctx.lineWidth = 6; ctx.strokeStyle = '#ffd23f';
+    ctx.strokeRect(cx - 70, endY - 150 + Math.sin(t * 4) * 3, 140, 190); ctx.setLineDash([]);
+    ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 5;
+    ctx.font = 'bold 30px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeText('CAMPING', cx, endY - 190); ctx.fillText('CAMPING', cx, endY - 190);
+    // tentes
+    [[-380, -260, '#e8843a'], [-260, -420, '#2f6fb0'], [330, -380, '#2e8b57'], [420, -170, '#d9534f']].forEach(([dx, dy, c]) => {
+      const x = cx + dx, y = endY + dy;
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.moveTo(x + 8, y - 34); ctx.lineTo(x + 50, y + 38); ctx.lineTo(x - 34, y + 38); ctx.fill();
+      ctx.fillStyle = c; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x, y - 40); ctx.lineTo(x + 42, y + 30); ctx.lineTo(x - 42, y + 30); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y - 40); ctx.lineTo(x, y + 30); ctx.stroke();
+    });
+    // autres camping-cars garés
+    [[-210, -120, 0.2, '#e8843a'], [230, -470, -0.3, '#2f6fb0'], [-470, -470, 0.5, '#2e8b57']].forEach(([dx, dy, a, c]) => {
+      drawVan({ x: cx + dx, y: endY + dy, h: a, stripe: c, parked: true }, t);
+    });
+    // table de pique-nique et feu de camp
+    const px = cx + 190, py = endY - 120;
+    ctx.fillStyle = '#9b6b43'; ctx.fillRect(px - 40, py - 18, 80, 36);
+    ctx.fillStyle = '#7d5434'; ctx.fillRect(px - 40, py - 34, 80, 10); ctx.fillRect(px - 40, py + 24, 80, 10);
+    const fx = cx - 200, fy = endY - 330;
+    ctx.fillStyle = '#8a8a8a'; ctx.beginPath(); ctx.arc(fx, fy, 26, 0, TAU); ctx.fill();
+    ctx.fillStyle = `rgba(255,${140 + Math.sin(t * 12) * 40},40,0.95)`; ctx.beginPath(); ctx.arc(fx, fy, 15 + Math.sin(t * 9) * 3, 0, TAU); ctx.fill();
+  }
+
+  function drawVan(v, t) {
+    ctx.save(); ctx.translate(v.x, v.y); ctx.rotate(v.h);
+    const shake = v.parked ? 0 : Math.sin(t * 25) * 0.6;
+    ctx.translate(shake, 0);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.roundRect(-30, -58, 72, 132, 14); ctx.fill(); // ombre
+    ctx.fillStyle = '#222'; [[-38, -42], [32, -42], [-38, 36], [32, 36]].forEach(([x, y]) => ctx.fillRect(x, y, 6, 20)); // roues
+    ctx.fillStyle = '#fbfaf5'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(-36, -66, 72, 132, 14); ctx.fill(); ctx.stroke(); // carrosserie
+    ctx.fillStyle = '#3c6e8f'; ctx.beginPath(); ctx.roundRect(-29, -62, 58, 18, 7); ctx.fill(); // pare-brise
+    ctx.fillStyle = '#e6e0d2'; ctx.fillRect(-32, -42, 64, 12); // capucine
+    ctx.fillStyle = v.stripe || '#e8843a'; ctx.fillRect(-36, -24, 5, 76); ctx.fillRect(31, -24, 5, 76); // bandes
+    ctx.fillStyle = '#24466b'; ctx.fillRect(-20, 30, 40, 22); // panneau solaire
+    ctx.strokeStyle = '#7fa3c4'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, 30); ctx.lineTo(0, 52); ctx.moveTo(-20, 41); ctx.lineTo(20, 41); ctx.stroke();
+    ctx.fillStyle = '#0b3d5c'; ctx.fillRect(-44, -52, 8, 6); ctx.fillRect(36, -52, 8, 6); // rétroviseurs
+    if (!v.parked) { // trappe de toit ouverte
+      ctx.fillStyle = '#bcd6e6'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(-18, -24, 36, 34, 6); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+    // le conducteur passe la tête par le toit : toujours droit pour être reconnaissable
+    if (!v.parked) {
+      const hx = v.x + Math.sin(v.h) * 8, hy = v.y - Math.cos(v.h) * 8;
+      drawHead(ctx, hx, hy - 10, 28);
+    }
+  }
+
+  // ---------- Ce qu'on croise sur la route (dessins vus de dessus) ----------
+  function drawThing(b, t) {
+    if (b.item) return drawItem(b, t);
+    switch (b.who) {
+      case 'boar': return drawBoar(b, t);
+      case 'person': return drawPerson(b, t);
+      case 'deer': return drawDeer(b, t);
+      case 'marmot': return drawMarmot(b, t);
+      case 'ball': return drawBall(b);
+      case 'rock': return drawRock(b);
+      case 'cyclist': return drawCyclist(b, t);
+      case 'tractor': return drawTractor(b, t);
+      case 'crate': return drawCrate(b);
+      case 'hay': return drawHay(b.x, b.y, 1);
+      case 'truck': return drawTruck(b, t);
+      case 'car': return drawCar(b.x, b.y, ['#2f6fb0', '#e8443a', '#2e8b57'][b.group % 3]);
+      case 'cone': return drawCone(b);
+      case 'oncoming': return drawOncoming(b, t);
+    }
+  }
+  function creatureAngle(b, t) {
+    if (b.state === 'enter') return b.tx > b.off ? Math.PI / 2 : -Math.PI / 2;
+    if (b.state === 'cross') return b.side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    if (b.state === 'stand') return Math.PI + Math.sin(t * 1.5 + b.phase) * 0.35;
+    return b.side > 0 ? Math.PI / 2 : -Math.PI / 2;
+  }
+  const shadow = (x, y, rx, ry) => { ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.fill(); };
+
+  const SHIRTS = ['#e8443a', '#2f6fb0', '#f2b134', '#2e8b57', '#7a4fa0', '#e8843a', '#ffffff'];
+  function drawPerson(b, t) {
+    const s = b.adult ? 1 : 0.72, moving = b.state !== 'stand', sw = moving ? Math.sin(b.phase) * 6 : 0;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(creatureAngle(b, t)); ctx.scale(s, s);
+    shadow(5, 6, 18, 12);
+    if (G.L.theme === 'sea' && b.adult) { // planche de surf sous le bras
+      ctx.fillStyle = '#f7c948'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(24, 0, 7, 30, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = '#2b2b2b'; ctx.beginPath(); ctx.ellipse(-6, 4 + sw, 4, 7, 0, 0, TAU); ctx.ellipse(6, 4 - sw, 4, 7, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = SHIRTS[(b.group * 3 + (b.adult ? 0 : 2) + Math.floor(b.y)) % SHIRTS.length]; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 16, 9, 0, 0, TAU); ctx.fill(); ctx.stroke(); // épaules
+    ctx.fillStyle = '#f2c29b'; ctx.beginPath(); ctx.arc(-17, -sw, 4, 0, TAU); ctx.arc(17, sw, 4, 0, TAU); ctx.fill(); // mains
+    ctx.fillStyle = ['#5b3a1e', '#222', '#d9b26a', '#bbb'][b.group % 4]; ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, TAU); ctx.fill(); // cheveux
+    ctx.fillStyle = '#f2c29b'; ctx.beginPath(); ctx.arc(0, -6, 4, 0, TAU); ctx.fill(); // visage
+    ctx.restore();
+  }
+
+  function drawDeer(b, t) {
+    const s = b.adult ? 1 : 0.65, step = b.state !== 'stand' ? Math.sin(b.phase) * 5 : 0;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(creatureAngle(b, t)); ctx.scale(s, s);
+    shadow(6, 8, 18, 36);
+    ctx.fillStyle = '#4a2f16';
+    [[-11, -14, 1], [11, -14, -1], [-11, 20, -1], [11, 20, 1]].forEach(([x, y, k]) => { ctx.beginPath(); ctx.ellipse(x, y + step * k, 3.5, 8, 0, 0, TAU); ctx.fill(); });
+    ctx.fillStyle = '#a8743f'; ctx.strokeStyle = '#5e3b1c'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, 4, 15, 29, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f4efe6'; ctx.beginPath(); ctx.ellipse(0, 28, 8, 6, 0, 0, TAU); ctx.fill(); // tache blanche
+    if (!b.adult) { ctx.fillStyle = '#f4efe6'; [[-6, -4], [6, 2], [-5, 12], [5, -12]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 2.5, 0, TAU); ctx.fill(); }); }
+    ctx.fillStyle = '#9a6a38';
+    ctx.beginPath(); ctx.ellipse(-9, -36, 4, 8, -0.5, 0, TAU); ctx.ellipse(9, -36, 4, 8, 0.5, 0, TAU); ctx.fill(); // oreilles
+    ctx.beginPath(); ctx.ellipse(0, -32, 9, 12, 0, 0, TAU); ctx.fill(); ctx.stroke(); // tête
+    ctx.fillStyle = '#3a2410'; ctx.beginPath(); ctx.ellipse(0, -44, 4, 4, 0, 0, TAU); ctx.fill();
+    if (b.adult) { // bois
+      ctx.strokeStyle = '#e8d5b0'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(k * 4, -38); ctx.lineTo(k * 16, -52); ctx.moveTo(k * 11, -46); ctx.lineTo(k * 20, -44); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+
+  function drawMarmot(b, t) {
+    ctx.save(); ctx.translate(b.x, b.y);
+    shadow(4, 5, 15, 15);
+    ctx.strokeStyle = '#4a3a26'; ctx.lineWidth = 2.5;
+    if (b.state === 'stand') { // dressée sur ses pattes, vue de dessus
+      ctx.fillStyle = '#8a6f4e'; ctx.beginPath(); ctx.arc(0, 2, 15, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#c9ab82'; ctx.beginPath(); ctx.arc(0, 6, 9, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#7a6044'; ctx.beginPath(); ctx.arc(0, -10, 9 + Math.sin(t * 3 + b.phase), 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-7, -17, 3, 0, TAU); ctx.arc(7, -17, 3, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-3.5, -11, 1.6, 0, TAU); ctx.arc(3.5, -11, 1.6, 0, TAU); ctx.fill();
+    } else {
+      ctx.rotate(creatureAngle(b, t));
+      ctx.fillStyle = '#6d5538'; ctx.beginPath(); ctx.ellipse(0, 20, 4, 8, 0, 0, TAU); ctx.fill(); // queue
+      ctx.fillStyle = '#8a6f4e'; ctx.beginPath(); ctx.ellipse(0, 2, 12, 18, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7a6044'; ctx.beginPath(); ctx.arc(0, -16, 8, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBall(b) {
+    ctx.save(); ctx.translate(b.x, b.y); shadow(4, 5, 15, 15); ctx.rotate(b.phase * 0.6);
+    const cols = ['#e8443a', '#fff', '#2f6fb0', '#fff', '#f2b134', '#fff'];
+    cols.forEach((c, k) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 15, (k / 6) * TAU, ((k + 1) / 6) * TAU); ctx.fill(); });
+    ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 15, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRock(b) {
+    ctx.save(); ctx.translate(b.x, b.y); shadow(6, 8, 28, 24);
+    if (b.state === 'enter') ctx.rotate(b.phase * 0.5); // elle roule en tombant
+    ctx.fillStyle = '#8d8780'; ctx.strokeStyle = '#55514b'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let k = 0; k < 9; k++) { const a = (k / 9) * TAU, rr = 26 * (0.8 + hash(b.group, k) * 0.35); k ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.ellipse(-7, -8, 9, 6, -0.5, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCyclist(b, t) {
+    const pedal = Math.sin(b.phase * 0.8) * 5;
+    ctx.save(); ctx.translate(b.x, b.y);
+    shadow(5, 6, 11, 32);
+    ctx.lineCap = 'round'; ctx.strokeStyle = '#222';
+    ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, -20); ctx.moveTo(0, 20); ctx.lineTo(0, 32); ctx.stroke(); // roues
+    ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(0, 24); ctx.moveTo(-11, -18); ctx.lineTo(11, -18); ctx.stroke(); // cadre, guidon
+    ctx.fillStyle = '#2b2b2b'; ctx.beginPath(); ctx.ellipse(-6, 8 + pedal, 3.5, 7, 0, 0, TAU); ctx.ellipse(6, 8 - pedal, 3.5, 7, 0, 0, TAU); ctx.fill(); // jambes
+    ctx.fillStyle = SHIRTS[(b.group + 1) % SHIRTS.length]; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 13, 9, 0, 0, TAU); ctx.fill(); ctx.stroke(); // maillot
+    ctx.strokeStyle = '#f2c29b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-10, -3); ctx.lineTo(-10, -17); ctx.moveTo(10, -3); ctx.lineTo(10, -17); ctx.stroke(); // bras
+    ctx.fillStyle = '#e8443a'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -4, 7, 8, 0, 0, TAU); ctx.fill(); ctx.stroke(); // casque
+    ctx.fillStyle = '#fff'; ctx.fillRect(-1.5, -11, 3, 14);
+    ctx.restore();
+  }
+
+  function drawTractor(b, t) {
+    ctx.save(); ctx.translate(b.x, b.y);
+    for (let k = 0; k < 3; k++) { // fumée
+      const p = (t * 0.8 + k / 3) % 1;
+      ctx.fillStyle = `rgba(120,120,120,${0.4 * (1 - p)})`; ctx.beginPath(); ctx.arc(8 + p * 10, -34 + p * 40, 6 + p * 12, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(-30, -46, 72, 100);
+    ctx.fillStyle = '#1e1e1e'; ctx.fillRect(-40, 4, 16, 40); ctx.fillRect(24, 4, 16, 40); ctx.fillRect(-30, -44, 11, 20); ctx.fillRect(19, -44, 11, 20); // roues
+    ctx.fillStyle = '#3f9e4a'; ctx.strokeStyle = '#1d5a24'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-17, -52, 34, 48, 6); ctx.fill(); ctx.stroke(); // capot
+    ctx.beginPath(); ctx.roundRect(-24, -8, 48, 50, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f2b134'; ctx.strokeStyle = '#9a6a10'; ctx.beginPath(); ctx.roundRect(-22, -2, 44, 38, 5); ctx.fill(); ctx.stroke(); // toit de cabine
+    ctx.fillStyle = '#333'; ctx.beginPath(); ctx.arc(8, -36, 4, 0, TAU); ctx.fill(); // pot d'échappement
+    ctx.fillStyle = (Math.floor(t * 2) % 2) ? '#ffb020' : '#7a5410'; ctx.beginPath(); ctx.arc(0, 18, 5, 0, TAU); ctx.fill(); // gyrophare
+    ctx.restore();
+  }
+
+  function drawCrate(b) {
+    ctx.save(); ctx.translate(b.x, b.y); shadow(6, 8, 26, 20); ctx.rotate(0.3 * (hash(b.group, 1) - 0.5));
+    const fruits = ['#e8843a', '#d93a3a', '#f2d046', '#7fc24a'];
+    for (let k = 0; k < 7; k++) { // fruits renversés
+      ctx.fillStyle = fruits[k % fruits.length];
+      ctx.beginPath(); ctx.arc((hash(k, b.group) - 0.5) * 80, (hash(b.group, k) - 0.5) * 70, 6, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = '#c9965a'; ctx.strokeStyle = '#7a5530'; ctx.lineWidth = 3;
+    ctx.fillRect(-22, -16, 44, 32); ctx.strokeRect(-22, -16, 44, 32);
+    ctx.beginPath(); ctx.moveTo(-22, -5); ctx.lineTo(22, -5); ctx.moveTo(-22, 6); ctx.lineTo(22, 6); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHay(x, y, s) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); shadow(7, 9, 29, 29);
+    ctx.fillStyle = '#e3c15a'; ctx.strokeStyle = '#b8922f'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 28, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); for (let a = 0; a < TAU * 3; a += 0.3) { const r = 3 + a * 1.25; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTruck(b, t) {
+    ctx.save(); ctx.translate(b.x, b.y);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(-26, -54, 66, 124);
+    ctx.fillStyle = '#f7f7f4'; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(-33, -62, 66, 124, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3c6e8f'; ctx.beginPath(); ctx.roundRect(-27, -58, 54, 16, 6); ctx.fill();
+    ctx.fillStyle = '#2f6fb0'; ctx.fillRect(-33, -20, 66, 10);
+    const on = Math.floor(t * 3) % 2; // feux de détresse
+    ctx.fillStyle = on ? '#ffb020' : '#a86a10';
+    [[-30, -60], [26, -60], [-30, 54], [26, 54]].forEach(([x, y]) => ctx.fillRect(x, y, 6, 6));
+    ctx.restore();
+  }
+
+  function drawCar(x, y, color) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(-21, -42, 54, 98);
+    ctx.fillStyle = color; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(-27, -50, 54, 100, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2a4a63'; ctx.beginPath(); ctx.roundRect(-21, -30, 42, 16, 5); ctx.fill(); ctx.beginPath(); ctx.roundRect(-20, 22, 40, 12, 5); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(-18, -12, 36, 32);
+    ctx.restore();
+  }
+
+  // voiture qui arrive en face : tournée vers le bas, phares allumés
+  function drawOncoming(b, t) {
+    ctx.save(); ctx.translate(b.x, b.y);
+    const g = ctx.createLinearGradient(0, 40, 0, 240);
+    g.addColorStop(0, 'rgba(255,245,190,0.5)'); g.addColorStop(1, 'rgba(255,245,190,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-22, 45); ctx.lineTo(22, 45); ctx.lineTo(80, 240); ctx.lineTo(-80, 240); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    drawCarFacing(b.x, b.y, b.color, Math.PI);
+  }
+  function drawCarFacing(x, y, color, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(-21, -42, 54, 98);
+    ctx.fillStyle = color; ctx.strokeStyle = '#0b3d5c'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(-27, -50, 54, 100, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2a4a63'; ctx.beginPath(); ctx.roundRect(-21, -30, 42, 16, 5); ctx.fill(); ctx.beginPath(); ctx.roundRect(-20, 22, 40, 12, 5); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(-18, -12, 36, 32);
+    ctx.fillStyle = '#fff6b0'; ctx.beginPath(); ctx.arc(-17, -47, 5, 0, TAU); ctx.arc(17, -47, 5, 0, TAU); ctx.fill(); // phares
+    ctx.restore();
+  }
+  function drawCone(b) {
+    ctx.save(); ctx.translate(b.x, b.y); shadow(4, 5, 14, 14);
+    ctx.fillStyle = '#d0601a'; ctx.fillRect(-14, -14, 28, 28);
+    ctx.fillStyle = '#ff7a1c'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Les courses à ramasser : une assiette blanche qui brille, avec le produit dessus
+  function drawItem(b, t) {
+    ctx.save();
+    let y = b.y;
+    if (b.state === 'picked') { const k = 1 - b.timer / 0.7; y -= k * 60; ctx.globalAlpha = 1 - k; }
+    ctx.translate(b.x, y);
+    if (b.state === 'item') {
+      const p = (t * 1.2) % 1;
+      ctx.strokeStyle = `rgba(255,210,63,${1 - p})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, 26 + p * 22, 0, TAU); ctx.stroke();
+    }
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 24, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 2.5;
+    switch (b.who) {
+      case 'baguette':
+        ctx.rotate(-0.6); ctx.fillStyle = '#d9a35a'; ctx.strokeStyle = '#9a6a2c';
+        ctx.beginPath(); ctx.ellipse(0, 0, 20, 6, 0, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#f2d29b'; [-8, 0, 8].forEach((x) => { ctx.beginPath(); ctx.moveTo(x - 3, 3); ctx.lineTo(x + 3, -3); ctx.stroke(); });
+        break;
+      case 'fromage':
+        ctx.fillStyle = '#f7d046'; ctx.strokeStyle = '#c9a11e';
+        ctx.beginPath(); ctx.moveTo(-15, 10); ctx.lineTo(15, 10); ctx.lineTo(10, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e0b52e'; [[0, 3, 3], [7, -3, 2.5], [-6, 6, 2]].forEach(([x, yy, r]) => { ctx.beginPath(); ctx.arc(x, yy, r, 0, TAU); ctx.fill(); });
+        break;
+      case 'pommes':
+        ctx.fillStyle = '#d93a3a'; ctx.strokeStyle = '#8f1f1f';
+        [[-7, 4], [7, 4], [0, -7]].forEach(([x, yy]) => { ctx.beginPath(); ctx.arc(x, yy, 7.5, 0, TAU); ctx.fill(); ctx.stroke(); });
+        ctx.fillStyle = '#4c9a40'; ctx.beginPath(); ctx.ellipse(4, -15, 4, 2, -0.6, 0, TAU); ctx.fill();
+        break;
+      case 'fleurs':
+        ctx.strokeStyle = '#3f8a3a'; ctx.beginPath(); ctx.moveTo(0, 16); ctx.lineTo(0, 2); ctx.moveTo(0, 16); ctx.lineTo(-8, 0); ctx.moveTo(0, 16); ctx.lineTo(8, 0); ctx.stroke();
+        [['#ff5a8a', 0, -6], ['#ffd23f', -10, -2], ['#9b6bff', 10, -2]].forEach(([c, x, yy]) => {
+          ctx.fillStyle = c; for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 4, yy + Math.sin(a) * 4, 3, 0, TAU); ctx.fill(); }
+          ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(x, yy, 2, 0, TAU); ctx.fill();
+        });
+        break;
+      case 'croissants':
+        ctx.strokeStyle = '#d98f3a'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 6, 12, 1.1 * Math.PI, 1.9 * Math.PI); ctx.stroke();
+        ctx.strokeStyle = '#a8621f'; ctx.lineWidth = 2; [-6, 0, 6].forEach((x) => { ctx.beginPath(); ctx.moveTo(x, -9); ctx.lineTo(x, -3); ctx.stroke(); });
+        break;
+      case 'melon':
+        ctx.fillStyle = '#b5d46a'; ctx.strokeStyle = '#5f8a2a'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); for (const k of [-8, 0, 8]) { ctx.moveTo(k, -14); ctx.quadraticCurveTo(k * 1.6, 0, k, 14); } ctx.stroke();
+        break;
+    }
+    ctx.restore();
+  }
+
+  // ---------- Commandes tactiles ----------
+  function toWorld(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left - W / 2) / zoom + G.cam.x, y: (e.clientY - r.top - H / 2) / zoom + G.cam.y };
+  }
+  let pointerDown = false;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'play') return;
+    audio();
+    pointerDown = true; canvas.setPointerCapture(e.pointerId);
+    G.steer = toWorld(e); G.tapMark = { ...G.steer, life: 1 };
+  });
+  canvas.addEventListener('pointermove', (e) => { if (pointerDown && state === 'play') G.steer = toWorld(e); });
+  const up = () => { pointerDown = false; if (G && G.mode === 'camper') { G.steer = null; return; } if (G && G.steer) { const b = G.boat; b.target = Math.atan2(G.steer.x - b.x, -(G.steer.y - b.y)); G.steer = null; } };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+
+  // ---------- Boucle ----------
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const drive = G && G.mode === 'camper';
+    if (state === 'play') (drive ? updateDrive : update)(dt);
+    if (state !== 'menu') (drive ? renderDrive : render)();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---------- Écrans ----------
+  const screens = ['home', 'photo', 'levels', 'scores', 'pause', 'end'];
+  function show(name) {
+    screens.forEach((s) => $('#screen-' + s).classList.toggle('hidden', s !== name));
+    if (name !== 'end') stopFireworks();
+    if (name === 'scores') buildScores();
+    $('#hud').classList.toggle('hidden', !(name === null || name === 'pause'));
+    if (name === 'home') { drawCaptain($('#homeCaptain'), 'happy'); $('#homeHello').textContent = 'Bienvenue à bord, ' + captainName() + ' !'; }
+    if (name === 'levels') { buildLevels(); state = 'menu'; setAmbience(false); }
+    if (name === 'photo') openEditor();
+  }
+  document.querySelectorAll('[data-go]').forEach((btn) => btn.addEventListener('click', () => { audio(); show(btn.dataset.go); }));
+
+  function buildLevels() {
+    const list = $('#levelList'); list.innerHTML = '';
+    LEVELS.forEach((L, i) => {
+      const st = profile.stars[L.id] || 0;
+      const el = document.createElement('button');
+      el.className = 'level';
+      el.innerHTML = `<div class="num">${L.type === 'camper' ? '🚐' : '⛵'}</div><div class="txt"><b>${i + 1}. ${L.name}</b><span>${L.desc}</span></div><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>`;
+      el.addEventListener('click', () => startLevel(i));
+      list.appendChild(el);
+    });
+  }
+
+  function startLevel(i) {
+    audio();
+    const camper = LEVELS[i].type === 'camper';
+    (camper ? newDrive : newGame)(i);
+    $('#windBox').classList.toggle('hidden', camper);
+    drawHudFace();
+    show(null);
+    state = 'play'; setAmbience(true);
+  }
+
+  // Enregistre le temps ; renvoie { rank (1 = meilleur), previousBest }
+  function saveScore(index, time, stars) {
+    const list = (profile.scores[index] || []).slice();
+    const previousBest = list.length ? list[0].t : null;
+    const entry = { t: Math.round(time * 10) / 10, name: profile.name || '', date: Date.now(), stars };
+    list.push(entry);
+    list.sort((a, b) => a.t - b.t);
+    const rank = list.indexOf(entry) + 1;
+    profile.scores[index] = list.slice(0, 5);
+    store.set('scores', profile.scores);
+    return { rank, previousBest };
+  }
+
+  function finish() {
+    state = 'end'; setAmbience(false);
+    const time = G.t, par = G.L.par, camper = G.mode === 'camper';
+    // camping-car : les étoiles dépendent des sangliers évités
+    let stars = camper ? (G.hits === 0 ? 3 : G.hits <= 2 ? 2 : 1) : time <= par ? 3 : time <= par * 1.6 ? 2 : 1;
+    if (camper && G.total && G.got < G.total / 2) stars = Math.max(1, stars - 1); // il manque beaucoup de courses
+    const id = G.L.id;
+    if ((profile.stars[id] || 0) < stars) { profile.stars[id] = stars; store.set('stars', profile.stars); }
+    const { rank, previousBest } = saveScore(id, time, stars);
+    // Record battu = on fait mieux que le meilleur temps déjà enregistré
+    const record = previousBest !== null && rank === 1;
+
+    drawCaptain($('#endCaptain'), 'happy');
+    $('#trophy').classList.toggle('hidden', !record);
+    $('#recordBanner').classList.toggle('hidden', !record);
+    $('#endTitle').textContent = 'Bravo ' + captainName() + ' !';
+    $('#endStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('#endTime').textContent = camper
+      ? 'Arrivé ' + G.L.arrive + ' en ' + fmtTime(time) + ' — ' + (G.L.id === 'foret'
+        ? (G.hits ? G.hits + (G.hits > 1 ? ' sangliers bousculés' : ' sanglier bousculé') : 'aucun sanglier touché !')
+        : (G.hits ? G.hits + (G.hits > 1 ? ' petits chocs' : ' petit choc') : 'aucun choc !'))
+        + (G.total ? ' — courses : ' + G.got + ' sur ' + G.total : '')
+      : 'Arrivé au port en ' + fmtTime(time);
+    if (record) $('#endBest').textContent = 'Ancien record : ' + fmtTime(previousBest) + ' — ' + fmtTime(previousBest - time) + ' de mieux !';
+    else if (previousBest === null) $('#endBest').textContent = 'Premier temps enregistré. À battre la prochaine fois !';
+    else if (rank <= 5) $('#endBest').textContent = rank + 'e meilleur temps. Record : ' + fmtTime(previousBest);
+    else $('#endBest').textContent = 'Record à battre : ' + fmtTime(previousBest);
+    $('#nextBtn').classList.toggle('hidden', G.index >= LEVELS.length - 1);
+    // relancer les animations CSS de la coupe
+    const tr = $('#trophy'); tr.style.animation = 'none'; void tr.offsetWidth; tr.style.animation = '';
+    show('end');
+    if (record) { sfx.record(); startFireworks(); } else sfx.win();
+  }
+
+  // ---------- Tableau des meilleurs scores ----------
+  function buildScores() {
+    const box = $('#scoreList'); box.innerHTML = '';
+    const medals = ['🥇', '🥈', '🥉', '4', '5'];
+    LEVELS.forEach((L, i) => {
+      const list = profile.scores[L.id] || [];
+      const card = document.createElement('div'); card.className = 'scoreCard';
+      const h = document.createElement('h3'); h.textContent = (i + 1) + '. ' + L.name; card.appendChild(h);
+      if (!list.length) {
+        const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Pas encore de temps. À vous de jouer !'; card.appendChild(p);
+      } else {
+        const ol = document.createElement('ol');
+        list.forEach((s, k) => {
+          const li = document.createElement('li');
+          const cells = [['medal', medals[k]], ['who', s.name ? 'Cap. ' + s.name : 'Capitaine'], ['when', fmtDate(s.date)], ['tm', fmtTime(s.t)]];
+          cells.forEach(([c, txt]) => { const sp = document.createElement('span'); sp.className = c; sp.textContent = txt; li.appendChild(sp); });
+          ol.appendChild(li);
+        });
+        card.appendChild(ol);
+      }
+      box.appendChild(card);
+    });
+  }
+
+  // ---------- Feu d'artifice ----------
+  const fx = $('#fx'), fctx = fx.getContext('2d');
+  let fw = null;
+  function startFireworks() {
+    const w = window.innerWidth, h = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fx.width = w * dpr; fx.height = h * dpr; fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fx.classList.remove('hidden');
+    fw = { w, h, rockets: [], sparks: [], t: 0, next: 0, last: performance.now(), duration: 7 };
+    requestAnimationFrame(fireworksFrame);
+  }
+  function stopFireworks() { fw = null; fx.classList.add('hidden'); }
+  const FW_COLORS = ['#ffd23f', '#ff5a5a', '#5ad1ff', '#7dff7a', '#ff8af0', '#ffffff', '#ffa53f'];
+  function fireworksFrame(now) {
+    if (!fw) return;
+    const dt = Math.min(0.05, (now - fw.last) / 1000); fw.last = now; fw.t += dt;
+    // lancer des fusées
+    fw.next -= dt;
+    if (fw.t < fw.duration && fw.next <= 0) {
+      fw.next = 0.25 + Math.random() * 0.35;
+      fw.rockets.push({ x: fw.w * (0.15 + Math.random() * 0.7), y: fw.h, vy: -(fw.h * (0.9 + Math.random() * 0.35)), vx: (Math.random() - 0.5) * 60, fuse: 0.75 + Math.random() * 0.35, color: FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)] });
+    }
+    fctx.clearRect(0, 0, fw.w, fw.h);
+    fctx.globalCompositeOperation = 'lighter';
+    fw.rockets.forEach((r) => {
+      r.x += r.vx * dt; r.y += r.vy * dt; r.vy += 500 * dt; r.fuse -= dt;
+      fctx.fillStyle = '#fff6c0'; fctx.beginPath(); fctx.arc(r.x, r.y, 3, 0, TAU); fctx.fill();
+      fw.sparks.push({ x: r.x, y: r.y, vx: 0, vy: 0, life: 0.4, max: 0.4, color: '#ffcf70', size: 2 });
+      if (r.fuse <= 0) {
+        r.dead = true; sfx.boom();
+        const n = 60 + Math.floor(Math.random() * 30), speed = 140 + Math.random() * 120;
+        const two = Math.random() < 0.4 ? FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)] : r.color;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * TAU + Math.random() * 0.1, v = speed * (0.6 + Math.random() * 0.4);
+          fw.sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.4 + Math.random() * 0.6, max: 2, color: i % 2 ? r.color : two, size: 3 });
+        }
+      }
+    });
+    fw.rockets = fw.rockets.filter((r) => !r.dead);
+    fw.sparks.forEach((s) => {
+      s.vx *= 1 - 1.2 * dt; s.vy = s.vy * (1 - 1.2 * dt) + 120 * dt;
+      s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+      fctx.globalAlpha = Math.max(0, Math.min(1, s.life / (s.max * 0.5)));
+      fctx.fillStyle = s.color; fctx.beginPath(); fctx.arc(s.x, s.y, s.size, 0, TAU); fctx.fill();
+    });
+    fctx.globalAlpha = 1; fctx.globalCompositeOperation = 'source-over';
+    fw.sparks = fw.sparks.filter((s) => s.life > 0);
+    if (fw.t > fw.duration && !fw.rockets.length && !fw.sparks.length) { stopFireworks(); return; }
+    requestAnimationFrame(fireworksFrame);
+  }
+
+  $('#pauseBtn').addEventListener('click', () => { if (state === 'play') { state = 'pause'; setAmbience(false); show('pause'); } });
+  $('#resumeBtn').addEventListener('click', () => { show(null); state = 'play'; setAmbience(true); });
+  $('#restartBtn').addEventListener('click', () => startLevel(G.index));
+  $('#againBtn').addEventListener('click', () => startLevel(G.index));
+  $('#nextBtn').addEventListener('click', () => startLevel(G.index + 1));
+  const soundLabel = () => ($('#soundBtn').textContent = profile.sound ? '🔊 Son : oui' : '🔇 Son : non');
+  $('#soundBtn').addEventListener('click', () => { profile.sound = !profile.sound; store.set('sound', profile.sound); soundLabel(); if (profile.sound) audio(); });
+  soundLabel();
+
+  // ---------- Éditeur de photo ----------
+  const ed = $('#editor'), ectx = ed.getContext('2d');
+  const E = { img: null, zoom: 1, ox: 0, oy: 0, base: 1 };
+  const EC = 300, ER = 250; // centre et rayon du cercle dans le canvas 600x600
+
+  function openEditor() {
+    $('#nameInput').value = profile.name;
+    $('#capInput').checked = profile.cap;
+    E.img = faceImg; E.zoom = 1; E.ox = 0; E.oy = 0;
+    if (E.img) E.base = (ER * 2) / Math.min(E.img.width, E.img.height);
+    $('#zoomInput').value = 1;
+    drawEditor();
+  }
+  function drawEditor() {
+    ectx.clearRect(0, 0, 600, 600);
+    $('#zoomField').classList.toggle('hidden', !E.img);
+    $('#editorHint').textContent = E.img ? 'Glissez la photo pour placer le visage dans le cercle' : 'Choisissez une photo du visage';
+    if (E.img && E.img !== faceImg) {
+      const s = E.base * E.zoom, w = E.img.width * s, h = E.img.height * s;
+      ectx.drawImage(E.img, EC - w / 2 + E.ox, EC - h / 2 + E.oy, w, h);
+      // assombrir hors du cercle
+      ectx.save(); ectx.fillStyle = 'rgba(11,61,92,0.6)';
+      ectx.beginPath(); ectx.rect(0, 0, 600, 600); ectx.arc(EC, EC, ER, 0, TAU, true); ectx.fill('evenodd'); ectx.restore();
+      ectx.strokeStyle = '#ffd23f'; ectx.lineWidth = 8; ectx.beginPath(); ectx.arc(EC, EC, ER, 0, TAU); ectx.stroke();
+      if ($('#capInput').checked) { ectx.globalAlpha = 0.85; drawCapOnly(ectx, EC, EC, ER); ectx.globalAlpha = 1; }
+    } else {
+      const prev = profile.cap; profile.cap = $('#capInput').checked;
+      drawHead(ectx, EC, EC + 20, ER - 10);
+      profile.cap = prev;
+    }
+  }
+  function drawCapOnly(c, x, y, r) {
+    const keep = faceImg; // dessine seulement la casquette par-dessus l'aperçu
+    c.save(); c.beginPath(); c.rect(0, 0, 600, y - r * 0.45); c.clip();
+    faceImg = null; c.globalCompositeOperation = 'source-over';
+    // on redessine une tête « vide » transparente : on n'utilise que la casquette
+    const top = y - r * 0.78;
+    c.fillStyle = '#fff'; c.strokeStyle = '#0b3d5c'; c.lineWidth = r * 0.06;
+    c.beginPath(); c.ellipse(x, top - r * 0.12, r * 0.98, r * 0.34, 0, Math.PI, TAU); c.lineTo(x + r * 0.82, top + r * 0.12); c.lineTo(x - r * 0.82, top + r * 0.12); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#0b3d5c'; c.fillRect(x - r * 0.82, top - r * 0.02, r * 1.64, r * 0.16);
+    c.restore();
+    faceImg = keep;
+  }
+
+  $('#fileInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => { E.img = im; E.base = (ER * 2) / Math.min(im.width, im.height); E.zoom = 1; E.ox = 0; E.oy = 0; $('#zoomInput').value = 1; drawEditor(); };
+    im.src = url;
+    e.target.value = '';
+  });
+  $('#zoomInput').addEventListener('input', (e) => { E.zoom = parseFloat(e.target.value); drawEditor(); });
+  $('#capInput').addEventListener('change', drawEditor);
+  let drag = null;
+  ed.addEventListener('pointerdown', (e) => { if (!E.img || E.img === faceImg) return; drag = { x: e.clientX, y: e.clientY, ox: E.ox, oy: E.oy }; ed.setPointerCapture(e.pointerId); });
+  ed.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const k = 600 / ed.getBoundingClientRect().width;
+    E.ox = drag.ox + (e.clientX - drag.x) * k; E.oy = drag.oy + (e.clientY - drag.y) * k; drawEditor();
+  });
+  ed.addEventListener('pointerup', () => (drag = null));
+
+  $('#removePhoto').addEventListener('click', () => { E.img = null; profile.face = null; store.set('face', null); faceImg = null; drawEditor(); });
+  $('#savePhoto').addEventListener('click', () => {
+    profile.name = $('#nameInput').value.trim().slice(0, 16);
+    profile.cap = $('#capInput').checked;
+    store.set('name', profile.name); store.set('cap', profile.cap);
+    if (E.img && E.img !== faceImg) {
+      const out = document.createElement('canvas'); out.width = out.height = 256;
+      const o = out.getContext('2d'), k = 256 / (ER * 2);
+      const s = E.base * E.zoom, w = E.img.width * s, h = E.img.height * s;
+      o.drawImage(E.img, (EC - w / 2 + E.ox - (EC - ER)) * k, (EC - h / 2 + E.oy - (EC - ER)) * k, w * k, h * k);
+      profile.face = out.toDataURL('image/jpeg', 0.85);
+      if (!store.set('face', profile.face)) alert('La photo n\'a pas pu être enregistrée sur cet appareil.');
+      loadFace().then(() => show('home'));
+    } else show('home');
+  });
+
+  // ---------- Démarrage ----------
+  loadFace().then(() => show('home'));
+})();
+</script>
+</body>
+</html>
